@@ -24,5 +24,15 @@ const SAIDA = path.join(__dirname, 'img');
     await p.screenshot({path: destino, type: 'jpeg', quality: 80, clip: {x: 0, y: 0, width: 1280, height: 800}});
     console.log(destino, Math.round(fs.statSync(destino).size / 1024) + ' KB');
   }
+  // capa da página inicial para a prévia de link (1200 x 627, proporção do LinkedIn); precisa do docs/ já montado
+  const inicio = path.join(__dirname, '..', 'docs', 'index.html');
+  if (fs.existsSync(inicio)) {
+    await p.setViewport({width: 1200, height: 627, deviceScaleFactor: 1});
+    await p.goto('file:///' + inicio.replace(/\\/g, '/').split(' ').join('%20'), {waitUntil: 'networkidle0'});
+    await p.evaluate(() => document.fonts.ready);
+    const capa = path.join(SAIDA, 'capa.jpg');
+    await p.screenshot({path: capa, type: 'jpeg', quality: 85, clip: {x: 0, y: 0, width: 1200, height: 627}});
+    console.log(capa, Math.round(fs.statSync(capa).size / 1024) + ' KB');
+  }
   await b.close();
 })().catch(e => { console.error('FALHOU', e.message); process.exit(1); });
