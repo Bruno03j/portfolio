@@ -1,0 +1,9 @@
+dados/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+CLAUDE.md
+site/artifact/
+site/dist/
+casos/*/index.html

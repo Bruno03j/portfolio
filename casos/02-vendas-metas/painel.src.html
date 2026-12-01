@@ -1,0 +1,778 @@
+<title>Vendas e metas · Arvoredo Moda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: caso de portfólio de BI, lido por recrutador e gestor comercial
+   IDEA o quadro de metas da área comercial, com o calendário de vendas na parede e o ranking da equipe
+   PICTURE calendário de vendas de 2026, semanas de domingo a sábado, um quadrado por dia; clicável
+   COLOUR branco, tinta preta, faixa cobalto #1240e0, zonas #eef2ff; verde/vermelho só com ✔✖▲▼ e texto
+   TYPE Space Grotesk nos títulos e números grandes + Inter no texto
+   LAYOUT faixa cobalto com achado e tour; filtros; números-chave e calendário; meta por loja; ranking; vendedor em foco; pontos de atenção; o caso */
+:root{color-scheme:light dark;--bg:var(--color-bg,light-dark(#ffffff,#0a0d18));--ink:var(--color-fg,light-dark(#0b0f1a,#f2f4fa));--panel:var(--color-panel,light-dark(#eef2ff,#141a2e));--line:var(--color-border-line,light-dark(#b9c4e8,#34406a));--acc:light-dark(#1240e0,#8aa6ff);--ok:var(--color-ok,light-dark(#08703a,#4cc77a));--bad:var(--color-bad,light-dark(#b8202a,#ff6b6b));--strip:#1240e0;--sans:var(--font-anthropic-sans,"Inter",system-ui,sans-serif)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",var(--sans);letter-spacing:-.02em}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 10px;font-weight:700}
+h2{font-size:clamp(23px,2.4vw,30px);line-height:1.15;margin:0 0 6px;font-weight:600}
+h3{font-size:20px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 10px}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
+.strip .meta{font-size:16px;margin-bottom:12px}
+.topo{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:18px 32px;align-items:end}
+.achado{font-size:clamp(19px,1.9vw,23px);line-height:1.4;max-width:60em;margin:0}
+.b-tour{background:#fff;color:#0b1a66;border:0;font-size:18px;font-weight:700;padding:12px 20px;border-radius:8px;min-height:52px}
+.b-tour:hover{background:#dfe6ff}
+.filtros{background:var(--panel);border-bottom:1px solid var(--line);padding-block:14px}
+.filtros .wrap{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end}
+label.f{display:flex;flex-direction:column;font-size:15px;font-weight:600;gap:4px}
+.rotf{font-size:15px;font-weight:600;margin-bottom:4px}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:6px 12px}
+button{cursor:pointer;font-weight:600}
+button:hover,select:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,tr[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tn-sec{border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.tn-sec.foco{animation:foco 1.4s ease-out 2}
+@keyframes foco{0%{box-shadow:inset 0 0 0 4px var(--acc)}100%{box-shadow:inset 0 0 0 4px transparent}}
+.mostrando{font-size:16px;font-weight:600;margin:2px 0 14px}
+.legenda,.fonte{font-size:15px;margin:12px 0 0}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 20px}
+.legenda .ok,.legenda .bad{white-space:normal}
+.fonte{border-top:1px solid var(--line);padding-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5em,1fr));gap:12px;margin-bottom:24px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px 10px}
+.kpi .rot{font-size:16px;font-weight:600}
+.kpi .v{font-family:"Space Grotesk",var(--sans);font-size:clamp(26px,2.4vw,34px);font-weight:700;line-height:1.15;white-space:nowrap}
+.kpi .c{font-size:16px}
+.kpi svg{display:block;width:100%;height:34px;margin-top:6px}
+.ok{color:var(--ok);font-weight:700;white-space:nowrap}
+.bad{color:var(--bad);font-weight:700;white-space:nowrap}
+.cal-wrap{overflow-x:auto}
+.cal{width:max-content}
+.cal svg{display:block}
+.cal svg text{font-family:var(--sans);font-size:14px;fill:var(--ink)}
+.cal rect.d{cursor:pointer;stroke:var(--bg);stroke-width:2}
+.cal rect.d:hover{stroke:var(--ink)}
+.cal rect.fora{opacity:.3}
+.escala{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px}
+.escala i{display:inline-block;flex:none;width:22px;height:16px;border-radius:3px}
+.tops{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:8px 18px;margin:14px 0 0;padding:0;list-style:none}
+.tops li{font-size:16px}
+.tip{position:fixed;pointer-events:none;background:var(--bg);color:var(--ink);border:1.5px solid var(--acc);border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.4;white-space:nowrap;z-index:30}
+.metas{display:grid;grid-template-columns:minmax(7em,13em) minmax(0,1fr) max-content;gap:8px 14px;align-items:center}
+.metas .rot{font-size:16px;line-height:1.25}
+.metas .rot small{display:block;font-size:14px}
+.lk{border:0;background:none;padding:0;min-height:30px;text-align:left;font-weight:700;color:var(--ink);font-size:inherit;line-height:1.25}
+.lk:hover{color:var(--acc);text-decoration:underline}
+.trilho{position:relative;height:30px;background:color-mix(in srgb,var(--acc) 8%,transparent);border-radius:4px}
+.trilho i{position:absolute;left:0;top:4px;bottom:4px;background:var(--acc);border-radius:3px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.trilho b{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
+.metas .val{font-size:16px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.metas .sel{outline:3px solid var(--acc);outline-offset:3px;border-radius:4px}
+.metas .rede{font-weight:700;border-top:2px solid var(--ink);padding-top:8px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+th{background:var(--panel);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+td.nome{text-align:left;white-space:normal;min-width:11em;line-height:1.25}
+td.nome small{display:block;font-size:14px}
+th button{border:0;background:none;padding:0;min-height:30px;font-weight:700;color:var(--ink)}
+th button:hover{color:var(--acc)}
+tr[data-v]{cursor:pointer}
+tr[data-v]:hover td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+tr.sel td{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.foco-cab{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;margin-bottom:18px}
+.foco-cab>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.foco-cab .rot{font-size:15px;font-weight:600}
+.foco-cab .v{font-family:"Space Grotesk",var(--sans);font-size:26px;font-weight:700;white-space:nowrap}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));gap:20px 40px}
+.fig{position:relative;height:280px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font-family:var(--sans);font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.alertas{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.alertas li{display:grid;grid-template-columns:2.2em minmax(0,1fr) max-content;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.alertas .ic{font-size:24px;text-align:center}
+.alertas .tt{font-weight:700}
+.vazio{background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:14px}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14.5px;line-height:1.5}
+code{font-family:Consolas,"Cascadia Mono",monospace}
+.caso li{margin-bottom:6px}
+footer{font-size:15px}
+body.em-tour footer{padding-bottom:260px}
+.tour{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(680px,calc(100% - 24px));z-index:20;background:var(--bg);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:14px 18px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tour .pt{font-size:15px;font-weight:700}
+.tour h3{font-size:22px;margin:2px 0 6px}
+.tour p{font-size:16px;margin:0 0 10px}
+.tour .bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tour .bt .seg{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tour .dots{margin-left:auto;font-size:18px;letter-spacing:3px}
+@media(max-width:760px){.topo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}table{font-size:14px}th,td{padding:6px 6px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:10px 12px 8px}.kpi .v{font-size:23px}.kpi .rot,.kpi .c{font-size:15px}.metas{grid-template-columns:minmax(5.5em,8em) minmax(0,1fr);gap:4px 10px}.metas .val{grid-column:1/-1;text-align:left;font-size:15px;margin-bottom:6px}.metas .rot{font-size:15px}.alertas li{grid-template-columns:1.6em minmax(0,1fr)}.alertas li button{grid-column:2}.fig{height:240px}.foco-cab .v{font-size:22px}.tour{padding:10px 12px}.tour h3{font-size:19px}.tour p{font-size:15px}.tour .dots{display:none}}
+/*DICA_CSS*/
+@media(prefers-reduced-motion:reduce){.trilho i{transition:none}.tn-sec.foco{animation:none;box-shadow:inset 0 0 0 4px var(--acc)}}
+</style>
+
+<header class="band strip">
+  <div class="wrap">
+    <div class="meta">Caso 02 do portfólio de BI · <span id="empresa"></span>, rede fictícia de moda com 10 lojas</div>
+    <div class="topo">
+      <div>
+        <h1>Vendas, metas e equipe em 2026</h1>
+        <p class="achado" id="achado"></p>
+      </div>
+      <button type="button" class="b-tour" id="b-tour">▶ Ver os achados em 1 minuto</button>
+    </div>
+  </div>
+</header>
+
+<nav class="filtros band" aria-label="Filtros">
+  <div class="wrap">
+    <div>
+      <div class="rotf">Lojas</div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <label class="f" for="f-loja">Ou uma loja
+      <select id="f-loja"></select>
+    </label>
+    <label class="f" for="f-modo">Período
+      <select id="f-modo">
+        <option value="acum">Acumulado de janeiro até</option>
+        <option value="mes">Só o mês</option>
+      </select>
+    </label>
+    <label class="f" for="f-mes">Mês
+      <select id="f-mes"></select>
+    </label>
+    <button type="button" id="f-limpar">✕ Voltar ao início</button>
+  </div>
+</nav>
+
+<main class="tn-aba">
+  <section class="band tn-sec" id="s-visao">
+    <div class="wrap">
+      <h2 id="t-visao">Vendas de 2026</h2>
+      <div class="mostrando" id="m-visao"></div>
+      <div class="kpis" id="kpis"></div>
+      <h3 id="t-cal">Calendário de vendas</h3>
+      <div class="cal-wrap"><div class="cal" id="cal"></div></div>
+      <ul class="tops" id="tops"></ul>
+      <div class="legenda">
+        <span class="escala">Venda do dia, de fraca a forte: <i id="esc0"></i><i id="esc1"></i><i id="esc2"></i><i id="esc3"></i><i id="esc4"></i> <span id="esc-txt"></span></span>
+        <span>★ os 3 maiores dias</span><span>✕ loja fechada</span><span>Apagado: fora do período</span><span>Passe o mouse para ver o dia; clique para escolher o mês</span><span>Cartões: ━ 2026 e ┄ 2025, 12 meses</span>
+      </div>
+      <p class="fonte">Fonte: fato_venda e fato_devolucao. Venda líquida = vendas − devoluções, pela data de cada uma. Ticket = venda ÷ cupons. Peças por atendimento = peças ÷ cupons. O calendário mostra a venda do dia sem descontar devoluções e compara com o mesmo dia da semana de 2025 (364 dias antes).</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-meta">
+    <div class="wrap">
+      <h2 id="t-meta">Meta x realizado por loja</h2>
+      <div class="mostrando" id="m-meta"></div>
+      <div class="metas" id="metas"></div>
+      <p class="legenda"><span>■ barra: venda líquida</span><span>┃ traço: meta</span><span class="ok">✔ bateu a meta</span><span class="bad">✖ ficou abaixo</span><span>Clique numa loja para filtrar a página</span></p>
+      <p class="fonte">Fonte: fato_meta (soma das metas dos vendedores da loja) e venda líquida. Meta x realizado usa a loja inteira, mesmo nos meses em que ela não é comparável.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-ranking">
+    <div class="wrap">
+      <h2 id="t-ranking">Ranking da equipe</h2>
+      <div class="mostrando" id="m-ranking"></div>
+      <div class="scroll"><table id="ranking"></table></div>
+      <div id="rank-mais"></div>
+      <p class="legenda"><span class="ok">✔ bateu a meta</span><span class="bad">✖ abaixo</span><span class="bad">⚑ Fora: itens com desconto acima de 10% fora de liquidação e Black Friday</span><span>Peças/at. = peças por atendimento</span><span>Clique no título da coluna para ordenar; na linha, para ver o vendedor</span></p>
+      <p class="fonte">Fonte: fato_venda, fato_devolucao, fato_meta e fato_folha (comissão), por vendedor, nos meses de 2026 do período.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-foco">
+    <div class="wrap">
+      <h2 id="t-foco">Vendedor em foco</h2>
+      <div class="mostrando" id="m-foco"></div>
+      <div class="foco-cab" id="foco-cab"></div>
+      <div class="duas">
+        <div><h3>Venda x meta, mês a mês</h3><div class="fig" id="fig-meta"></div></div>
+        <div><h3>Itens fora da política de desconto</h3><div class="fig" id="fig-desc"></div></div>
+      </div>
+      <p class="legenda"><span>■ barra: venda líquida do mês</span><span>┃ traço: meta</span><span>━ azul: % dos itens do vendedor acima de 10% fora de liquidação e Black Friday</span><span>┄ tracejado: o mesmo % no resto da loja</span><span>▒ faixa: meses do período</span></p>
+      <p class="fonte">Fonte: fato_venda e fato_meta do vendedor em 2026. A política permite até 10% de desconto; acima disso, só em liquidação (último mês da coleção) e na Black Friday.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-atencao">
+    <div class="wrap">
+      <h2 id="t-atencao">Pontos de atenção</h2>
+      <div class="mostrando" id="m-atencao"></div>
+      <ul class="alertas" id="alertas"></ul>
+      <p class="legenda"><span>⚑ vendedor com 10 ou mais itens fora da política</span><span>● loja sem gerente por mais de 15 dias</span><span>✖ loja abaixo de 80% da meta no mês</span></p>
+      <p class="fonte">Fonte: fato_venda, fato_meta e dim_vendedor (admissão e desligamento dos gerentes). Ordem por gravidade (⚑, ●, ✖) e, dentro de cada uma, maior valor em jogo primeiro.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec caso" id="s-caso">
+    <div class="wrap duas">
+      <div>
+        <h2>O caso</h2>
+        <p><b>Problema.</b> A meta era cobrada no fim do mês, por loja, numa planilha. Não se via quem estava puxando ou segurando a loja, nem se o desconto estava saindo da política.</p>
+        <p><b>O que construí.</b> Um painel comercial que junta venda, meta, equipe e calendário. A meta é acompanhada por loja e por vendedor. O ranking mostra ticket, peças por atendimento e desconto. Regras automáticas apontam desconto fora da política, loja sem gerente e meta muito abaixo.</p>
+        <p><b>O que o painel mostra</b> (2026):</p>
+        <ul id="caso-achados"></ul>
+      </div>
+      <div>
+        <h3>Como validei</h3>
+        <ul>
+          <li>O build soma 270 mil itens por loja e dia e por vendedor e mês, e confere que as duas somas batem, loja a loja e mês a mês.</li>
+          <li>A meta da loja é conferida como a soma das metas dos vendedores.</li>
+          <li>A regra de desconto fora da política é a mesma do gerador da base. O painel acha o vendedor plantado e só ele.</li>
+        </ul>
+        <h3>As mesmas medidas em DAX</h3>
+<pre><code>Venda líquida := SUM ( fato_venda[valor_liquido] )
+    - SUM ( fato_devolucao[valor] )
+Atingimento := DIVIDE ( [Venda líquida],
+    SUM ( fato_meta[meta_valor] ) )
+Cupons := CALCULATE ( COUNTROWS ( fato_venda ),
+    fato_venda[item] = 1 )
+Ticket médio := DIVIDE ( SUM ( fato_venda[valor_liquido] ),
+    [Cupons] )
+Peças por atendimento := DIVIDE (
+    SUM ( fato_venda[quantidade] ), [Cupons] )
+
+-- coluna calculada em fato_venda
+Em liquidação =
+VAR fim = RELATED ( dim_produto[fim_venda] )
+RETURN NOT ISBLANK ( fim )
+    &amp;&amp; FORMAT ( fato_venda[data], "yyyymm" )
+       = FORMAT ( fim, "yyyymm" )
+
+Itens fora da política :=
+CALCULATE ( COUNTROWS ( fato_venda ),
+    fato_venda[desconto_pct] &gt; 0.10,
+    fato_venda[Em liquidação] = FALSE (),
+    NOT dim_calendario[evento] IN {
+        "Black Friday", "Fim de semana Black Friday" } )
+
+Venda mesmo dia 2025 :=
+CALCULATE ( SUM ( fato_venda[valor_liquido] ),
+    DATEADD ( dim_calendario[data], -364, DAY ) )</code></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">Dados fictícios, gerados por <code>gerar_base.py</code> (seed 2026). Nenhum número vem de empresa real. Página em HTML, SVG e JavaScript, sem biblioteca.</div>
+</footer>
+
+<aside class="tour" id="tour" hidden aria-live="polite"></aside>
+
+<script>
+{
+/*DICA_JS*/
+const D = /*DADOS*/null;
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const SEMANA = ['dom','seg','ter','qua','qui','sex','sáb'];
+const ANO0 = 2025;
+const LOJAS = D.lojas.map(l => ({id: l[0], nome: l[1], tipo: l[2], abre: l[3]}));
+const VEND = D.vend.map(v => ({id: v[0], nome: v[1], loja: v[2], cargo: v[3], adm: v[4], desl: v[5]}));
+const vendPorId = id => VEND.find(v => v.id === id);
+const ANIMA = !navigator.webdriver && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LIMITE_FORA = 10, LIMITE_META = 80, LIMITE_GERENTE = 15;
+const ORDEM_PONTO = {'⚑': 0, '●': 1, '✖': 2};
+
+const fmt0 = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 0});
+const fmt1 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const fmt2 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = c => (Math.round(c / 100) < 0 ? '−' : '') + 'R$ ' + fmt0.format(Math.abs(c) / 100);
+const brlC = c => { const a = Math.abs(c) / 100, s = c < 0 ? '−' : ''; return a >= 1e6 ? s + 'R$ ' + fmt1.format(a / 1e6) + ' mi' : a >= 1e3 ? s + 'R$ ' + fmt0.format(a / 1e3) + ' mil' : s + 'R$ ' + fmt0.format(a); };
+const um = x => Math.round(x * 10) / 10;
+const pct = x => isFinite(x) ? (um(x) < 0 ? '−' : '') + fmt1.format(Math.abs(x)) + '%' : '–';
+const pct0 = x => isFinite(x) ? fmt0.format(Math.round(x)) + '%' : '–';
+const sinal = (x, txt) => x > 0 ? `<span class="ok">▲ ${txt}</span>` : x < 0 ? `<span class="bad">▼ ${txt}</span>` : `<span>= ${txt}</span>`;
+const pp = x => (um(x) > 0 ? '+' : um(x) < 0 ? '−' : '') + fmt1.format(Math.abs(um(x))) + ' p.p.';
+const varp = x => (um(x) > 0 ? '+' : um(x) < 0 ? '−' : '') + fmt1.format(Math.abs(um(x))) + '%';
+const sinalV = (x, inverte) => { const r = um(x); return sinal(r === 0 ? 0 : (inverte ? -r : r), varp(x)); };
+const sinalPP = (x, inverte) => { const r = um(x); return sinal(r === 0 ? 0 : (inverte ? -r : r), pp(x)); };
+// abaixo da meta arredonda para baixo: 99,6% não pode aparecer como "✖ 100%"
+const bateu = a => isFinite(a) ? (a >= 100 ? `<span class="ok">✔ ${pct0(a)}</span>` : `<span class="bad">✖ ${fmt0.format(Math.floor(a))}%</span>`) : '–';
+const $ = id => document.getElementById(id);
+const dataBR = s => s.split('-').reverse().join('/');
+
+// ------------------------------------------------------------ dias
+const T0 = Date.UTC(2025, 0, 1);
+const NDIAS = D.dia[LOJAS[0].id].length;
+const DIA = Array.from({length: NDIAS}, (_, i) => { const d = new Date(T0 + i * 864e5); return {iso: d.toISOString().slice(0, 10), ano: d.getUTCFullYear(), m: d.getUTCMonth() + 1, sem: d.getUTCDay()}; });
+const EV = {}; D.eventos.forEach(e => EV[e[0]] = e[1]);
+const INI26 = DIA.findIndex(d => d.ano === 2026);
+const ultimoMes = Math.max(...D.comps.filter(c => c.startsWith('2026')).map(c => +c.slice(5)));
+
+// ------------------------------------------------------------ vendedor x mês
+// campos: 0 venda, 1 devolução, 2 cupons, 3 peças, 4 bruto, 5 desconto, 6 fora, 7 excesso, 8 meta, 9 comissão, 10 itens
+const VM = {};
+for (const [id, linhas] of Object.entries(D.vm)) { const a = Array.from({length: D.comps.length}, () => new Array(11).fill(0)); for (const l of linhas) a[l[0]] = l.slice(1); VM[id] = a; }
+const ci = (ano, m) => (ano - ANO0) * 12 + m - 1;
+
+// ------------------------------------------------------------ estado
+const PADRAO = {loja: 'comp', modo: 'acum', mes: ultimoMes, vend: '', ord: 'venda', dir: -1, todos: 0, passo: null};
+let S = {...PADRAO};
+try { const h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith('{')) S = {...PADRAO, ...JSON.parse(h)}; } catch (e) {}
+S.mes = Math.min(Math.max(+S.mes || ultimoMes, 1), ultimoMes);
+
+// ------------------------------------------------------------ lojas e somas
+const comparavel = (loja, m) => loja.abre < `${ANO0}-${String(m).padStart(2, '0')}-01`;
+const GRUPOS_LOJA = [['comp', 'Comparáveis'], ['todas', 'Todas'], ['shopping', 'Shopping'], ['rua', 'Rua']];
+const NOMES_GRUPO = {comp: 'Rede, só lojas comparáveis', todas: 'Rede, todas as lojas', shopping: 'Lojas de shopping (comparáveis)', rua: 'Lojas de rua (comparáveis)'};
+const ehGrupo = sel => sel in NOMES_GRUPO;
+const lojaPorId = id => LOJAS.find(l => l.id === id);
+function lojasDoMes(m, sel) {
+  sel = sel || S.loja;
+  if (sel === 'todas') return LOJAS;
+  if (sel === 'comp') return LOJAS.filter(l => comparavel(l, m));
+  if (sel === 'shopping' || sel === 'rua') return LOJAS.filter(l => l.tipo === sel && comparavel(l, m));
+  return LOJAS.filter(l => l.id === sel);
+}
+// meta x realizado e ranking olham a loja inteira; só o ano contra ano exige loja comparável
+const lojasDaVisao = sel => { sel = sel || S.loja; return sel === 'shopping' || sel === 'rua' ? LOJAS.filter(l => l.tipo === sel) : ehGrupo(sel) ? LOJAS : LOJAS.filter(l => l.id === sel); };
+const nomeSel = () => ehGrupo(S.loja) ? NOMES_GRUPO[S.loja] : (l => `${l.id} · ${l.nome}`)(lojaPorId(S.loja));
+const meses = () => S.modo === 'mes' ? [S.mes] : Array.from({length: S.mes}, (_, i) => i + 1);
+const periodo26 = () => S.modo === 'mes' ? `${MESES[S.mes - 1]} 2026` : (S.mes === 1 ? 'jan 2026' : `jan–${MESES[S.mes - 1]} 2026`);
+const nomePeriodo = () => periodo26() + ' x ' + periodo26().replace('2026', '2025');
+const mostrando = () => `Mostrando: ${nomeSel()} · ${nomePeriodo()}`;
+
+// soma da loja por mês a partir dos vendedores (meta, fora e comissão só existem aí)
+const VEND_DA_LOJA = {}; VEND.forEach(v => (VEND_DA_LOJA[v.loja] = VEND_DA_LOJA[v.loja] || []).push(v.id));
+const LM = {};
+for (const l of LOJAS) { LM[l.id] = Array.from({length: D.comps.length}, (_, c) => { const t = new Array(11).fill(0); for (const id of VEND_DA_LOJA[l.id] || []) if (VM[id]) VM[id][c].forEach((x, k) => t[k] += x); return t; }); }
+function soma(ano, ms, fn) {
+  const t = new Array(11).fill(0);
+  for (const m of ms) { const c = ci(ano, m); if (c >= D.comps.length) continue; for (const l of fn(m)) LM[l.id][c].forEach((x, k) => t[k] += x); }
+  return t;
+}
+const liq = t => t[0] - t[1];
+const IND = {
+  venda: t => liq(t), ating: t => 100 * liq(t) / t[8], ticket: t => t[0] / t[2] / 100, pa: t => t[3] / t[2], desc: t => 100 * t[5] / t[4]
+};
+
+// ------------------------------------------------------------ números-chave
+function spark(f, m25, m26) {
+  const a = m25.map(t => t && t[2] ? f(t) : null), b = m26.map(t => t && t[2] ? f(t) : null);
+  const vs = [...a, ...b].filter(v => v !== null && isFinite(v)); if (!vs.length) return '';
+  const lo = Math.min(...vs), hi = Math.max(...vs), Y = v => 30 - 26 * (v - lo) / (hi - lo || 1), X = k => 2 + 116 * k / 11;
+  const pts = s => s.map((v, k) => v === null || !isFinite(v) ? '' : `${X(k).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(' ');
+  return `<svg viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts(a)}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/><polyline points="${pts(b)}" fill="none" stroke="var(--acc)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function desenharKPIs(a, b) {
+  const m25 = Array.from({length: 12}, (_, k) => soma(2025, [k + 1], lojasDoMes)), m26 = Array.from({length: 12}, (_, k) => k < ultimoMes ? soma(2026, [k + 1], lojasDoMes) : null);
+  const kp = [
+    ['Venda líquida', brlC(liq(b)), `2025: ${brlC(liq(a))} · ${sinalV(100 * (liq(b) / liq(a) - 1))}`, IND.venda],
+    ['Atingimento da meta', bateu(IND.ating(b)), `2025: ${pct0(IND.ating(a))} · ${sinalPP(IND.ating(b) - IND.ating(a))}`, IND.ating],
+    ['Ticket médio', 'R$ ' + fmt0.format(IND.ticket(b)), `2025: R$ ${fmt0.format(IND.ticket(a))} · ${sinalV(100 * (IND.ticket(b) / IND.ticket(a) - 1))}`, IND.ticket],
+    ['Peças por atendimento', fmt2.format(IND.pa(b)), `2025: ${fmt2.format(IND.pa(a))} · ${sinalV(100 * (IND.pa(b) / IND.pa(a) - 1))}`, IND.pa],
+    ['Desconto médio', pct(IND.desc(b)), `2025: ${pct(IND.desc(a))} · ${sinalPP(IND.desc(b) - IND.desc(a), true)}`, IND.desc]
+  ];
+  KPIS = {kp, m25, m26};
+  $('kpis').innerHTML = kp.map((k, i) => `<div class="kpi" data-dica="kpi" data-k="${i}" tabindex="0"><div class="rot">${k[0]}</div><div class="v">${k[1]}</div><div class="c">${k[2]}</div>${spark(k[3], m25, m26)}</div>`).join('');
+}
+
+// ------------------------------------------------------------ calendário de vendas
+const cal = $('cal');
+const vendaDia = (di, fn) => { let v = 0, c = 0, aberta = false; for (const l of fn(DIA[di].m)) { const r = D.dia[l.id][di]; v += r[0]; c += r[2]; if (r[2]) aberta = true; } return {v, c, aberta}; };
+let CAL = null;
+function desenharCal() {
+  const W = cal.parentElement.clientWidth; if (!W) return;
+  const off = DIA[INI26].sem, nd = DIA.length - INI26, nsem = Math.ceil((nd + off) / 7);
+  const lab = 40, top = 22, cs = Math.max(16, Math.min(24, Math.floor((W - lab) / nsem)));
+  const ms = meses(), vals = [];
+  for (let k = 0; k < nd; k++) { const di = INI26 + k; const x = vendaDia(di, lojasDoMes); vals.push(x); }
+  const max = Math.max(...vals.map(x => x.v)) || 1;
+  // quintis dos dias abertos: cada tom tem 20% dos dias, e os picos aparecem
+  const abertos = vals.filter((x, k) => x.aberta && DIA[INI26 + k].m <= ultimoMes).map(x => x.v).sort((p, q) => p - q);
+  const cortes = [0.2, 0.4, 0.6, 0.8].map(q => abertos[Math.floor(q * (abertos.length - 1))] || 0);
+  const nivel = v => cortes.filter(c => v > c).length;
+  const MIX = [12, 30, 50, 72, 96];
+  const tops = vals.map((x, k) => ({k, v: x.v})).filter(x => DIA[INI26 + x.k].m <= ultimoMes).sort((p, q) => q.v - p.v).slice(0, 3).map(x => x.k);
+  let g = '';
+  for (let r = 0; r < 7; r++) if (r % 2 === 1 || cs >= 20) g += `<text x="${lab - 6}" y="${top + r * cs + cs * 0.7}" text-anchor="end">${SEMANA[r]}</text>`;
+  for (let m = 1; m <= 12; m++) { const k = DIA.findIndex(d => d.ano === 2026 && d.m === m) - INI26; if (k < 0) continue; const col = Math.floor((k + off) / 7); g += `<text x="${lab + col * cs + 2}" y="15" font-weight="${ms.includes(m) ? 700 : 400}">${MESES[m - 1]}</text>`; }
+  vals.forEach((x, k) => {
+    const di = INI26 + k, d = DIA[di], col = Math.floor((k + off) / 7), row = (k + off) % 7, X = lab + col * cs, Y = top + row * cs;
+    if (d.m > ultimoMes) return;
+    const fora = ms.includes(d.m) ? '' : ' fora';
+    g += `<rect class="d${fora}" data-k="${k}" data-dica="dia" x="${X}" y="${Y}" width="${cs}" height="${cs}" rx="3" style="fill:${x.aberta ? `color-mix(in srgb,var(--acc) ${MIX[nivel(x.v)]}%,var(--bg))` : 'var(--panel)'}"/>`;
+    if (!x.aberta) g += `<text x="${X + cs / 2}" y="${Y + cs * 0.72}" text-anchor="middle" pointer-events="none" style="font-size:13px">✕</text>`;
+    else if (tops.includes(k)) g += `<text x="${X + cs / 2}" y="${Y + cs * 0.74}" text-anchor="middle" pointer-events="none" style="font-size:13px;fill:var(--bg);font-weight:700">★</text>`;
+  });
+  const largura = lab + nsem * cs + 4, altura = top + 7 * cs + 4;
+  cal.innerHTML = `<svg width="${largura}" height="${altura}" role="img" aria-label="Calendário de vendas de 2026">${g}</svg>`;
+  CAL = {vals, max};
+  MIX.forEach((p, i) => $('esc' + i).style.background = `color-mix(in srgb,var(--acc) ${p}%,var(--bg))`);
+  $('esc-txt').textContent = `cada tom = 20% dos dias; o mais forte vai de ${brlC(cortes[3])} a ${brlC(max)} por dia`;
+  $('tops').innerHTML = tops.map((k, i) => { const di = INI26 + k, d = DIA[di], x = vals[k], a = vendaDia(di - 364, lojasDoMes).v; return `<li>★ ${i + 1}º · <b>${SEMANA[d.sem]}, ${dataBR(d.iso).slice(0, 5)}</b>${EV[di] ? ' · ' + esc(EV[di]) : ''}: ${brl(x.v)} ${a ? sinalV(100 * (x.v / a - 1)) + ' sobre ' + dataBR(DIA[di - 364].iso).slice(0, 5) + '/25' : ''}</li>`; }).join('');
+}
+cal.addEventListener('click', e => { const r = e.target.closest('rect.d'); if (!r) return; Dica.fechar(); novo({modo: 'mes', mes: DIA[INI26 + +r.dataset.k].m}); });
+const roCal = new ResizeObserver(() => desenharCal()); roCal.observe(cal.parentElement);
+
+// ------------------------------------------------------------ meta x realizado
+function desenharMetas() {
+  const ms = meses(), sel = S.loja, linhas = lojasDaVisao(ehGrupo(sel) ? sel : 'todas').map(l => {
+    const t = soma(2026, ms, () => [l]); return {l, real: liq(t), meta: t[8], at: IND.ating(t)};
+  }).filter(x => x.meta > 0).sort((p, q) => q.at - p.at);
+  const tot = linhas.reduce((a, x) => ({real: a.real + x.real, meta: a.meta + x.meta}), {real: 0, meta: 0});
+  const max = Math.max(...linhas.map(x => Math.max(x.real, x.meta)), 1);
+  const linha = (rot, x, cls) => {
+    const w = 100 * Math.max(x.real, 0) / max, mk = Math.min(100 * x.meta / max, 100), dk = ` data-dica="meta" data-loja="${x.l.id}"`;
+    return `<div class="rot ${cls}"${dk}>${rot}</div><div class="trilho ${cls}"${dk}><i style="width:${ANIMA ? 0 : w}%" data-w="${w}"></i><b style="left:clamp(0px,calc(${mk}% - 1px),calc(100% - 3px))"></b></div><div class="val ${cls}"${dk}>${bateu(100 * x.real / x.meta)} · ${brlC(x.real)} de ${brlC(x.meta)}</div>`;
+  };
+  const escala = tot.real && linhas.length > 1 ? {real: tot.real / linhas.length, meta: tot.meta / linhas.length} : null;
+  $('metas').innerHTML = linhas.map(x => linha(`<button type="button" class="lk" data-loja="${x.l.id}">${x.l.id}</button><small>${esc(x.l.nome)}</small>`, x, S.loja === x.l.id ? 'sel' : '')).join('') +
+    (linhas.length > 1 ? `<div class="rot rede" data-dica="meta" data-loja="total">Total</div><div class="rede" style="align-self:center" data-dica="meta" data-loja="total">${bateu(100 * tot.real / tot.meta)}</div><div class="val rede" data-dica="meta" data-loja="total">${brlC(tot.real)} de ${brlC(tot.meta)}</div>` : '');
+  if (ANIMA) requestAnimationFrame(() => requestAnimationFrame(() => $('metas').querySelectorAll('.trilho i').forEach((el, k) => { el.style.transitionDelay = (k * 0.04) + 's'; el.style.width = el.dataset.w + '%'; })));
+  const batem = linhas.filter(x => x.at >= 100).length;
+  $('t-meta').textContent = `Meta x realizado: ${batem} de ${linhas.length} ${linhas.length === 1 ? 'loja bateu' : 'lojas bateram'} a meta`;
+  $('m-meta').textContent = `Mostrando: ${ehGrupo(sel) ? (sel === 'shopping' || sel === 'rua' ? NOMES_GRUPO[sel].replace(' (comparáveis)', '') : 'todas as lojas') : 'todas as lojas, destaque ' + sel} · ${periodo26()}`;
+  return {batem, n: linhas.length};
+}
+
+// ------------------------------------------------------------ ranking da equipe
+const COLS = [
+  ['nome', 'Vendedor'], ['venda', 'Venda líq.'], ['meta', 'Meta'], ['ating', 'Ating.'], ['ticket', 'Ticket'], ['pa', 'Peças/at.'], ['desc', 'Desconto'], ['fora', '⚑ Fora'], ['com', 'Comissão']
+];
+function linhasRanking() {
+  const ms = meses(), lojas = new Set(lojasDaVisao().map(l => l.id));
+  return VEND.filter(v => lojas.has(v.loja) && VM[v.id]).map(v => {
+    const t = new Array(11).fill(0); for (const m of ms) { const c = ci(2026, m); if (c < D.comps.length) VM[v.id][c].forEach((x, k) => t[k] += x); }
+    return {v, t, venda: liq(t), meta: t[8], ating: IND.ating(t), ticket: IND.ticket(t), pa: IND.pa(t), desc: IND.desc(t), fora: t[6], foraPct: 100 * t[6] / t[10], exc: t[7], com: t[9]};
+  }).filter(x => x.t[10] || x.meta);
+}
+function desenharRanking() {
+  let ls = linhasRanking();
+  const k = S.ord, dir = S.dir;
+  ls.sort((p, q) => k === 'nome' ? dir * p.v.nome.localeCompare(q.v.nome) : dir * ((isFinite(p[k]) ? p[k] : -1e18) - (isFinite(q[k]) ? q[k] : -1e18)));
+  const mostra = S.todos ? ls : ls.slice(0, 15);
+  const fim = DIA[DIA.length - 1].iso;
+  $('ranking').innerHTML = '<thead><tr><th>#</th>' + COLS.map(c => `<th${c[0] === 'nome' ? ' style="text-align:left"' : ''}><button type="button" data-ord="${c[0]}">${c[1]}${S.ord === c[0] ? (S.dir < 0 ? ' ▼' : ' ▲') : ''}</button></th>`).join('') + '</tr></thead><tbody>' +
+    mostra.map((x, i) => `<tr tabindex="0" data-v="${x.v.id}" data-dica="vend" class="${S.vend === x.v.id ? 'sel' : ''}"><td>${i + 1}</td><td class="nome"><b>${esc(x.v.nome)}</b><small>${x.v.id} · ${x.v.loja} · ${esc(x.v.cargo)}${x.v.desl && x.v.desl <= fim ? ' · saiu em ' + dataBR(x.v.desl) : ''}</small></td>` +
+      `<td>${brlC(x.venda)}</td><td>${x.meta ? brlC(x.meta) : '–'}</td><td>${x.meta ? bateu(x.ating) : '–'}</td><td>${isFinite(x.ticket) ? 'R$ ' + fmt0.format(x.ticket) : '–'}</td><td>${isFinite(x.pa) ? fmt2.format(x.pa) : '–'}</td><td>${pct(x.desc)}</td>` +
+      `<td>${x.fora ? `<span class="bad">⚑ ${fmt0.format(x.fora)}</span>` : '–'}</td><td>${brlC(x.com)}</td></tr>`).join('') + '</tbody>';
+  $('rank-mais').innerHTML = ls.length > 15 ? `<p><button type="button" id="b-todos">${S.todos ? 'Mostrar só os 15 primeiros' : `Mostrar todos os ${ls.length}`}</button></p>` : '';
+  $('t-ranking').textContent = `Ranking da equipe: ${ls.length} vendedores`;
+  $('m-ranking').textContent = `Mostrando: ${ehGrupo(S.loja) ? (S.loja === 'shopping' || S.loja === 'rua' ? NOMES_GRUPO[S.loja].replace(' (comparáveis)', '') : 'todas as lojas') : nomeSel()} · ${periodo26()} · ordem: ${COLS.find(c => c[0] === S.ord)[1].replace('⚑ ', '')}`;
+  return ls;
+}
+
+// ------------------------------------------------------------ vendedor em foco
+function padraoVend(ls) {
+  const flag = ls.filter(x => x.fora >= LIMITE_FORA).sort((p, q) => q.fora - p.fora)[0];
+  return (flag || ls.slice().sort((p, q) => q.venda - p.venda)[0] || {v: VEND[0]}).v.id;
+}
+function barrasMeta(el, v) {
+  const W = el.clientWidth, H = el.clientHeight; if (!W) return;
+  const ms = meses(), ml = 58, mr = 8, mt = 26, mb = 30, pw = W - ml - mr, bw = pw / 12;
+  const dados = Array.from({length: 12}, (_, k) => { const c = ci(2026, k + 1); const t = c < D.comps.length && k < ultimoMes ? VM[v.id][c] : null; return t ? {real: liq(t), meta: t[8]} : null; });
+  const max = Math.max(1, ...dados.filter(Boolean).map(x => Math.max(x.real, x.meta)));
+  const passo = (() => { const r = max / 100 / 3, p = 10 ** Math.floor(Math.log10(r || 1)); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= r); })() * 100;
+  const topo = Math.ceil(max / passo) * passo, Y = x => mt + (H - mt - mb) * (1 - x / topo);
+  let g = `<rect x="${ml + bw * (ms[0] - 1)}" y="${mt - 18}" width="${bw * ms.length}" height="${H - mt - mb + 18}" fill="var(--acc)" opacity=".08"/>`;
+  for (let x = 0; x <= topo + 1; x += passo) g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(x)}" y2="${Y(x)}" stroke="var(--line)"/><text x="${ml - 6}" y="${Y(x) + 5}" text-anchor="end">${fmt0.format(x / 1e5)} mil</text>`;
+  dados.forEach((x, k) => {
+    const cx = ml + bw * k; if (W >= 520 || k % 2 === 0) g += `<text x="${cx + bw / 2}" y="${H - 8}" text-anchor="middle">${MESES[k]}</text>`;
+    if (!x) return;
+    g += `<rect x="${cx + bw * 0.18}" y="${Y(Math.max(x.real, 0))}" width="${bw * 0.64}" height="${Math.max(0, Y(0) - Y(Math.max(x.real, 0)))}" fill="var(--acc)" rx="2"/>`;
+    if (x.meta) { g += `<line x1="${cx + bw * 0.08}" x2="${cx + bw * 0.92}" y1="${Y(x.meta)}" y2="${Y(x.meta)}" stroke="var(--ink)" stroke-width="3"/>`; g += `<text x="${cx + bw / 2}" y="${Math.min(Y(x.meta), Y(Math.max(x.real, 0))) - 6}" text-anchor="middle" style="font-size:13px">${x.real >= x.meta ? '✔' : '✖'}${bw >= 58 ? pct0(100 * x.real / x.meta) : ''}</text>`; }
+    g += `<rect x="${cx}" y="${mt - 18}" width="${bw}" height="${H - mt - mb + 18}" fill="transparent" data-dica="mes" data-m="${k + 1}" data-v="${v.id}"/>`;
+  });
+  el.innerHTML = `<svg role="img" aria-label="Venda e meta do vendedor por mês">${g}</svg>`;
+}
+function linhasFora(el, v) {
+  const W = el.clientWidth, H = el.clientHeight; if (!W) return;
+  const ms = meses(), ml = 46, mr = 70, mt = 16, mb = 30, pw = W - ml - mr, X = k => ml + pw * k / 11;
+  const outros = (VEND_DA_LOJA[v.loja] || []).filter(id => id !== v.id && VM[id]);
+  const s1 = [], s2 = [];
+  for (let k = 0; k < 12; k++) {
+    const c = ci(2026, k + 1); if (k >= ultimoMes || c >= D.comps.length) { s1.push(null); s2.push(null); continue; }
+    const t = VM[v.id][c]; s1.push(t[10] ? 100 * t[6] / t[10] : null);
+    let f = 0, n = 0; for (const id of outros) { f += VM[id][c][6]; n += VM[id][c][10]; } s2.push(n ? 100 * f / n : null);
+  }
+  const hi = Math.max(10, ...s1.filter(x => x !== null), ...s2.filter(x => x !== null));
+  const topo = Math.ceil(hi / 10) * 10, Y = x => mt + (H - mt - mb) * (1 - x / topo);
+  let g = `<rect x="${X(ms[0] - 1) - pw / 22}" y="${mt}" width="${pw / 11 * (ms.length - 1) + pw / 11}" height="${H - mt - mb}" fill="var(--acc)" opacity=".08"/>`;
+  for (let x = 0; x <= topo; x += topo / 4) g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(x)}" y2="${Y(x)}" stroke="var(--line)"/><text x="${ml - 6}" y="${Y(x) + 5}" text-anchor="end">${fmt0.format(x)}%</text>`;
+  for (let k = 0; k < 12; k++) if (W >= 520 || k % 2 === 0) g += `<text x="${X(k)}" y="${H - 8}" text-anchor="middle">${MESES[k]}</text>`;
+  const cam = s => s.map((x, k) => x === null ? '' : `${k && s[k - 1] !== null ? 'L' : 'M'}${X(k).toFixed(1)},${Y(x).toFixed(1)}`).join('');
+  g += `<path d="${cam(s2)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/><path d="${cam(s1)}" fill="none" stroke="var(--acc)" stroke-width="4"/>`;
+  const ult = s => { let k = s.length - 1; while (k >= 0 && s[k] === null) k--; return k; };
+  const k1 = ult(s1), k2 = ult(s2);
+  if (k1 >= 0 && k2 >= 0) {
+    // rótulos no fim das linhas: longe um do outro e acima do eixo dos meses
+    const piso = H - mb - 12; let y1 = Math.min(Y(s1[k1]), piso), y2 = Math.min(Y(s2[k2]), piso);
+    if (Math.abs(y1 - y2) < 22) { if (y1 <= y2) y1 = y2 - 22; else y2 = y1 - 22; }
+    g +=`<text x="${X(k1) + 8}" y="${y1 + 5}" font-weight="700">${v.id}</text><text x="${X(k2) + 8}" y="${y2 + 5}">loja</text>`; }
+  el.innerHTML = `<svg role="img" aria-label="Percentual de itens fora da política, vendedor e loja">${g}</svg>`;
+}
+let FOCO = null;
+function desenharFoco(ls) {
+  if (!S.vend || !ls.some(x => x.v.id === S.vend)) S.vend = padraoVend(ls);
+  const x = ls.find(y => y.v.id === S.vend); if (!x) { $('foco-cab').innerHTML = ''; return; }
+  const v = x.v, l = lojaPorId(v.loja); FOCO = v;
+  $('t-foco').textContent = `Vendedor em foco: ${v.nome}`;
+  $('m-foco').textContent = `Mostrando: ${v.id} · ${v.cargo} · ${l.id} ${l.nome} · admitido em ${dataBR(v.adm)} · ${periodo26()}`;
+  $('foco-cab').innerHTML = [
+    ['Venda líquida', brlC(x.venda)], ['Atingimento', x.meta ? bateu(x.ating) : '–'], ['Desconto médio', pct(x.desc)],
+    ['Fora da política', x.fora ? `<span class="bad">⚑ ${fmt0.format(x.fora)} itens</span>` : '<span class="ok">✔ nenhum</span>'], ['Desconto acima do limite', x.exc ? `<span class="bad">${brl(x.exc)}</span>` : '–'], ['Comissão', brl(x.com)]
+  ].map(c => `<div><div class="rot">${c[0]}</div><div class="v">${c[1]}</div></div>`).join('');
+  barrasMeta($('fig-meta'), v); linhasFora($('fig-desc'), v);
+}
+const roFoco = new ResizeObserver(() => { if (FOCO) { barrasMeta($('fig-meta'), FOCO); linhasFora($('fig-desc'), FOCO); } }); roFoco.observe($('fig-meta'));
+
+// ------------------------------------------------------------ pontos de atenção
+function semGerente(lojaId, de, ate) {
+  const gs = VEND.filter(v => v.loja === lojaId && v.cargo === 'Gerente').sort((p, q) => p.adm < q.adm ? -1 : 1), out = [];
+  for (let k = 0; k + 1 < gs.length; k++) {
+    if (!gs[k].desl) continue;
+    const ini = new Date(Date.parse(gs[k].desl) + 864e5).toISOString().slice(0, 10), fim = new Date(Date.parse(gs[k + 1].adm) - 864e5).toISOString().slice(0, 10);
+    const a = ini > de ? ini : de, b = fim < ate ? fim : ate, dias = Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+    if (dias > LIMITE_GERENTE) out.push({ini, fim, dias: Math.round((Date.parse(fim) - Date.parse(ini)) / 864e5) + 1});
+  }
+  return out;
+}
+let AL = [];
+function pontos() {
+  const ms = meses(), de = `2026-${String(ms[0]).padStart(2, '0')}-01`, ate = DIA.filter(d => d.ano === 2026 && d.m === ms[ms.length - 1]).pop().iso, out = [];
+  for (const x of linhasRanking()) if (x.fora >= LIMITE_FORA) {
+    const mf = ms.filter(m => VM[x.v.id][ci(2026, m)][6] > 0);
+    out.push({ic: '⚑', tt: `${x.v.nome} (${x.v.id}, ${x.v.loja}) deu desconto acima de 10% fora da política`, det: `${fmt0.format(x.fora)} itens (${pct0(x.foraPct)} das vendas dele) em ${mf.map(m => MESES[m - 1]).join(', ')}; ${brl(x.exc)} acima do limite`, imp: x.exc, ir: {loja: x.v.loja, modo: 'acum', mes: Math.max(...mf), vend: x.v.id}, alvo: 's-foco'});
+  }
+  for (const l of lojasDaVisao()) {
+    for (const g of semGerente(l.id, de, ate)) {
+      const mg = []; for (let m = +g.ini.slice(5, 7); m <= +g.fim.slice(5, 7); m++) if (g.ini.startsWith('2026')) mg.push(m);
+      const t = soma(2026, mg, () => [l]);
+      out.push({ic: '●', tt: `${l.id} ficou ${g.dias} dias sem gerente`, det: `de ${dataBR(g.ini)} a ${dataBR(g.fim)}; nesses meses a loja fez ${pct0(IND.ating(t))} da meta`, imp: Math.max(0, t[8] - liq(t)), ir: {loja: l.id, modo: 'acum', mes: Math.min(ultimoMes, Math.max(...mg) + 1)}, alvo: 's-meta'});
+    }
+    for (const m of ms) {
+      const t = soma(2026, [m], () => [l]); if (!t[8]) continue;
+      const at = IND.ating(t);
+      if (at < LIMITE_META) out.push({ic: '✖', tt: `${l.id} fez ${pct0(at)} da meta em ${MESES[m - 1]}/2026`, det: `${brl(liq(t))} de ${brl(t[8])}; faltaram ${brl(t[8] - liq(t))}`, imp: t[8] - liq(t), ir: {loja: l.id, modo: 'mes', mes: m}, alvo: 's-meta'});
+    }
+  }
+  return out.sort((p, q) => ORDEM_PONTO[p.ic] - ORDEM_PONTO[q.ic] || q.imp - p.imp);
+}
+function desenharPontos() {
+  AL = pontos();
+  $('t-atencao').textContent = AL.length ? `Pontos de atenção: ${AL.length}` : 'Pontos de atenção: nenhum';
+  $('m-atencao').textContent = `Mostrando: ${ehGrupo(S.loja) ? (S.loja === 'shopping' || S.loja === 'rua' ? NOMES_GRUPO[S.loja].replace(' (comparáveis)', '') : 'todas as lojas') : nomeSel()} · ${periodo26()}`;
+  $('alertas').innerHTML = AL.length ? AL.slice(0, 10).map((x, k) => `<li data-dica="ponto" data-k="${k}"><div class="ic">${x.ic}</div><div><div class="tt">${esc(x.tt)}</div><div>${esc(x.det)} · em jogo ${brl(x.imp)}</div></div><button type="button" data-al="${k}">Ver</button></li>`).join('') + (AL.length > 10 ? `<li><div class="ic">+</div><div>Mais ${AL.length - 10} pontos menores. Filtre uma loja ou um mês para ver.</div></li>` : '')
+    : '<li class="vazio">Nada fora do padrão nas lojas e meses do filtro.</li>';
+}
+
+// ------------------------------------------------------------ texto do caso e tour (escopo fixo)
+const TODOS = Array.from({length: ultimoMes}, (_, k) => k + 1);
+const somaSel = (sel, ano, ms) => soma(ano, ms, m => lojasDoMes(m, sel));
+const diaDe = (ano, nome) => DIA.findIndex(d => d.ano === ano && EV[DIA.indexOf(d)] === nome);
+function bf() {
+  const i26 = DIA.findIndex((d, i) => d.ano === 2026 && EV[i] === 'Black Friday'), i25 = DIA.findIndex((d, i) => d.ano === 2025 && EV[i] === 'Black Friday');
+  const fn = m => lojasDoMes(m, 'comp'), v26 = vendaDia(i26, fn).v, v25 = vendaDia(i25, fn).v;
+  let maior = INI26; for (let i = INI26; i < DIA.length; i++) if (DIA[i].m <= ultimoMes && vendaDia(i, fn).v > vendaDia(maior, fn).v) maior = i;
+  return {i26, i25, v26, v25, maior};
+}
+function topFora() { const s = {...S}; Object.assign(S, {loja: 'todas', modo: 'acum', mes: ultimoMes}); const x = linhasRanking().sort((p, q) => q.fora - p.fora)[0]; Object.assign(S, s); return x; }
+function desenharCaso() {
+  const a = somaSel('comp', 2025, TODOS), b = somaSel('comp', 2026, TODOS), f = topFora(), B = bf();
+  $('caso-achados').innerHTML = [
+    `Venda líquida das lojas comparáveis ${varp(100 * (liq(b) / liq(a) - 1))}, com ${pct0(IND.ating(b))} da meta (${pct0(IND.ating(a))} em 2025).`,
+    `Black Friday: ${brlC(B.v26)} em ${dataBR(DIA[B.i26].iso).slice(0, 5)}, ${varp(100 * (B.v26 / B.v25 - 1))} sobre a de 2025.`,
+    f && f.fora ? `Um único vendedor concentra os descontos fora da política: ${f.v.nome} (${f.v.loja}), ${fmt0.format(f.fora)} itens e ${brl(f.exc)} acima do limite.` : 'Nenhum desconto fora da política.'
+  ].map(t => `<li>${esc(t)}</li>`).join('');
+}
+const PASSOS = [
+  {t: 'Visão geral', s: {}, alvo: 's-visao', txt: () => {
+    const a = somaSel('comp', 2025, TODOS), b = somaSel('comp', 2026, TODOS);
+    const s = {...S}; Object.assign(S, {loja: 'comp', modo: 'acum', mes: ultimoMes}); const n = lojasDaVisao('todas').filter(l => { const t = soma(2026, TODOS, () => [l]); return t[8] && IND.ating(t) >= 100; }).length; Object.assign(S, s);
+    return `Nas lojas comparáveis, a venda líquida cresceu ${varp(100 * (liq(b) / liq(a) - 1))} e chegou a ${pct0(IND.ating(b))} da meta do ano. ${n} das 10 lojas bateram a meta anual. Ticket e peças por atendimento estão nos cartões; o calendário mostra cada dia do ano.`; }},
+  {t: 'Uma meta que não sabia da reforma', s: {loja: 'L04', modo: 'mes', mes: 3}, alvo: 's-meta', txt: () => {
+    const t = soma(2026, [3], () => [lojaPorId('L04')]);
+    const fech = DIA.filter((d, i) => d.ano === 2026 && d.m === 3 && d.sem !== 0 && !EV[i] && !D.dia.L04[i][2]).length;
+    return `Em março, a L04 fez ${pct0(IND.ating(t))} da meta. Ela ficou ${fech} dias úteis fechada para reforma (os ✕ no calendário), mas a meta do mês foi a mesma de sempre. Recomendação: meta reduzida quando a loja fecha.`; }},
+  {t: 'O maior dia do ano', s: {modo: 'mes', mes: 11}, alvo: 's-visao', txt: () => {
+    const B = bf(), d = DIA[B.i26], m = DIA[B.maior];
+    return `A Black Friday (${SEMANA[d.sem]}, ${dataBR(d.iso).slice(0, 5)}) vendeu ${brlC(B.v26)} nas lojas comparáveis, ${varp(100 * (B.v26 / B.v25 - 1))} sobre a de 2025. ${B.maior === B.i26 ? 'Foi o maior dia do ano.' : `O maior dia do ano foi ${dataBR(m.iso).slice(0, 5)}.`} O calendário compara cada dia com o mesmo dia da semana de 2025.`; }},
+  {t: 'Uma loja sem gerente', s: {loja: 'L06', modo: 'acum', mes: Math.min(8, ultimoMes)}, alvo: 's-atencao', txt: () => {
+    const g = semGerente('L06', '2026-01-01', '2026-12-31')[0]; if (!g) return 'A L06 não ficou sem gerente.';
+    const t = soma(2026, [6, 7], () => [lojaPorId('L06')]), r = soma(2026, [6, 7], m => lojasDoMes(m, 'comp'));
+    return `A L06 ficou ${g.dias} dias sem gerente (${dataBR(g.ini).slice(0, 5)} a ${dataBR(g.fim).slice(0, 5)}). Em junho e julho fez ${pct0(IND.ating(t))} da meta, contra ${pct0(IND.ating(r))} da rede. A regra cruza o cadastro de pessoal com a venda e avisa sozinha.`; }},
+  {t: 'Desconto fora da política', s: {}, alvo: 's-foco', ir: () => { const f = topFora(); return f ? {loja: f.v.loja, modo: 'acum', mes: ultimoMes, vend: f.v.id} : {}; }, txt: () => {
+    const f = topFora(); if (!f || !f.fora) return 'Ninguém deu desconto fora da política.';
+    const ms = TODOS.filter(m => VM[f.v.id][ci(2026, m)][6] > 0), antes = TODOS.filter(m => m < ms[0]);
+    const tA = new Array(11).fill(0), tD = new Array(11).fill(0); antes.forEach(m => VM[f.v.id][ci(2026, m)].forEach((x, k) => tA[k] += x)); ms.forEach(m => VM[f.v.id][ci(2026, m)].forEach((x, k) => tD[k] += x));
+    const aA = IND.ating(tA), aD = IND.ating(tD);
+    const leitura = !isFinite(aA) ? '' : um(aD - aA) > 0
+      ? ` Nesses meses o atingimento dele subiu de ${pct0(aA)} para ${pct0(aD)}: o desconto pode ter comprado a meta, e a comissão saiu sobre venda com margem menor.`
+      : ` O desconto não trouxe venda: o atingimento dele foi de ${pct0(aA)} antes para ${pct0(aD)} nesses meses.`;
+    return `${f.v.nome} (${f.v.loja}) deu mais de 10% de desconto fora de liquidação e Black Friday em ${fmt0.format(f.fora)} itens, de ${MESES[ms[0] - 1]} a ${MESES[ms[ms.length - 1] - 1]}: ${brl(f.exc)} acima do limite.${leitura}`; }},
+  {t: 'Agora é com você', s: {}, alvo: 's-ranking', txt: () => 'Ordene o ranking por qualquer coluna, clique num vendedor, num dia do calendário ou numa loja da meta. Todos os blocos seguem o mesmo filtro.'}
+];
+function irPasso(k) {
+  const p = PASSOS[k];
+  S = {...PADRAO, ...p.s, ...(p.ir ? p.ir() : {}), passo: k};
+  tudo();
+  const sec = $(p.alvo);
+  if (!navigator.webdriver) sec.scrollIntoView({behavior: ANIMA ? 'smooth' : 'auto', block: 'start'});
+  document.querySelectorAll('.tn-sec.foco').forEach(e => e.classList.remove('foco'));
+  void sec.offsetWidth; sec.classList.add('foco');
+}
+function desenharTour() {
+  const el = $('tour'), k = S.passo, ativo = Number.isInteger(k) && !!PASSOS[k];
+  document.body.classList.toggle('em-tour', ativo);
+  if (!ativo) { el.hidden = true; return; }
+  const p = PASSOS[k];
+  el.innerHTML = `<div class="pt">Achado ${k + 1} de ${PASSOS.length}</div><h3>${esc(p.t)}</h3><p>${esc(p.txt())}</p><div class="bt">` +
+    `${k > 0 ? '<button type="button" data-t="-1">← Anterior</button>' : ''}${k < PASSOS.length - 1 ? '<button type="button" class="seg" data-t="1">Próximo →</button>' : '<button type="button" class="seg" data-t="x">Explorar sozinho</button>'}<button type="button" data-t="x">✕ Sair</button>` +
+    `<span class="dots" aria-hidden="true">${PASSOS.map((_, i) => i === k ? '●' : '○').join('')}</span></div>`;
+  el.hidden = false;
+}
+$('tour').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; if (b.dataset.t === 'x') { S.passo = null; desenharTour(); salvar(); } else irPasso(S.passo + +b.dataset.t); });
+$('b-tour').addEventListener('click', () => irPasso(0));
+
+// ------------------------------------------------------------ tudo
+function salvar() { try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(S))); } catch (e) {} }
+function tudo() {
+  $('chips').innerHTML = GRUPOS_LOJA.map(g => `<button type="button" data-sel="${g[0]}" aria-pressed="${S.loja === g[0]}">${g[1]}</button>`).join('');
+  $('f-loja').value = ehGrupo(S.loja) ? '' : S.loja; $('f-modo').value = S.modo; $('f-mes').value = String(S.mes);
+  const ms = meses(), a = soma(2025, ms, lojasDoMes), b = soma(2026, ms, lojasDoMes);
+  desenharKPIs(a, b);
+  $('m-visao').textContent = mostrando();
+  $('t-visao').textContent = `Venda líquida ${liq(b) >= liq(a) ? 'cresce' : 'cai'} ${varp(Math.abs(100 * (liq(b) / liq(a) - 1))).replace('+', '')} sobre 2025`;
+  $('t-cal').textContent = `Calendário de vendas de 2026: ${nomeSel()}`;
+  desenharCal();
+  const mt = desenharMetas(), ls = desenharRanking();
+  desenharFoco(ls); desenharPontos(); desenharTour();
+  $('achado').innerHTML = `${esc(nomeSel())}, ${esc(periodo26())}: venda líquida de <b>${brlC(liq(b))}</b> (${varp(100 * (liq(b) / liq(a) - 1))} sobre 2025), <b>${pct0(IND.ating(b))} da meta</b>. ${mt.n > 1 ? `${mt.batem} de ${mt.n} lojas bateram a meta no período.` : ''}`;
+  salvar();
+}
+function novo(mud) { Object.assign(S, {vend: '', todos: 0, passo: null}, mud); tudo(); }
+const rolar = id => $(id).scrollIntoView({behavior: ANIMA ? 'smooth' : 'auto'});
+
+$('empresa').textContent = D.empresa;
+$('f-loja').innerHTML = '<option value="">escolher…</option>' + LOJAS.map(l => `<option value="${l.id}">${l.id} · ${esc(l.nome)}</option>`).join('');
+$('f-mes').innerHTML = TODOS.map(m => `<option value="${m}">${MESES[m - 1]}</option>`).join('');
+$('chips').addEventListener('click', e => { const b = e.target.closest('button[data-sel]'); if (b) novo({loja: b.dataset.sel}); });
+$('f-loja').addEventListener('change', e => { if (e.target.value) novo({loja: e.target.value}); });
+$('f-modo').addEventListener('change', e => novo({modo: e.target.value}));
+$('f-mes').addEventListener('change', e => novo({mes: +e.target.value}));
+$('f-limpar').addEventListener('click', () => { S = {...PADRAO}; tudo(); });
+$('metas').addEventListener('click', e => { const b = e.target.closest('button[data-loja]'); if (b) { novo({loja: b.dataset.loja}); rolar('s-visao'); } });
+$('ranking').addEventListener('click', e => {
+  const o = e.target.closest('button[data-ord]');
+  if (o) { if (S.ord === o.dataset.ord) S.dir = -S.dir; else { S.ord = o.dataset.ord; S.dir = o.dataset.ord === 'nome' ? 1 : -1; } const ls = desenharRanking(); desenharFoco(ls); salvar(); return; }
+  const tr = e.target.closest('tr[data-v]'); if (!tr) return; S.vend = tr.dataset.v; const ls = desenharRanking(); desenharFoco(ls); salvar(); rolar('s-foco');
+});
+$('ranking').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-v]')) { e.preventDefault(); e.target.click(); } });
+$('rank-mais').addEventListener('click', e => { if (e.target.id !== 'b-todos') return; S.todos = S.todos ? 0 : 1; desenharRanking(); salvar(); });
+$('alertas').addEventListener('click', e => { const b = e.target.closest('button[data-al]'); if (!b) return; const x = AL[+b.dataset.al]; novo(x.ir); if (x.ir.vend) { S.vend = x.ir.vend; const ls = desenharRanking(); desenharFoco(ls); salvar(); } rolar(x.alvo); });
+// ------------------------------------------------------------ dicas ao passar o mouse
+let KPIS = null;
+const FIM_BASE = DIA[DIA.length - 1].iso;
+const FORMULA = ['vendas − devoluções, cada uma pela própria data.', 'venda líquida ÷ soma das metas dos vendedores.', 'venda (sem descontar devoluções) ÷ número de cupons.', 'peças vendidas ÷ número de cupons.', 'desconto em R$ ÷ valor de tabela das peças vendidas.'];
+const FMT_KPI = [v => brlC(v), v => pct0(v), v => 'R$ ' + fmt0.format(v), v => fmt2.format(v), v => pct(v)];
+const MENOR_MELHOR = [false, false, false, false, true];
+const somaVend = (id, ms) => { const t = new Array(11).fill(0); for (const m of ms) { const c = ci(2026, m); if (c < D.comps.length) VM[id][c].forEach((x, k) => t[k] += x); } return t; };
+const comVsLoja = (v, l, menor) => sinal(menor ? l - v : v - l, '');
+Dica.registrar('kpi', d => {
+  if (!KPIS) return '';
+  const i = +d.k, k = KPIS.kp[i], f = k[3];
+  const s25 = KPIS.m25.map(t => t && t[2] ? f(t) : null), s26 = KPIS.m26.map(t => t && t[2] ? f(t) : null);
+  const ord = s26.map((v, j) => ({v, j})).filter(x => x.v !== null && isFinite(x.v)).sort((p, q) => MENOR_MELHOR[i] ? p.v - q.v : q.v - p.v);
+  const melhor = ord[0], pior = ord[ord.length - 1];
+  return `<h4>${k[0]}: ${k[1]}</h4><div>${k[2]}</div>${Dica.mini(s25, s26, {marca: meses().map(m => m - 1)})}` +
+    (melhor ? `<div>Melhor mês de 2026: <b>${MESES[melhor.j]}</b> (${FMT_KPI[i](melhor.v)}) · pior: <b>${MESES[pior.j]}</b> (${FMT_KPI[i](pior.v)})</div>` : '') +
+    `<hr><div>Como se calcula: ${FORMULA[i]}</div><div class="pe">${esc(mostrando())}</div>`;
+});
+Dica.registrar('dia', d => {
+  const k = +d.k, di = INI26 + k, dd = DIA[di], ant = di - 364;
+  const tot = (i, fn) => { const t = [0, 0, 0, 0, 0, 0], por = []; for (const l of fn(DIA[i].m)) { const r = D.dia[l.id][i]; r.forEach((x, j) => t[j] += x); if (r[0]) por.push({l, v: r[0]}); } return {t, por}; };
+  const a = tot(di, lojasDoMes), b = tot(ant, lojasDoMes);
+  let h = `<h4>${SEMANA[dd.sem]}, ${dataBR(dd.iso)}${EV[di] ? ' · ' + esc(EV[di]) : ''}</h4>`;
+  if (!a.t[2]) return h + `<div>✕ Loja fechada neste dia.</div>`;
+  const tk = x => x.t[2] ? x.t[0] / x.t[2] / 100 : NaN;
+  h += Dica.tabela([
+    ['', '<b>2026</b>', `<b>${SEMANA[DIA[ant].sem]}, ${dataBR(DIA[ant].iso).slice(0, 5)}/25</b>`],
+    ['Venda do dia', brl(a.t[0]), b.t[0] ? brl(b.t[0]) : '–'],
+    ['Cupons', fmt0.format(a.t[2]), b.t[2] ? fmt0.format(b.t[2]) : '–'],
+    ['Ticket médio', 'R$ ' + fmt0.format(tk(a)), b.t[2] ? 'R$ ' + fmt0.format(tk(b)) : '–'],
+    ['Peças por atendimento', fmt2.format(a.t[3] / a.t[2]), b.t[2] ? fmt2.format(b.t[3] / b.t[2]) : '–'],
+    ['Desconto médio', pct(100 * a.t[5] / a.t[4]), b.t[4] ? pct(100 * b.t[5] / b.t[4]) : '–']]);
+  if (b.t[0]) h += `<div>Variação da venda: ${sinalV(100 * (a.t[0] / b.t[0] - 1))} sobre o mesmo dia da semana de 2025</div>`;
+  if (a.por.length > 1) h += '<hr><div><b>Lojas que mais venderam</b></div>' + Dica.tabela(a.por.sort((p, q) => q.v - p.v).slice(0, 3).map(x => [`${x.l.id} · ${esc(x.l.nome)}`, brl(x.v)]));
+  return h + '<div class="pe">Clique para ver o mês</div>';
+});
+Dica.registrar('meta', d => {
+  const ms = meses(), lojas = d.loja === 'total' ? lojasDaVisao(ehGrupo(S.loja) ? S.loja : 'todas') : [lojaPorId(d.loja)];
+  const fn = () => lojas, t = soma(2026, ms, fn);
+  const at = ano => Array.from({length: 12}, (_, k) => { if (ano === 2026 && k >= ultimoMes) return null; const x = soma(ano, [k + 1], fn); return x[8] ? IND.ating(x) : null; });
+  const s25 = at(2025), s26 = at(2026), batidos = s26.filter(x => x !== null && x >= 100).length, total = s26.filter(x => x !== null).length;
+  const nome = d.loja === 'total' ? 'Total das lojas' : `${d.loja} · ${lojaPorId(d.loja).nome}`;
+  let h = `<h4>${esc(nome)}</h4>` + Dica.tabela([['Venda líquida', brl(liq(t))], ['Meta', brl(t[8])], [liq(t) >= t[8] ? 'Passou da meta em' : 'Faltou', brl(Math.abs(t[8] - liq(t)))], ['Atingimento', bateu(IND.ating(t))]]);
+  h += Dica.mini(s25, s26, {marca: ms.map(m => m - 1), legenda: 'atingimento por mês · ━ 2026 · ┄ 2025'}) + `<div>Bateu a meta em <b>${batidos} de ${total}</b> meses de 2026.</div>`;
+  if (d.loja !== 'total') {
+    const l = lojas[0], ger = VEND.filter(v => v.loja === l.id && v.cargo === 'Gerente' && (!v.desl || v.desl >= FIM_BASE))[0];
+    const vs = (VEND_DA_LOJA[l.id] || []).filter(id => VM[id]).map(id => ({v: vendPorId(id), t: somaVend(id, ms)})).filter(x => x.t[8]).sort((p, q) => IND.ating(q.t) - IND.ating(p.t));
+    h += '<hr>' + Dica.tabela([['Gerente hoje', ger ? esc(ger.nome) : '<span class="bad">sem gerente</span>'], ['Melhor atingimento', vs[0] ? `${esc(vs[0].v.nome)} · ${bateu(IND.ating(vs[0].t))}` : '–']]);
+    h += '<div class="pe">Clique no código da loja para filtrar a página</div>';
+  }
+  return h;
+});
+Dica.registrar('vend', d => {
+  const v = vendPorId(d.v); if (!v || !VM[v.id]) return '';
+  const ms = meses(), t = somaVend(v.id, ms), l = lojaPorId(v.loja), tl = soma(2026, ms, () => [l]);
+  const fim = v.desl && v.desl < FIM_BASE ? v.desl : FIM_BASE, casa = Math.round((Date.parse(fim) - Date.parse(v.adm)) / (864e5 * 30.44));
+  const venda = Array.from({length: 12}, (_, k) => { if (k >= ultimoMes) return null; const x = VM[v.id][ci(2026, k + 1)]; return x[10] || x[8] ? liq(x) / 100 : null; });
+  const meta = Array.from({length: 12}, (_, k) => { if (k >= ultimoMes) return null; const x = VM[v.id][ci(2026, k + 1)]; return x[8] ? x[8] / 100 : null; });
+  const pares = (VEND_DA_LOJA[v.loja] || []).filter(id => VM[id]).map(id => ({id, x: liq(somaVend(id, ms))})).filter(p => p.x).sort((p, q) => q.x - p.x);
+  const pos = pares.findIndex(p => p.id === v.id) + 1;
+  let h = `<h4>${esc(v.nome)}</h4><div>${v.id} · ${esc(v.cargo)} · ${l.id} ${esc(l.nome)}</div><div>Admitido em ${dataBR(v.adm)} · ${casa} ${casa === 1 ? 'mês' : 'meses'} de casa${v.desl && v.desl <= FIM_BASE ? ` · saiu em ${dataBR(v.desl)}` : ''}</div>`;
+  h += Dica.mini(meta, venda, {marca: ms.map(m => m - 1), legenda: 'venda líquida por mês em 2026 · ━ venda · ┄ meta'});
+  h += Dica.tabela([
+    ['', '<b>Ele</b>', `<b>Loja ${l.id}</b>`],
+    ['Ticket médio', 'R$ ' + fmt0.format(IND.ticket(t)), 'R$ ' + fmt0.format(IND.ticket(tl)) + ' ' + comVsLoja(IND.ticket(t), IND.ticket(tl))],
+    ['Peças por atendimento', fmt2.format(IND.pa(t)), fmt2.format(IND.pa(tl)) + ' ' + comVsLoja(IND.pa(t), IND.pa(tl))],
+    ['Desconto médio', pct(IND.desc(t)), pct(IND.desc(tl)) + ' ' + comVsLoja(IND.desc(t), IND.desc(tl), true)]]);
+  h += `<div class="leg">▲ ele está melhor que a loja · ▼ pior</div><div>${pos ? `${pos}º em venda na loja, de ${pares.length}` : ''}${t[6] ? ` · <span class="bad">⚑ ${fmt0.format(t[6])} itens fora da política</span>` : ''}</div>`;
+  return h + '<div class="pe">Clique para ver o vendedor em foco</div>';
+});
+Dica.registrar('mes', d => {
+  const v = vendPorId(d.v), m = +d.m, t = VM[d.v] && VM[d.v][ci(2026, m)]; if (!v || !t) return '';
+  return `<h4>${esc(v.nome)} · ${MESES[m - 1]}/2026</h4>` + Dica.tabela([
+    ['Venda líquida', brl(liq(t))], ['Meta', t[8] ? brl(t[8]) : '–'], ['Atingimento', t[8] ? bateu(IND.ating(t)) : '–'],
+    ['Cupons', fmt0.format(t[2])], ['Ticket médio', t[2] ? 'R$ ' + fmt0.format(IND.ticket(t)) : '–'], ['Peças por atendimento', t[2] ? fmt2.format(IND.pa(t)) : '–'],
+    ['Desconto médio', t[4] ? pct(IND.desc(t)) : '–'], ['Itens fora da política', t[6] ? `<span class="bad">⚑ ${fmt0.format(t[6])} de ${fmt0.format(t[10])}</span>` : '–'], ['Comissão', brl(t[9])]]);
+});
+Dica.registrar('ponto', d => {
+  const x = AL[+d.k]; if (!x) return '';
+  let h = `<h4>${x.ic} ${esc(x.tt)}</h4>`;
+  if (x.ic === '⚑') {
+    const id = x.ir.vend;
+    h += '<div>Itens fora da política, mês a mês:</div>' + Dica.tabela(TODOS.filter(m => VM[id][ci(2026, m)][6]).map(m => { const t = VM[id][ci(2026, m)]; return [`${MESES[m - 1]}/2026`, `${fmt0.format(t[6])} de ${fmt0.format(t[10])} itens`, brl(t[7])]; }));
+    h += '<hr><div>Regra: 10 ou mais itens com desconto acima de 10%, fora do último mês da coleção (liquidação) e da Black Friday. A terceira coluna é o desconto acima do limite.</div>';
+  } else if (x.ic === '●') {
+    const gs = VEND.filter(v => v.loja === x.ir.loja && v.cargo === 'Gerente').sort((p, q) => p.adm < q.adm ? -1 : 1);
+    const saiu = gs.find(v => v.desl && v.desl >= '2026-01-01'), entrou = saiu && gs.find(v => v.adm > saiu.desl);
+    h += Dica.tabela([['Saiu', saiu ? `${esc(saiu.nome)} · ${dataBR(saiu.desl)}` : '–'], ['Entrou', entrou ? `${esc(entrou.nome)} · ${dataBR(entrou.adm)}` : 'ainda sem gerente']]) + '<hr><div>Regra: loja sem gerente ativo por mais de 15 dias, cruzando admissão e desligamento do cadastro.</div>';
+  } else {
+    const m = x.ir.mes, l = x.ir.loja, sem = DIA.filter((dd, i) => dd.ano === 2026 && dd.m === m && !D.dia[l][i][2] && !(lojaPorId(l).tipo === 'rua' && (dd.sem === 0 || EV[i]))).length;
+    h += `<div>${esc(x.det)}.</div>` + (sem ? `<div>✕ A loja ficou <b>${sem} dias</b> sem venda neste mês, fora domingos e feriados.</div>` : '') + '<hr><div>Regra: loja abaixo de 80% da meta no mês.</div>';
+  }
+  return h + '<div class="pe">Clique em "Ver" para abrir</div>';
+});
+window.__tnDesenhar = tudo;
+desenharCaso();
+tudo();
+}
+</script>

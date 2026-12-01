@@ -1,0 +1,798 @@
+<title>DRE comparativo · Arvoredo Moda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: caso de portfólio de BI, lido por recrutador e gestor
+   IDEA a folha de DRE comparativa da controladoria, que se explica sozinha num tour de 1 minuto
+   PICTURE ponte (cascata) do resultado 2025 -> 2026 que abre por conta, e o mapa de calor loja x mês clicável
+   COLOUR branco, tinta preta, faixa cobalto #1240e0, zonas #eef2ff; verde/vermelho só com ▲▼ e texto
+   TYPE Space Grotesk nos títulos e números grandes + Inter no texto
+   LAYOUT faixa cobalto com achado e botão do tour; filtros; números-chave e ponte; mapa; tabela; mês a mês; alertas; lançamentos; o caso */
+:root{color-scheme:light dark;--bg:var(--color-bg,light-dark(#ffffff,#0a0d18));--ink:var(--color-fg,light-dark(#0b0f1a,#f2f4fa));--panel:var(--color-panel,light-dark(#eef2ff,#141a2e));--line:var(--color-border-line,light-dark(#b9c4e8,#34406a));--acc:light-dark(#1240e0,#8aa6ff);--ok:var(--color-ok,light-dark(#08703a,#4cc77a));--bad:var(--color-bad,light-dark(#b8202a,#ff6b6b));--strip:#1240e0;--sans:var(--font-anthropic-sans,"Inter",system-ui,sans-serif)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",var(--sans);letter-spacing:-.02em}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 10px;font-weight:700}
+h2{font-size:clamp(23px,2.4vw,30px);line-height:1.15;margin:0 0 6px;font-weight:600}
+h3{font-size:20px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 10px}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
+.strip .meta{font-size:16px;margin-bottom:12px}
+.topo{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:18px 32px;align-items:end}
+.achado{font-size:clamp(19px,1.9vw,23px);line-height:1.4;max-width:60em;margin:0}
+.b-tour{background:#fff;color:#0b1a66;border:0;font-size:18px;font-weight:700;padding:12px 20px;border-radius:8px;min-height:52px}
+.b-tour:hover{background:#dfe6ff}
+.filtros{background:var(--panel);border-bottom:1px solid var(--line);padding-block:14px}
+.filtros .wrap{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end}
+label.f{display:flex;flex-direction:column;font-size:15px;font-weight:600;gap:4px}
+.rotf{font-size:15px;font-weight:600;margin-bottom:4px}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:6px 12px}
+button{cursor:pointer;font-weight:600}
+button:hover,select:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,td[tabindex]:focus-visible,tr[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tn-sec{border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.tn-sec.foco{animation:foco 1.4s ease-out 2}
+@keyframes foco{0%{box-shadow:inset 0 0 0 4px var(--acc)}100%{box-shadow:inset 0 0 0 4px transparent}}
+.mostrando{font-size:16px;font-weight:600;margin:2px 0 14px}
+.legenda,.fonte{font-size:15px;margin:12px 0 0}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 20px}
+.legenda .ok,.legenda .bad{white-space:normal}
+.fonte{border-top:1px solid var(--line);padding-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5em,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px 10px}
+.kpi .rot{font-size:16px;font-weight:600}
+.kpi .v{font-family:"Space Grotesk",var(--sans);font-size:clamp(28px,2.6vw,36px);font-weight:700;line-height:1.15;white-space:nowrap}
+.kpi .c{font-size:16px}
+.kpi svg{display:block;width:100%;height:34px;margin-top:6px}
+.ok{color:var(--ok);font-weight:700;white-space:nowrap}
+.bad{color:var(--bad);font-weight:700;white-space:nowrap}
+.ponte{display:grid;grid-template-columns:minmax(9em,14em) minmax(0,1fr) max-content;gap:6px 14px;align-items:center}
+.ponte .rot{font-size:16px}
+.ponte .rot.tot{font-weight:700}
+.ponte .rot.sub{padding-left:22px;font-size:15px}
+.lk{border:0;background:none;padding:0;min-height:30px;text-align:left;font-weight:600;color:var(--ink);font-size:inherit;line-height:1.25}
+.lk:hover{color:var(--acc);text-decoration:underline}
+.trilho{position:relative;height:30px;border-left:1px solid var(--line)}
+.trilho.sub{height:20px}
+.trilho i{position:absolute;top:3px;bottom:3px;border-radius:3px;transition:left .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1)}
+.trilho i.tot{background:var(--acc)}
+.trilho i.up{background:var(--ok)}
+.trilho i.dn{background:var(--bad)}
+.trilho.sub i{opacity:.75}
+.ponte .val{font-size:16px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ponte .val.sub{font-size:15px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+th{background:var(--panel);font-weight:700}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:12em}
+tr.grp td{font-weight:700}
+tr.sub td{font-weight:700;background:var(--panel)}
+tr.res td{font-weight:700;background:var(--panel);font-size:17px;border-top:2px solid var(--ink)}
+tr.ct td:first-child{padding-left:28px}
+tr[data-conta]{cursor:pointer}
+tr[data-conta]:hover td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+tr.sel td{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.mapa td,.mapa th{text-align:center;padding:0;border:1px solid var(--line)}
+.mapa th{padding:8px 6px;font-size:15px}
+.mapa th.per{background:color-mix(in srgb,var(--acc) 26%,var(--panel))}
+.mapa td:first-child,.mapa th:first-child{text-align:left;padding:6px 10px;position:sticky;left:0;background:var(--bg);z-index:1;min-width:8.5em;font-weight:600;line-height:1.25}
+.mapa td:first-child small{display:block;font-size:14px;font-weight:400}
+.mapa tr.lsel td:first-child{background:color-mix(in srgb,var(--acc) 22%,var(--bg))}
+.mapa tr.rede td{font-weight:700;border-top:2px solid var(--ink)}
+.mapa td.c,.mapa td.r{min-width:60px;height:48px;padding:0 4px;font-size:15px;font-weight:600}
+.mapa td.c{cursor:pointer}
+.mapa td.c:hover{outline:2px solid var(--ink);outline-offset:-2px}
+.mapa td.esc{outline:3px solid var(--acc);outline-offset:-3px}
+.mapa td.nova{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--ink) 14%,transparent) 6px 8px);font-size:15px}
+.fig{position:relative;height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:var(--sans);font-size:15px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1.5px solid var(--acc);border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.4;white-space:nowrap;z-index:3}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}
+.alertas{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.alertas li{display:grid;grid-template-columns:2.2em minmax(0,1fr) max-content;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.alertas .ic{font-size:24px;text-align:center}
+.alertas .tt{font-weight:700}
+.vazio{background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:14px}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));gap:20px 40px}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14.5px;line-height:1.5}
+code{font-family:Consolas,"Cascadia Mono",monospace}
+.caso li{margin-bottom:6px}
+footer{font-size:15px}
+body.em-tour footer{padding-bottom:260px}
+.tour{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(680px,calc(100% - 24px));z-index:20;background:var(--bg);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:14px 18px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tour .pt{font-size:15px;font-weight:700}
+.tour h3{font-size:22px;margin:2px 0 6px}
+.tour p{font-size:16px;margin:0 0 10px}
+.tour .bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tour .bt .seg{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tour .dots{margin-left:auto;font-size:18px;letter-spacing:3px}
+@media(max-width:760px){.topo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}table{font-size:14px}th,td{padding:6px 6px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:10px 12px 8px}.kpi .v{font-size:24px}.kpi .rot,.kpi .c{font-size:15px}.ponte{grid-template-columns:minmax(6.5em,9.5em) minmax(0,1fr) max-content;gap:6px 8px}.ponte .rot,.ponte .val{font-size:14px}.alertas li{grid-template-columns:1.6em minmax(0,1fr)}.alertas li button{grid-column:2}.fig{height:280px}.mapa td.c{min-width:58px;font-size:14px}.mapa td:first-child,.mapa th:first-child{min-width:7.5em}.tour{padding:10px 12px}.tour h3{font-size:19px}.tour p{font-size:15px}.tour .dots{display:none}}
+/*DICA_CSS*/
+@media(prefers-reduced-motion:reduce){.trilho i{transition:none}.tn-sec.foco{animation:none;box-shadow:inset 0 0 0 4px var(--acc)}}
+</style>
+
+<header class="band strip">
+  <div class="wrap">
+    <div class="meta">Caso 01 do portfólio de BI · <span id="empresa"></span>, rede fictícia de moda com 10 lojas</div>
+    <div class="topo">
+      <div>
+        <h1>DRE 2026 x 2025, loja a loja</h1>
+        <p class="achado" id="achado"></p>
+      </div>
+      <button type="button" class="b-tour" id="b-tour">▶ Ver os achados em 1 minuto</button>
+    </div>
+  </div>
+</header>
+
+<nav class="filtros band" aria-label="Filtros">
+  <div class="wrap">
+    <div>
+      <div class="rotf">Lojas</div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <label class="f" for="f-loja">Ou uma loja
+      <select id="f-loja"></select>
+    </label>
+    <label class="f" for="f-modo">Período
+      <select id="f-modo">
+        <option value="acum">Acumulado de janeiro até</option>
+        <option value="mes">Só o mês</option>
+      </select>
+    </label>
+    <label class="f" for="f-mes">Mês
+      <select id="f-mes"></select>
+    </label>
+    <button type="button" id="f-limpar">✕ Voltar ao início</button>
+  </div>
+</nav>
+
+<main class="tn-aba">
+  <section class="band tn-sec" id="s-ponte">
+    <div class="wrap">
+      <h2 id="t-ponte">Do resultado de 2025 ao de 2026</h2>
+      <div class="mostrando" id="m-ponte"></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="ponte" id="ponte"></div>
+      <p class="legenda"><span>■ azul: resultado do ano</span><span class="ok">▲ verde: melhorou o resultado</span><span class="bad">▼ vermelho: piorou</span><span>▸ clique num grupo para abrir as contas</span><span>Linha nos cartões: 12 meses, ━ 2026 e ┄ 2025</span></p>
+      <p class="fonte">Fonte: fato_lancamento (DRE por competência). Cada barra é a diferença em R$ entre 2026 e 2025, no mesmo conjunto de lojas e meses.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-mapa">
+    <div class="wrap">
+      <h2 id="t-mapa">Mapa loja x mês</h2>
+      <div class="mostrando" id="m-mapa"></div>
+      <div class="ctl">
+        <label class="f" for="f-mapa">O que pintar
+          <select id="f-mapa">
+            <option value="dRec">Receita: variação sobre o mesmo mês de 2025</option>
+            <option value="dRes">Resultado: diferença em R$ sobre 2025</option>
+            <option value="res">Resultado: % do faturamento em 2026</option>
+          </select>
+        </label>
+      </div>
+      <div class="scroll"><table class="mapa" id="mapa"></table></div>
+      <p class="legenda"><span class="ok">▲ verde: melhor</span><span class="bad">▼ vermelho: pior</span><span>Cor mais forte = diferença maior</span><span>▨ listrado: loja sem o mesmo mês em 2025</span><span>Coluna azul: meses do período · linha azul: loja do filtro</span><span>Clique numa célula para filtrar a página</span></p>
+      <p class="fonte">Fonte: fato_lancamento, loja a loja. A última linha soma as lojas comparáveis de cada mês.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-dre">
+    <div class="wrap">
+      <h2>DRE comparativa</h2>
+      <div class="mostrando" id="m-dre"></div>
+      <div class="scroll"><table id="dre"></table></div>
+      <p class="legenda"><span>% do fat. = valor ÷ receita bruta do mesmo ano</span><span>Δ p.p. = diferença entre os dois %</span><span class="ok">▲ melhor</span><span class="bad">▼ pior</span><span>Clique numa conta para ver os lançamentos</span></p>
+      <p class="fonte">Fonte: fato_lancamento + dim_conta. Despesas com sinal negativo; melhor = valor maior. Custo fixo se lê pela diferença em R$; custo variável, pela diferença em p.p.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-mes">
+    <div class="wrap">
+      <h2 id="t-mes">Mês a mês</h2>
+      <div class="mostrando" id="m-mes"></div>
+      <div class="ctl">
+        <label class="f" for="f-linha">Linha do gráfico
+          <select id="f-linha">
+            <option value="res">Resultado operacional (% do fat.)</option>
+            <option value="rec">Receita bruta (R$)</option>
+            <option value="cmv">CMV (% do fat.)</option>
+            <option value="pes">Pessoal (% do fat.)</option>
+            <option value="ocu">Ocupação (% do fat.)</option>
+          </select>
+        </label>
+      </div>
+      <div class="fig" id="fig-mes"></div>
+      <p class="legenda"><span>━ azul grosso: 2026</span><span>┄ tracejado: 2025</span><span>▒ faixa: meses do período</span><span>Passe o mouse para ver os valores; clique para escolher o mês</span></p>
+      <p class="fonte">Fonte: fato_lancamento. Cada mês usa as lojas do filtro que eram comparáveis naquele mês.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-alertas">
+    <div class="wrap">
+      <h2 id="t-alertas">Alertas automáticos</h2>
+      <div class="mostrando" id="m-alertas"></div>
+      <ul class="alertas" id="alertas"></ul>
+      <p class="legenda"><span>⚑ documento lançado mais de uma vez</span><span>▲ custo fixo 30% e R$ 3 mil acima da média dos 3 meses anteriores</span><span>◆ custo variável 1,5 p.p. mais pesado que no mesmo mês de 2025 e 1,5 p.p. pior que a rede</span></p>
+      <p class="fonte">Fonte: fato_lancamento. Regras aplicadas loja a loja nos meses de 2026 do período. A comparação com a rede tira o efeito que vale para todas as lojas, como liquidação e custo da coleção.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-lanc">
+    <div class="wrap">
+      <h2 id="t-lanc">Lançamentos</h2>
+      <div class="mostrando" id="m-lanc"></div>
+      <div class="scroll"><table id="lanc"></table></div>
+      <div id="lanc-mais"></div>
+      <p class="legenda"><span class="bad">⚑ repetido: mesmo documento lançado mais de uma vez</span><span>Ordem: maior valor primeiro</span></p>
+      <p class="fonte">Fonte: fato_lancamento, uma linha por lançamento, com o documento de origem.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec caso" id="s-caso">
+    <div class="wrap duas">
+      <div>
+        <h2>O caso</h2>
+        <p><b>Problema.</b> A diretoria comparava a DRE de um ano com o outro somando todas as lojas. Uma loja nova inflava o crescimento, e erro de lançamento só aparecia no fechamento do ano.</p>
+        <p><b>O que construí.</b> Um painel que compara 2026 com 2025 em duas leituras: horizontal (diferença em R$ e %) e vertical (peso no faturamento, em p.p.). A rede entra só com lojas comparáveis, mês a mês. Regras automáticas apontam documento repetido e custo fora do padrão, e o clique leva até o lançamento.</p>
+        <p><b>O que o painel mostra</b> (rede comparável, jan a dez):</p>
+        <ul id="caso-achados"></ul>
+      </div>
+      <div>
+        <h3>Como validei</h3>
+        <ul>
+          <li>A receita da DRE é conferida no build contra a soma das vendas, loja a loja e mês a mês, ao centavo.</li>
+          <li>A base passa por 24 testes: saldo de estoque, folha contra DRE, metas, devoluções.</li>
+          <li>A base tem 7 acontecimentos plantados, com gabarito. O painel acha os da DRE sem saber onde estão.</li>
+        </ul>
+        <h3>As mesmas medidas em DAX</h3>
+<pre><code>Valor := SUM ( fato_lancamento[valor] )
+Receita bruta := CALCULATE ( [Valor], dim_conta[codigo_conta] = "1.1" )
+% do fat. := DIVIDE ( [Valor], [Receita bruta] )
+
+Valor comparável :=
+SUMX (
+    VALUES ( dim_calendario[competencia] ),
+    VAR inicio = CALCULATE ( MIN ( dim_calendario[data] ) )
+    RETURN CALCULATE ( [Valor],
+        dim_loja[data_abertura] &lt; EDATE ( inicio, -12 ) )
+)
+
+Δ p.p. :=
+VAR aa = SAMEPERIODLASTYEAR ( dim_calendario[data] )
+RETURN ( [% do fat.]
+    - DIVIDE ( CALCULATE ( [Valor], aa ),
+               CALCULATE ( [Receita bruta], aa ) ) ) * 100</code></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">Dados fictícios, gerados por <code>gerar_base.py</code> (seed 2026). Nenhum número vem de empresa real. Página em HTML, SVG e JavaScript, sem biblioteca.</div>
+</footer>
+
+<aside class="tour" id="tour" hidden aria-live="polite"></aside>
+
+<script>
+{
+/*DICA_JS*/
+const D = /*DADOS*/null;
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const ANO0 = 2025;
+const C = D.contas.map(c => c[0]);
+const iC = cod => C.indexOf(cod);
+const GRUPOS = [];
+D.contas.forEach((c, i) => { let g = GRUPOS.find(x => x.nome === c[2]); if (!g) GRUPOS.push(g = {nome: c[2], ord: c[3], idx: []}); g.idx.push(i); });
+GRUPOS.sort((a, b) => a.ord - b.ord);
+const LOJAS = D.lojas.map(l => ({id: l[0], nome: l[1], tipo: l[2], abre: l[3]}));
+const FIXAS = ['3.1','3.4','4.1','4.2','4.3','6.1','6.2'];
+const VARIAVEIS = ['1.2','1.3','2.1','3.2','3.3','5.1','5.2'];
+const LIMIAR_PP = 1.5;
+const ANIMA = !navigator.webdriver && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const fmt0 = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 0});
+const fmt1 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = c => (Math.round(c / 100) < 0 ? '−' : '') + 'R$ ' + fmt0.format(Math.abs(c) / 100);
+const brlC = c => { const a = Math.abs(c) / 100, s = c < 0 ? '−' : ''; return a >= 1e6 ? s + 'R$ ' + fmt1.format(a / 1e6) + ' mi' : a >= 1e3 ? s + 'R$ ' + fmt0.format(a / 1e3) + ' mil' : s + 'R$ ' + fmt0.format(a); };
+const um = x => Math.round(x * 10) / 10;  // o sinal segue o número que aparece na tela
+const pct = x => isFinite(x) ? (um(x) < 0 ? '−' : '') + fmt1.format(Math.abs(x)) + '%' : '–';
+const sinal = (x, txt) => x > 0 ? `<span class="ok">▲ ${txt}</span>` : x < 0 ? `<span class="bad">▼ ${txt}</span>` : `<span>= ${txt}</span>`;
+const pp = x => (um(x) > 0 ? '+' : um(x) < 0 ? '−' : '') + fmt1.format(Math.abs(um(x))) + ' p.p.';
+const varp = x => (um(x) > 0 ? '+' : um(x) < 0 ? '−' : '') + fmt1.format(Math.abs(um(x))) + '%';
+const sinalPP = (x, inverte) => { const r = um(x); return sinal(r === 0 ? 0 : (inverte ? -r : r), pp(x)); };
+const $ = id => document.getElementById(id);
+const dataBR = s => s.split('-').reverse().join('/');
+
+// ------------------------------------------------------------ estado
+const ultimoMes = Math.max(...D.comps.filter(c => c.startsWith('2026')).map(c => +c.slice(5)));
+const PADRAO = {loja: 'comp', modo: 'acum', mes: ultimoMes, linha: 'res', mapa: 'dRec', conta: '', grupo: '', todos: 0, passo: null};
+let S = {...PADRAO};
+try { const h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith('{')) S = {...PADRAO, ...JSON.parse(h)}; } catch (e) {}
+S.mes = Math.min(Math.max(+S.mes || ultimoMes, 1), ultimoMes);
+
+// ------------------------------------------------------------ lojas e somas
+const comparavel = (loja, m) => loja.abre < `${ANO0}-${String(m).padStart(2, '0')}-01`;
+const GRUPOS_LOJA = [['comp', 'Comparáveis'], ['todas', 'Todas'], ['shopping', 'Shopping'], ['rua', 'Rua']];
+const NOMES_GRUPO = {comp: 'Rede, só lojas comparáveis', todas: 'Rede, todas as lojas', shopping: 'Lojas de shopping (comparáveis)', rua: 'Lojas de rua (comparáveis)'};
+const ehGrupo = sel => sel in NOMES_GRUPO;
+const lojaPorId = id => LOJAS.find(l => l.id === id);
+function lojasDoMes(m, sel) {
+  sel = sel || S.loja;
+  if (sel === 'todas') return LOJAS;
+  if (sel === 'comp') return LOJAS.filter(l => comparavel(l, m));
+  if (sel === 'shopping' || sel === 'rua') return LOJAS.filter(l => l.tipo === sel && comparavel(l, m));
+  return LOJAS.filter(l => l.id === sel);
+}
+const nomeSel = () => ehGrupo(S.loja) ? NOMES_GRUPO[S.loja] : (l => `${l.id} · ${l.nome}`)(lojaPorId(S.loja));
+const meses = () => S.modo === 'mes' ? [S.mes] : Array.from({length: S.mes}, (_, i) => i + 1);
+const periodo26 = () => S.modo === 'mes' ? `${MESES[S.mes - 1]} 2026` : (S.mes === 1 ? 'jan 2026' : `jan–${MESES[S.mes - 1]} 2026`);
+const nomePeriodo = () => periodo26() + ' x ' + periodo26().replace('2026', '2025');
+const mostrando = () => `Mostrando: ${nomeSel()} · ${nomePeriodo()}`;
+
+function soma(ano, ms, fn) {
+  const t = new Array(C.length).fill(0);
+  for (const m of ms) {
+    const ci = (ano - ANO0) * 12 + m - 1;
+    if (ci >= D.comps.length) continue;
+    for (const l of fn(m)) { const row = D.dre[l.id][ci]; for (let k = 0; k < C.length; k++) t[k] += row[k]; }
+  }
+  return t;
+}
+const somaIdx = (t, idx) => idx.reduce((a, i) => a + t[i], 0);
+const grupo = nome => GRUPOS.find(g => g.nome === nome);
+const ate = ord => GRUPOS.filter(g => g.ord <= ord).flatMap(g => g.idx);
+const RESUMO = {liq: ate(2), lb: ate(3), res: ate(99), desp: GRUPOS.filter(g => g.ord >= 4).flatMap(g => g.idx)};
+const REC = iC('1.1');
+const porMes = (ano, fn) => Array.from({length: 12}, (_, k) => (ano - ANO0) * 12 + k < D.comps.length ? soma(ano, [k + 1], fn) : null);
+
+// ------------------------------------------------------------ números-chave com linha de 12 meses
+function spark(f, m25, m26) {
+  const a = m25.map(t => t && t[REC] ? f(t) : null), b = m26.map(t => t && t[REC] ? f(t) : null);
+  const vs = [...a, ...b].filter(v => v !== null); if (!vs.length) return '';
+  const lo = Math.min(...vs), hi = Math.max(...vs), Y = v => 30 - 26 * (v - lo) / (hi - lo || 1), X = k => 2 + 116 * k / 11;
+  const pts = s => s.map((v, k) => v === null ? '' : `${X(k).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(' ');
+  return `<svg viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts(a)}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/><polyline points="${pts(b)}" fill="none" stroke="var(--acc)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function desenharKPIs(a, b, m25, m26) {
+  const rec25 = a[REC], rec26 = b[REC], r25 = somaIdx(a, RESUMO.res), r26 = somaIdx(b, RESUMO.res);
+  const lb25 = somaIdx(a, RESUMO.lb), lb26 = somaIdx(b, RESUMO.lb), d25 = somaIdx(a, RESUMO.desp), d26 = somaIdx(b, RESUMO.desp);
+  const kp = [
+    ['Receita bruta', brlC(rec26), `2025: ${brlC(rec25)} · ${sinal(rec26 - rec25, varp(100 * (rec26 / rec25 - 1)))}`, t => t[REC]],
+    ['Margem bruta', pct(100 * lb26 / rec26), `2025: ${pct(100 * lb25 / rec25)} · ${sinalPP(100 * (lb26 / rec26 - lb25 / rec25))}`, t => somaIdx(t, RESUMO.lb) / t[REC]],
+    ['Despesas (% do fat.)', pct(-100 * d26 / rec26), `2025: ${pct(-100 * d25 / rec25)} · ${sinalPP(-100 * (d26 / rec26 - d25 / rec25), true)}`, t => -somaIdx(t, RESUMO.desp) / t[REC]],
+    ['Resultado operacional', brlC(r26), `${pct(100 * r26 / rec26)} do fat. · 2025: ${brlC(r25)} · ${sinal(r26 - r25, varp(100 * (r26 - r25) / Math.abs(r25)))}`, t => somaIdx(t, RESUMO.res)]
+  ];
+  KP = kp;
+  $('kpis').innerHTML = kp.map((k, i) => `<div class="kpi" data-dica="kpi" data-k="${i}" tabindex="0"><div class="rot">${k[0]}</div><div class="v">${k[1]}</div><div class="c">${k[2]}</div>${spark(k[3], m25, m26)}</div>`).join('');
+}
+
+// ------------------------------------------------------------ ponte que abre por conta
+function desenharPonte(a, b) {
+  const r25 = somaIdx(a, RESUMO.res), r26 = somaIdx(b, RESUMO.res);
+  const passos = [{rot: 'Resultado 2025', v: r25, tot: true, de: 0, ate: r25}];
+  let acc = r25;
+  for (const g of GRUPOS) {
+    const dv = somaIdx(b, g.idx) - somaIdx(a, g.idx);
+    passos.push({rot: g.nome, v: dv, de: acc, ate: acc + dv, g: g.nome, abre: g.idx.length > 1});
+    if (S.grupo === g.nome && g.idx.length > 1) {
+      let sub = acc;
+      for (const i of g.idx) { const dc = b[i] - a[i]; passos.push({rot: D.contas[i][1], v: dc, de: sub, ate: sub + dc, sub: true, conta: C[i]}); sub += dc; }
+    }
+    acc += dv;
+  }
+  passos.push({rot: 'Resultado 2026', v: r26, tot: true, de: 0, ate: r26});
+  const pts = passos.flatMap(p => [p.de, p.ate]).concat(0);
+  const lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || 1, x = v => 100 * (v - lo) / span;
+  PONTE = passos;
+  $('ponte').innerHTML = passos.map((p, ip) => {
+    const l = x(Math.min(p.de, p.ate)), w = Math.max(x(Math.max(p.de, p.ate)) - l, 0.4);
+    const cls = p.tot ? 'tot' : p.v >= 0 ? 'up' : 'dn';
+    const val = p.tot ? `<b>${brl(p.v)}</b>` : (p.v >= 0 ? `<span class="ok">▲ +${brl(p.v)}</span>` : `<span class="bad">▼ ${brl(p.v)}</span>`);
+    const rot = p.abre ? `<button type="button" class="lk" data-g="${esc(p.g)}" aria-expanded="${S.grupo === p.g}">${S.grupo === p.g ? '▾' : '▸'} ${esc(p.rot)}</button>`
+      : p.sub ? `<button type="button" class="lk" data-conta="${p.conta}">${esc(p.rot)}</button>` : esc(p.rot);
+    const ini = ANIMA ? `left:${x(p.tot ? 0 : p.de)}%;width:0` : `left:${l}%;width:${w}%`;
+    const dk = ` data-dica="ponte" data-i="${ip}"`;
+    return `<div class="rot${p.tot ? ' tot' : ''}${p.sub ? ' sub' : ''}"${dk}>${rot}</div><div class="trilho${p.sub ? ' sub' : ''}"${dk}><i class="${cls}" style="${ini}" data-l="${l}" data-w="${w}"></i></div><div class="val${p.sub ? ' sub' : ''}"${dk}>${val}</div>`;
+  }).join('');
+  if (ANIMA) requestAnimationFrame(() => requestAnimationFrame(() => $('ponte').querySelectorAll('i').forEach((el, k) => { el.style.transitionDelay = (k * 0.04) + 's'; el.style.left = el.dataset.l + '%'; el.style.width = el.dataset.w + '%'; })));
+  const maior = passos.filter(p => p.g).sort((p, q) => Math.abs(q.v) - Math.abs(p.v))[0];
+  return {r25, r26, maior};
+}
+
+// ------------------------------------------------------------ mapa loja x mês
+function celula(t26, t25, comp, metr) {
+  const rec26 = t26[REC], rec25 = t25 ? t25[REC] : 0;
+  if (!rec26) return null;
+  const p0 = v => fmt0.format(Math.abs(Math.round(v))) + '%';  // célula curta; o valor exato vai na dica
+  if (metr === 'res') { const v = 100 * somaIdx(t26, RESUMO.res) / rec26; return {v, txt: p0(v), exato: pct(v) + ' do faturamento', forca: Math.min(Math.abs(v) / 25, 1)}; }
+  if (!comp || !rec25) return {nova: true};
+  if (metr === 'dRec') { const v = 100 * (rec26 / rec25 - 1); return {v, txt: p0(v), exato: `${varp(v)} (${brl(rec26)} contra ${brl(rec25)})`, forca: Math.min(Math.abs(v) / 30, 1)}; }
+  const v = somaIdx(t26, RESUMO.res) - somaIdx(t25, RESUMO.res);
+  return {v, txt: brlC(Math.abs(v)).replace('R$ ', ''), exato: (v > 0 ? '+' : '') + brl(v), forca: Math.min(Math.abs(v) / 4e6, 1)};
+}
+function pinta(c, cls, attrs, quem) {
+  if (!c) return `<td class="${cls} nova"${attrs}>sem venda</td>`;
+  if (c.nova) return `<td class="${cls} nova"${attrs} data-dica="cel">▨ nova</td>`;
+  const cor = c.v >= 0 ? 'var(--ok)' : 'var(--bad)', mix = Math.round(10 + 50 * c.forca);
+  return `<td class="${cls}"${attrs} data-dica="cel" style="background:color-mix(in srgb,${cor} ${mix}%,var(--bg))">${c.v >= 0 ? '▲' : '▼'} ${c.txt}</td>`;
+}
+function desenharMapa() {
+  const ms = meses(), metr = S.mapa, sel = ehGrupo(S.loja) ? S.loja : null, todos = Array.from({length: ultimoMes}, (_, k) => k + 1);
+  const visiveis = sel ? LOJAS.filter(l => todos.some(m => lojasDoMes(m, sel).includes(l))) : LOJAS;
+  let h = '<thead><tr><th>Loja</th>' + todos.map(m => `<th class="${ms.includes(m) ? 'per' : ''}">${MESES[m - 1]}</th>`).join('') + '</tr></thead><tbody>';
+  for (const l of visiveis) {
+    h += `<tr class="${S.loja === l.id ? 'lsel' : ''}"><td>${l.id}<small>${esc(l.nome)}</small></td>`;
+    for (const m of todos) {
+      const esc_ = S.loja === l.id && S.modo === 'mes' && S.mes === m ? ' esc' : '';
+      h += pinta(celula(D.dre[l.id][12 + m - 1], D.dre[l.id][m - 1], comparavel(l, m), metr), 'c' + esc_, ` tabindex="0" data-loja="${l.id}" data-m="${m}"`, `${l.id}, ${MESES[m - 1]}/2026`);
+    }
+    h += '</tr>';
+  }
+  const redeSel = sel || 'comp';
+  h += `<tr class="rede"><td>Rede<small>${esc(NOMES_GRUPO[redeSel].replace('Rede, ', ''))}</small></td>`;
+  for (const m of todos) h += pinta(celula(soma(2026, [m], mm => lojasDoMes(mm, redeSel)), soma(2025, [m], mm => lojasDoMes(mm, redeSel)), true, metr), 'r', ` data-loja="rede" data-m="${m}"`, `Rede, ${MESES[m - 1]}/2026`);
+  $('mapa').innerHTML = h + '</tr></tbody>';
+  const anoTodo = S.modo === 'acum' && S.mes === ultimoMes;
+  $('m-mapa').textContent = `Mostrando: ${sel ? NOMES_GRUPO[sel] : 'todas as lojas, destaque ' + S.loja} · jan–${MESES[ultimoMes - 1]} 2026${anoTodo ? '' : `, destaque ${periodo26().replace(' 2026', '')}`}`;
+  $('t-mapa').textContent = 'Mapa loja x mês: ' + $('f-mapa').selectedOptions[0].textContent.toLowerCase();
+}
+
+// ------------------------------------------------------------ DRE
+function desenharDRE(a, b) {
+  const rec25 = a[REC], rec26 = b[REC];
+  const linha = (rot, v25, v26, cls, attrs) => {
+    const d = v26 - v25, dp = v25 ? 100 * d / Math.abs(v25) : NaN, p25 = 100 * v25 / rec25, p26 = 100 * v26 / rec26;
+    return `<tr class="${cls}"${attrs || ''}><td>${rot}</td><td>${brl(v25)}</td><td>${pct(p25)}</td><td>${brl(v26)}</td><td>${pct(p26)}</td>` +
+      `<td>${Math.round(d / 100) ? sinal(d, (d > 0 ? '+' : '') + brl(d)) : '='}</td><td>${isFinite(dp) && um(dp) ? sinal(d, varp(dp)) : '='}</td><td>${cls.includes('rec') ? '–' : sinalPP(p26 - p25)}</td></tr>`;
+  };
+  const conta = (i, cls) => linha(esc(D.contas[i][1]), a[i], b[i], cls + (i === REC ? ' rec' : '') + (S.conta === C[i] ? ' sel' : ''), ` tabindex="0" data-conta="${C[i]}" data-dica="linha" data-idx="${i}" data-nome="${esc(D.contas[i][1])}"`);
+  const dl = (idx, nome) => ` data-dica="linha" data-idx="${idx.join(',')}" data-nome="${esc(nome)}"`;
+  let h = '<thead><tr><th>Linha da DRE</th><th>2025</th><th>% do fat.</th><th>2026</th><th>% do fat.</th><th>Δ R$</th><th>Δ %</th><th>Δ p.p.</th></tr></thead><tbody>';
+  for (const g of GRUPOS) {
+    if (g.idx.length === 1) h += conta(g.idx[0], 'grp');
+    else { h += linha(esc(g.nome), somaIdx(a, g.idx), somaIdx(b, g.idx), 'grp', dl(g.idx, g.nome)); for (const i of g.idx) h += conta(i, 'ct'); }
+    if (g.ord === 2) h += linha('Receita líquida', somaIdx(a, RESUMO.liq), somaIdx(b, RESUMO.liq), 'sub', dl(RESUMO.liq, 'Receita líquida'));
+    if (g.ord === 3) h += linha('Lucro bruto', somaIdx(a, RESUMO.lb), somaIdx(b, RESUMO.lb), 'sub', dl(RESUMO.lb, 'Lucro bruto'));
+  }
+  $('dre').innerHTML = h + linha('Resultado operacional', somaIdx(a, RESUMO.res), somaIdx(b, RESUMO.res), 'res', dl(RESUMO.res, 'Resultado operacional')) + '</tbody>';
+}
+
+// ------------------------------------------------------------ mês a mês, com dica e clique
+const fig = $('fig-mes');
+let G = null;
+function serie(m, chave) {
+  return m.map(t => {
+    if (!t || !t[REC]) return null;
+    if (chave === 'rec') return t[REC] / 100;
+    const idx = chave === 'res' ? RESUMO.res : chave === 'cmv' ? grupo('CMV').idx : chave === 'pes' ? grupo('Pessoal').idx : grupo('Ocupação').idx;
+    const v = somaIdx(t, idx);
+    return 100 * (chave === 'res' ? v : -v) / t[REC];
+  });
+}
+function desenharMes() {
+  const W = fig.clientWidth, H = fig.clientHeight; if (!W || !G) return;
+  const s25 = serie(G.m25, S.linha), s26 = serie(G.m26, S.linha), real = S.linha === 'rec';
+  const vals = [...s25, ...s26].filter(v => v !== null); if (!vals.length) { fig.innerHTML = ''; return; }
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (!real) lo = Math.min(0, lo);
+  const passo = (() => { const r = (hi - lo) / 4, p = 10 ** Math.floor(Math.log10(r || 1)); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= r); })();
+  lo = Math.floor(lo / passo) * passo; hi = Math.ceil(hi / passo) * passo;
+  const ml = real ? 76 : 56, mr = W < 520 ? 58 : 76, mt = 18, mb = 36, pw = W - ml - mr;
+  const X = k => ml + pw * k / 11, Y = v => mt + (H - mt - mb) * (1 - (v - lo) / (hi - lo || 1));
+  const rot = v => real ? (v >= 1e6 ? fmt1.format(v / 1e6) + ' mi' : fmt0.format(v / 1e3) + ' mil') : fmt0.format(v) + '%';
+  const ms = meses(), x0 = Math.max(ml, X(ms[0] - 1) - pw / 22), x1 = Math.min(W - mr, X(ms[ms.length - 1] - 1) + pw / 22);
+  let g = `<rect x="${x0}" y="${mt}" width="${x1 - x0}" height="${H - mt - mb}" fill="var(--acc)" opacity=".1"/>`;
+  for (let v = lo; v <= hi + passo / 2; v += passo) g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="${Math.abs(v) < 1e-9 && !real ? 2 : 1}"/><text x="${ml - 8}" y="${Y(v) + 5}" text-anchor="end">${rot(v)}</text>`;
+  for (let k = 0; k < 12; k++) if (W >= 520 || k % 2 === 0) g += `<text x="${X(k)}" y="${H - 10}" text-anchor="middle">${MESES[k]}</text>`;
+  const caminho = s => s.map((v, k) => v === null ? '' : `${(k && s[k - 1] !== null) ? 'L' : 'M'}${X(k).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  g += `<path d="${caminho(s25)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/><path d="${caminho(s26)}" fill="none" stroke="var(--acc)" stroke-width="4"/>`;
+  s26.forEach((v, k) => { if (v !== null) g += `<circle cx="${X(k)}" cy="${Y(v)}" r="${ms.includes(k + 1) ? 5.5 : 3.5}" fill="var(--acc)"/>`; });
+  const fim = (s, ano, outra) => { const k = s.map((v, i) => v === null ? -1 : i).reduce((p, q) => Math.max(p, q)); if (k < 0) return ''; const y = Y(s[k]), yo = Y(outra[k] ?? s[k]); const dy = Math.abs(y - yo) < 18 ? (y < yo ? -9 : 9) : 0; return `<text x="${X(k) + 8}" y="${y + 5 + dy}" font-weight="700">${ano}</text>`; };
+  g += fim(s25, '2025', s26) + fim(s26, '2026', s25);
+  g += `<line id="guia" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="var(--ink)" stroke-width="1" visibility="hidden"/><rect x="${ml - pw / 22}" y="0" width="${pw + pw / 11}" height="${H}" fill="transparent" style="cursor:pointer"/>`;
+  fig.innerHTML = `<svg role="img" aria-label="Gráfico mês a mês, 2026 contra 2025">${g}</svg><div class="tip" id="tip" hidden></div>`;
+  const svg = fig.querySelector('svg'), tip = $('tip'), guia = svg.querySelector('#guia');
+  const kDe = e => { const r = svg.getBoundingClientRect(); return Math.max(0, Math.min(11, Math.round((e.clientX - r.left - ml) / pw * 11))); };
+  const fmtv = v => v === null ? '–' : real ? brl(v * 100) : pct(v);
+  svg.addEventListener('pointermove', e => {
+    const k = kDe(e); guia.setAttribute('x1', X(k)); guia.setAttribute('x2', X(k)); guia.setAttribute('visibility', 'visible');
+    const a = s25[k], b = s26[k], d = a !== null && b !== null ? (real ? sinal(b - a, varp(100 * (b / a - 1))) : sinalPP(b - a)) : '';
+    tip.innerHTML = `<b>${MESES[k]}</b><br>2026: ${fmtv(b)}<br>2025: ${fmtv(a)}${d ? '<br>' + d : ''}<br>clique para ver o mês`;
+    tip.hidden = false; const tw = tip.offsetWidth, px = X(k) + 12 + tw > W ? X(k) - tw - 12 : X(k) + 12;
+    tip.style.left = Math.max(0, px) + 'px'; tip.style.top = '8px';
+  });
+  svg.addEventListener('pointerleave', () => { tip.hidden = true; guia.setAttribute('visibility', 'hidden'); });
+  svg.addEventListener('click', e => { const k = kDe(e); if (k + 1 > ultimoMes) return; novo({modo: 'mes', mes: k + 1}); });
+}
+const ro = new ResizeObserver(desenharMes); ro.observe(fig);
+
+// ------------------------------------------------------------ alertas
+const DOCS = {};
+D.lanc.forEach(l => { (DOCS[l[5]] = DOCS[l[5]] || []).push(l); });
+function alertas() {
+  const out = [], ms = meses();
+  const selIds = new Set(ms.flatMap(m => lojasDoMes(m).map(l => l.id)));
+  for (const [doc, ls] of Object.entries(DOCS)) {
+    if (ls.length < 2) continue;
+    const l = ls[0], m = +l[1].slice(5, 7), loja = LOJAS[l[2]];
+    if (!l[1].startsWith('2026') || !ms.includes(m) || !selIds.has(loja.id)) continue;
+    out.push({ic: '⚑', tt: `Documento ${doc} lançado ${ls.length} vezes`, det: `${loja.id} · ${D.contas[l[3]][1]} · ${MESES[m - 1]}/2026 · ${ls.length} x ${brl(-l[6])}`, imp: -l[6] * (ls.length - 1), loja: loja.id, m, conta: C[l[3]]});
+  }
+  const rede = {};
+  const redeT = (ano, m) => rede[ano + '-' + m] || (rede[ano + '-' + m] = soma(ano, [m], mm => LOJAS.filter(l => comparavel(l, mm))));
+  for (const loja of LOJAS) {
+    if (!selIds.has(loja.id)) continue;
+    for (const m of ms) {
+      const ci = 12 + m - 1; if (ci >= D.comps.length) continue;
+      const t = D.dre[loja.id][ci], rec = t[REC]; if (!rec) continue;
+      for (const cod of FIXAS) {
+        const i = iC(cod), v = -t[i], media = [1, 2, 3].reduce((x, k) => x - D.dre[loja.id][ci - k][i], 0) / 3;
+        if (v - media >= 300000 && v >= 1.3 * media) out.push({ic: '▲', tt: `${D.contas[i][1]} acima do normal em ${loja.id}`, det: `${MESES[m - 1]}/2026: ${brl(v)} contra média de ${brl(media)} nos 3 meses anteriores`, imp: v - media, loja: loja.id, m, conta: cod});
+      }
+      if (!comparavel(loja, m)) continue;
+      const a = D.dre[loja.id][ci - 12], rec25 = a[REC]; if (!rec25) continue;
+      const r26 = redeT(2026, m), r25 = redeT(2025, m);
+      for (const cod of VARIAVEIS) {
+        const i = iC(cod), dl = 100 * (-t[i] / rec + a[i] / rec25), dr = 100 * (-r26[i] / r26[REC] + r25[i] / r25[REC]);
+        if (dl >= LIMIAR_PP && dl - dr >= LIMIAR_PP) out.push({ic: '◆', tt: `${D.contas[i][1]} pesou mais em ${loja.id}`, det: `${MESES[m - 1]}/2026: ${pp(dl)} contra ${MESES[m - 1]}/2025; na rede, ${pp(dr)}`, imp: (dl - dr) / 100 * rec, loja: loja.id, m, conta: cod});
+      }
+    }
+  }
+  return out.sort((p, q) => q.imp - p.imp);
+}
+let AL = [];
+function desenharAlertas() {
+  AL = alertas();
+  $('t-alertas').textContent = AL.length ? `Alertas automáticos: ${AL.length} ${AL.length === 1 ? 'ponto' : 'pontos'} para conferir` : 'Alertas automáticos: nada fora do padrão';
+  $('alertas').innerHTML = AL.length ? AL.slice(0, 10).map((x, k) => `<li data-dica="alerta" data-k="${k}"><div class="ic">${x.ic}</div><div><div class="tt">${esc(x.tt)}</div><div>${esc(x.det)} · impacto ${brl(x.imp)}</div></div><button type="button" data-al="${k}">Ver lançamentos</button></li>`).join('') + (AL.length > 10 ? `<li><div class="ic">+</div><div>Mais ${AL.length - 10} alertas menores. Filtre uma loja ou um mês para ver.</div></li>` : '')
+    : '<li class="vazio">Nenhum documento repetido e nenhum custo fora do padrão nas lojas e meses do filtro.</li>';
+}
+
+// ------------------------------------------------------------ lançamentos
+function padraoConta(a, b) {
+  let pior = '4.1', d = Infinity;
+  for (const cod of FIXAS.concat(VARIAVEIS)) { const i = iC(cod), x = b[i] - a[i]; if (x < d) { d = x; pior = cod; } }
+  return pior;
+}
+function desenharLanc(a, b) {
+  if (!S.conta) S.conta = padraoConta(a, b);
+  const ms = meses(), i = iC(S.conta);
+  const ls = D.lanc.filter(l => { const m = +l[1].slice(5, 7); return l[3] === i && ms.includes(m) && lojasDoMes(m).some(x => x.id === LOJAS[l[2]].id); }).sort((p, q) => Math.abs(q[6]) - Math.abs(p[6]));
+  $('t-lanc').textContent = `Lançamentos: ${D.contas[i][1]}`;
+  $('m-lanc').textContent = `${mostrando()} · conta ${S.conta} · ${ls.length} lançamentos nos dois anos`;
+  const mostra = S.todos ? ls : ls.slice(0, 25);
+  $('lanc').innerHTML = '<thead><tr><th>Histórico</th><th>Data</th><th>Loja</th><th>Documento</th><th>Valor</th></tr></thead><tbody>' +
+    mostra.map(l => { const dup = DOCS[l[5]].length > 1; const [y, m, d] = l[1].split('-'); return `<tr data-dica="lanc" data-id="${l[0]}"><td>${dup ? '<span class="bad">⚑ repetido</span> ' : ''}${esc(D.hist[l[4]])} ${MESES[+m - 1]}/${y}</td><td>${d}/${m}/${y}</td><td>${LOJAS[l[2]].id}</td><td>${esc(l[5])}</td><td>${brl(l[6])}</td></tr>`; }).join('') + '</tbody>';
+  $('lanc-mais').innerHTML = ls.length > 25 ? `<p><button type="button" id="b-todos">${S.todos ? 'Mostrar só os 25 maiores' : `Mostrar todos os ${ls.length}`}</button></p>` : '';
+}
+
+// ------------------------------------------------------------ números de escopo fixo (texto do caso e tour)
+const TODOS_MESES = Array.from({length: ultimoMes}, (_, k) => k + 1);
+const recDe = (sel, ano, ms) => soma(ano, ms, m => lojasDoMes(m, sel));
+function gerenteSemSubstituto(loja) {
+  const gs = D.gerentes.filter(g => g[0] === loja).sort((p, q) => p[1] < q[1] ? -1 : 1);
+  for (let k = 0; k + 1 < gs.length; k++) if (gs[k][2] && gs[k][2] >= '2026-01-01') {
+    const dias = Math.round((new Date(gs[k + 1][1]) - new Date(gs[k][2])) / 864e5);
+    if (dias > 20) return {saiu: gs[k][2], entrou: gs[k + 1][1], dias};
+  }
+  return null;
+}
+function desenharCaso() {
+  const a = recDe('comp', 2025, TODOS_MESES), b = recDe('comp', 2026, TODOS_MESES), ta = recDe('todas', 2025, TODOS_MESES), tb = recDe('todas', 2026, TODOS_MESES);
+  const r25 = somaIdx(a, RESUMO.res), r26 = somaIdx(b, RESUMO.res);
+  const s = {...S}; Object.assign(S, {loja: 'todas', modo: 'acum', mes: ultimoMes}); const all = alertas(); Object.assign(S, s);
+  $('caso-achados').innerHTML = [
+    `Receita das lojas comparáveis ${varp(100 * (b[REC] / a[REC] - 1))}; somando a loja nova, ${varp(100 * (tb[REC] / ta[REC] - 1))}. A diferença é crescimento que não existe.`,
+    `Resultado operacional ${varp(100 * (r26 / r25 - 1))}, de ${brlC(r25)} para ${brlC(r26)} (${pct(100 * r26 / b[REC])} do faturamento).`,
+    `${all.length} alertas em 2026. Os maiores: ${all.slice(0, 2).map(x => x.tt.charAt(0).toLowerCase() + x.tt.slice(1) + ' (' + MESES[x.m - 1] + ')').join(' e ')}.`
+  ].map(t => `<li>${esc(t)}</li>`).join('');
+}
+
+// ------------------------------------------------------------ tour
+const PASSOS = [
+  {t: 'Visão geral', s: {}, alvo: 's-ponte', txt: () => {
+    const a = recDe('comp', 2025, TODOS_MESES), b = recDe('comp', 2026, TODOS_MESES);
+    const grupos = GRUPOS.map(g => ({n: g.nome, d: somaIdx(b, g.idx) - somaIdx(a, g.idx)})).filter(g => g.d < 0).sort((p, q) => p.d - q.d).slice(0, 3).map(g => g.n.toLowerCase());
+    return `Nas lojas comparáveis, a receita cresceu ${varp(100 * (b[REC] / a[REC] - 1))} e o resultado foi de ${brlC(somaIdx(a, RESUMO.res))} para ${brlC(somaIdx(b, RESUMO.res))}. A ponte mostra quem comeu o ganho: ${grupos.join(', ')}.`; }},
+  {t: 'O crescimento que não existe', s: {loja: 'todas'}, alvo: 's-ponte', txt: () => {
+    const a = recDe('comp', 2025, TODOS_MESES), b = recDe('comp', 2026, TODOS_MESES), ta = recDe('todas', 2025, TODOS_MESES), tb = recDe('todas', 2026, TODOS_MESES);
+    const nova = LOJAS.filter(l => l.abre >= '2025-01-01')[0];
+    return `Somando todas as lojas, a receita sobe ${varp(100 * (tb[REC] / ta[REC] - 1))}. Só nas comparáveis, ${varp(100 * (b[REC] / a[REC] - 1))}. A diferença é a ${nova.id}, aberta em ${dataBR(nova.abre)}: em 2025 ela só existiu meio ano.`; }},
+  {t: 'Uma loja de portas fechadas', s: {loja: 'L04', modo: 'mes', mes: 3}, alvo: 's-mapa', txt: () => {
+    const a = D.dre.L04[2], b = D.dre.L04[14], ref = D.lanc.find(l => l[1].startsWith('2026-03') && LOJAS[l[2]].id === 'L04' && l[3] === iC('6.2'));
+    return `Na L04, março/2026 vendeu ${brlC(b[REC])} contra ${brlC(a[REC])} em março/2025 (${varp(100 * (b[REC] / a[REC] - 1))}). No mesmo mês entram ${ref ? brlC(-ref[6]) : 'valores altos'} em Manutenção e reformas: a loja fechou duas semanas para obra.`; }},
+  {t: 'O mesmo boleto, duas vezes', s: {loja: 'L07', modo: 'mes', mes: 5, conta: '4.1'}, alvo: 's-lanc', txt: () => {
+    const dup = Object.entries(DOCS).find(([d, ls]) => ls.length > 1);
+    return dup ? `O documento ${dup[0]} foi lançado ${dup[1].length} vezes, em ${dup[1].map(l => dataBR(l[1]).slice(0, 5)).join(' e ')}: ${brl(-dup[1][0][6])} a mais de aluguel na L07. Ninguém procurou: a regra de documento repetido achou sozinha.` : 'Nenhum documento repetido nesta base.'; }},
+  {t: 'Três meses abaixo da rede', s: {loja: 'L06', modo: 'acum', mes: Math.min(8, ultimoMes), mapa: 'dRec'}, alvo: 's-mapa', txt: () => {
+    const ms = [6, 7, 8].filter(m => m <= ultimoMes), a = recDe('L06', 2025, ms), b = recDe('L06', 2026, ms), ra = recDe('comp', 2025, ms), rb = recDe('comp', 2026, ms), g = gerenteSemSubstituto('L06');
+    return `De junho a agosto, a L06 vendeu ${varp(100 * (b[REC] / a[REC] - 1))} sobre 2025, enquanto a rede fez ${varp(100 * (rb[REC] / ra[REC] - 1))}. A DRE não explica o porquê; o cadastro de pessoal explica${g ? `: a gerente saiu em ${dataBR(g.saiu)} e a substituta só chegou em ${dataBR(g.entrou)}, ${g.dias} dias depois` : ''}.`; }},
+  {t: 'Agora é com você', s: {}, alvo: 's-mapa', txt: () => 'Clique em qualquer célula do mapa, num grupo da ponte, num mês do gráfico ou numa conta da DRE. Todos os blocos seguem o mesmo filtro.'}
+];
+function irPasso(k) {
+  S = {...PADRAO, ...PASSOS[k].s, passo: k};
+  tudo();
+  const sec = $(PASSOS[k].alvo);
+  if (!navigator.webdriver) sec.scrollIntoView({behavior: ANIMA ? 'smooth' : 'auto', block: 'start'});
+  document.querySelectorAll('.tn-sec.foco').forEach(e => e.classList.remove('foco'));
+  void sec.offsetWidth; sec.classList.add('foco');
+}
+function desenharTour() {
+  const el = $('tour'), k = S.passo, ativo = Number.isInteger(k) && !!PASSOS[k];
+  document.body.classList.toggle('em-tour', ativo);
+  if (!ativo) { el.hidden = true; return; }
+  const p = PASSOS[k];
+  el.innerHTML = `<div class="pt">Achado ${k + 1} de ${PASSOS.length}</div><h3>${esc(p.t)}</h3><p>${esc(p.txt())}</p><div class="bt">` +
+    `${k > 0 ? '<button type="button" data-t="-1">← Anterior</button>' : ''}${k < PASSOS.length - 1 ? '<button type="button" class="seg" data-t="1">Próximo →</button>' : '<button type="button" class="seg" data-t="x">Explorar sozinho</button>'}<button type="button" data-t="x">✕ Sair</button>` +
+    `<span class="dots" aria-hidden="true">${PASSOS.map((_, i) => i === k ? '●' : '○').join('')}</span></div>`;
+  el.hidden = false;
+}
+$('tour').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; if (b.dataset.t === 'x') { S.passo = null; desenharTour(); salvar(); } else irPasso(S.passo + +b.dataset.t); });
+$('b-tour').addEventListener('click', () => irPasso(0));
+
+// ------------------------------------------------------------ tudo
+function salvar() { try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(S))); } catch (e) {} }
+function tudo() {
+  $('chips').innerHTML = GRUPOS_LOJA.map(g => `<button type="button" data-sel="${g[0]}" aria-pressed="${S.loja === g[0]}">${g[1]}</button>`).join('');
+  $('f-loja').value = ehGrupo(S.loja) ? '' : S.loja;
+  $('f-modo').value = S.modo; $('f-mes').value = String(S.mes); $('f-linha').value = S.linha; $('f-mapa').value = S.mapa;
+  const ms = meses(), a = soma(2025, ms, lojasDoMes), b = soma(2026, ms, lojasDoMes);
+  ATUAL = {a, b};
+  G = {m25: porMes(2025, lojasDoMes), m26: porMes(2026, lojasDoMes)};
+  desenharKPIs(a, b, G.m25, G.m26);
+  const r = desenharPonte(a, b);
+  const nc = !ehGrupo(S.loja) && !ms.every(m => comparavel(lojaPorId(S.loja), m)) ? lojaPorId(S.loja) : null;
+  $('achado').innerHTML = `${esc(nomeSel())}, ${esc(nomePeriodo())}: resultado operacional de <b>${brlC(r.r26)}</b>, ${r.r26 >= r.r25 ? 'acima' : 'abaixo'} dos ${brlC(r.r25)} de 2025. O grupo que mais ${r.maior.v >= 0 ? 'ajudou' : 'pesou'}: <b>${esc(r.maior.rot)}</b> (${r.maior.v >= 0 ? '+' : ''}${brlC(r.maior.v)}).` + (nc ? ` Atenção: ${nc.id} abriu em ${dataBR(nc.abre)} e não tem o mesmo mês em 2025 em todo o período.` : '');
+  for (const id of ['m-ponte', 'm-dre', 'm-mes', 'm-alertas']) $(id).textContent = mostrando();
+  $('t-ponte').textContent = `Resultado ${r.r26 >= r.r25 ? 'sobe' : 'cai'} ${brlC(Math.abs(r.r26 - r.r25))} sobre 2025`;
+  $('t-mes').textContent = 'Mês a mês: ' + $('f-linha').selectedOptions[0].textContent;
+  desenharMapa(); desenharDRE(a, b); desenharMes(); desenharAlertas(); desenharLanc(a, b); desenharTour();
+  salvar();
+}
+function refazParcial() { const ms = meses(), a = soma(2025, ms, lojasDoMes), b = soma(2026, ms, lojasDoMes); ATUAL = {a, b}; desenharPonte(a, b); desenharDRE(a, b); desenharLanc(a, b); salvar(); }
+function novo(mud) { Object.assign(S, {conta: '', todos: 0, grupo: '', passo: null}, mud); tudo(); }
+
+$('empresa').textContent = D.empresa;
+$('f-loja').innerHTML = '<option value="">escolher…</option>' + LOJAS.map(l => `<option value="${l.id}">${l.id} · ${esc(l.nome)}</option>`).join('');
+$('f-mes').innerHTML = TODOS_MESES.map(m => `<option value="${m}">${MESES[m - 1]}</option>`).join('');
+const rolar = id => $(id).scrollIntoView({behavior: ANIMA ? 'smooth' : 'auto'});
+$('chips').addEventListener('click', e => { const b = e.target.closest('button[data-sel]'); if (b) novo({loja: b.dataset.sel}); });
+$('f-loja').addEventListener('change', e => { if (e.target.value) novo({loja: e.target.value}); });
+$('f-modo').addEventListener('change', e => novo({modo: e.target.value}));
+$('f-mes').addEventListener('change', e => novo({mes: +e.target.value}));
+$('f-linha').addEventListener('change', e => { S.linha = e.target.value; $('t-mes').textContent = 'Mês a mês: ' + e.target.selectedOptions[0].textContent; desenharMes(); salvar(); });
+$('f-mapa').addEventListener('change', e => { S.mapa = e.target.value; desenharMapa(); salvar(); });
+$('f-limpar').addEventListener('click', () => { S = {...PADRAO}; tudo(); });
+$('ponte').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.g) { S.grupo = S.grupo === b.dataset.g ? '' : b.dataset.g; refazParcial(); }
+  else if (b.dataset.conta) { S.conta = b.dataset.conta; S.todos = 0; refazParcial(); rolar('s-lanc'); }
+});
+const escolheCel = e => { const td = e.target.closest('td[data-loja]'); if (!td || td.dataset.loja === 'rede') return; novo({loja: td.dataset.loja, modo: 'mes', mes: +td.dataset.m}); rolar('s-ponte'); };
+$('mapa').addEventListener('click', escolheCel);
+$('mapa').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolheCel(e); } });
+const escolheConta = e => { const tr = e.target.closest('tr[data-conta]'); if (!tr) return; S.conta = tr.dataset.conta; S.todos = 0; refazParcial(); rolar('s-lanc'); };
+$('dre').addEventListener('click', escolheConta);
+$('dre').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolheConta(e); } });
+$('alertas').addEventListener('click', e => { const b = e.target.closest('button[data-al]'); if (!b) return; const x = AL[+b.dataset.al]; novo({loja: x.loja, modo: 'mes', mes: x.m, conta: x.conta}); rolar('s-lanc'); });
+$('lanc-mais').addEventListener('click', e => { if (e.target.id !== 'b-todos') return; S.todos = S.todos ? 0 : 1; const ms = meses(); desenharLanc(soma(2025, ms, lojasDoMes), soma(2026, ms, lojasDoMes)); salvar(); });
+// ------------------------------------------------------------ dicas ao passar o mouse
+let KP = [], PONTE = [], ATUAL = null;
+const mesAno = c => MESES[+c.slice(5) - 1] + '/' + c.slice(2, 4);
+const difR = d => sinal(Math.round(d / 100) ? d : 0, (d > 0 ? '+' : '') + brl(d));
+const LANC_POR_ID = {}; D.lanc.forEach(l => { LANC_POR_ID[l[0]] = l; });
+const FORMULA = ['soma da conta 1.1 (vendas do PDV) no período.', 'lucro bruto ÷ receita bruta; lucro bruto = receita − deduções − CMV.', 'pessoal + ocupação + comerciais + administrativas, divididos pela receita bruta.', 'receita bruta − deduções − CMV − despesas operacionais.'];
+const FMT_KPI = [v => brlC(v), v => pct(100 * v), v => pct(100 * v), v => brlC(v)];
+const MENOR_MELHOR = [false, false, true, false];
+// em quais lojas a diferença está (só quando o filtro tem mais de uma loja)
+function onde(idx) {
+  const ms = meses(), ids = [...new Set(ms.flatMap(m => lojasDoMes(m).map(l => l.id)))];
+  if (ids.length < 2) return '';
+  const ls = ids.map(id => { const f = m => lojasDoMes(m).filter(l => l.id === id); return {id, d: somaIdx(soma(2026, ms, f), idx) - somaIdx(soma(2025, ms, f), idx)}; })
+    .sort((x, y) => Math.abs(y.d) - Math.abs(x.d)).slice(0, 3);
+  return '<hr><div><b>Onde a diferença está</b></div>' + Dica.tabela(ls.map(x => [`${x.id} · ${esc(lojaPorId(x.id).nome)}`, difR(x.d)]));
+}
+Dica.registrar('kpi', d => {
+  const i = +d.k, k = KP[i]; if (!k || !G) return '';
+  const s25 = G.m25.map(t => t && t[REC] ? k[3](t) : null), s26 = G.m26.map(t => t && t[REC] ? k[3](t) : null);
+  const ord = s26.map((v, j) => ({v, j})).filter(x => x.v !== null).sort((p, q) => MENOR_MELHOR[i] ? p.v - q.v : q.v - p.v);
+  const melhor = ord[0], pior = ord[ord.length - 1];
+  return `<h4>${k[0]}: ${k[1]}</h4><div>${k[2]}</div>${Dica.mini(s25, s26, {marca: meses().map(m => m - 1)})}` +
+    (melhor ? `<div>Melhor mês de 2026: <b>${MESES[melhor.j]}</b> (${FMT_KPI[i](melhor.v)}) · pior: <b>${MESES[pior.j]}</b> (${FMT_KPI[i](pior.v)})</div>` : '') +
+    `<hr><div>Como se calcula: ${FORMULA[i]}</div><div class="pe">${esc(mostrando())}</div>`;
+});
+Dica.registrar('ponte', d => {
+  const p = PONTE[+d.i]; if (!p || !ATUAL) return '';
+  const {a, b} = ATUAL;
+  if (p.tot) { const t = p.rot.endsWith('2025') ? a : b; return `<h4>${esc(p.rot)}: ${brl(p.v)}</h4>` + Dica.tabela([['% do faturamento', pct(100 * p.v / t[REC])], ['Receita bruta', brl(t[REC])]]) + `<div class="pe">${esc(mostrando())}</div>`; }
+  const idx = p.conta ? [iC(p.conta)] : grupo(p.g).idx, v25 = somaIdx(a, idx), v26 = somaIdx(b, idx);
+  let h = `<h4>${esc(p.rot)}: ${p.v >= 0 ? 'ajudou' : 'pesou'} ${brl(Math.abs(p.v))}</h4>` + Dica.tabela([
+    ['2025', brl(v25), pct(100 * v25 / a[REC]) + ' do fat.'], ['2026', brl(v26), pct(100 * v26 / b[REC]) + ' do fat.'],
+    ['Diferença', difR(p.v), sinalPP(100 * (v26 / b[REC] - v25 / a[REC]))]]);
+  if (idx.length > 1) h += '<hr><div><b>Contas que mais mudaram</b></div>' + Dica.tabela(idx.map(i => ({n: D.contas[i][1], d: b[i] - a[i]})).sort((x, y) => Math.abs(y.d) - Math.abs(x.d)).slice(0, 3).map(c => [esc(c.n), difR(c.d)]));
+  h += onde(idx);
+  return h + (p.abre ? `<div class="pe">Clique para ${S.grupo === p.g ? 'fechar' : 'abrir'} as contas</div>` : p.sub ? '<div class="pe">Clique para ver os lançamentos</div>' : '');
+});
+Dica.registrar('cel', d => {
+  const m = +d.m, rede = d.loja === 'rede', sel = ehGrupo(S.loja) ? S.loja : 'comp';
+  const fn = rede ? (mm => lojasDoMes(mm, sel)) : (() => [lojaPorId(d.loja)]);
+  const t26 = soma(2026, [m], fn), t25 = soma(2025, [m], fn), r26 = somaIdx(t26, RESUMO.res), r25 = somaIdx(t25, RESUMO.res);
+  const comp = (rede || comparavel(lojaPorId(d.loja), m)) && t25[REC] > 0;
+  const nome = rede ? 'Rede, ' + NOMES_GRUPO[sel].replace('Rede, ', '') : `${d.loja} · ${lojaPorId(d.loja).nome}`;
+  if (!t26[REC]) return `<h4>${esc(nome)} · ${MESES[m - 1]}/2026</h4><div>Sem venda neste mês.</div>`;
+  let h = `<h4>${esc(nome)} · ${MESES[m - 1]}/2026</h4>` + Dica.tabela([
+    ['Receita', brl(t26[REC]), comp ? sinal(t26[REC] - t25[REC], varp(100 * (t26[REC] / t25[REC] - 1))) : '▨ loja nova'],
+    ['Receita em 2025', comp ? brl(t25[REC]) : '–', ''],
+    ['Resultado', brl(r26), pct(100 * r26 / t26[REC]) + ' do fat.'],
+    ['Resultado em 2025', comp ? brl(r25) : '–', comp ? pct(100 * r25 / t25[REC]) + ' do fat.' : '']]);
+  if (comp) { let mx = null; for (let i = 0; i < C.length; i++) { if (i === REC) continue; const dd = t26[i] - t25[i]; if (!mx || Math.abs(dd) > Math.abs(mx.d)) mx = {i, d: dd}; } h += `<hr><div>Conta que mais mudou: <b>${esc(D.contas[mx.i][1])}</b> ${difR(mx.d)}</div>`; }
+  if (!rede) {
+    const s = {...S}; Object.assign(S, {loja: d.loja, modo: 'mes', mes: m}); const al = alertas(); Object.assign(S, s);
+    if (al.length) h += `<hr><div><b>${al.length} ${al.length === 1 ? 'alerta' : 'alertas'} neste mês</b></div><ul>` + al.slice(0, 3).map(x => `<li>${x.ic} ${esc(x.tt)}</li>`).join('') + '</ul>';
+    h += '<div class="pe">Clique para filtrar a página por esta loja e mês</div>';
+  }
+  return h;
+});
+Dica.registrar('linha', d => {
+  if (!ATUAL || !G) return '';
+  const idx = d.idx.split(',').map(Number), {a, b} = ATUAL, um_ = idx.length === 1 ? C[idx[0]] : '';
+  const custo = !idx.includes(REC), emR = um_ === '1.1' || FIXAS.includes(um_);
+  const sv = t => { if (!t || !t[REC]) return null; const v = (custo ? -1 : 1) * somaIdx(t, idx); return emR ? v / 100 : 100 * v / t[REC]; };
+  const v25 = somaIdx(a, idx), v26 = somaIdx(b, idx);
+  let h = `<h4>${esc(d.nome)}</h4>` + Dica.tabela([
+    ['2025', brl(v25), pct(100 * v25 / a[REC]) + ' do fat.'], ['2026', brl(v26), pct(100 * v26 / b[REC]) + ' do fat.'],
+    ['Diferença', difR(v26 - v25), sinalPP(100 * (v26 / b[REC] - v25 / a[REC]))]]);
+  h += Dica.mini(G.m25.map(sv), G.m26.map(sv), {marca: meses().map(m => m - 1), legenda: (emR ? 'R$ por mês' : '% do faturamento por mês') + (custo ? ' (custo)' : '') + ' · ━ 2026 · ┄ 2025'});
+  if (FIXAS.includes(um_)) h += '<div>Custo fixo: leia a diferença em R$.</div>'; else if (VARIAVEIS.includes(um_)) h += '<div>Custo variável: leia a diferença em p.p. do faturamento.</div>';
+  h += onde(idx);
+  return h + (idx.length === 1 ? '<div class="pe">Clique para ver os lançamentos</div>' : '');
+});
+Dica.registrar('alerta', d => {
+  const x = AL[+d.k]; if (!x) return '';
+  const lj = x.loja, i = iC(x.conta), c26 = 12 + x.m - 1;
+  let h = `<h4>${x.ic} ${esc(x.tt)}</h4>`;
+  if (x.ic === '⚑') {
+    const doc = x.tt.split(' ')[1];
+    h += '<div>Lançamentos com o mesmo documento:</div>' + Dica.tabela(DOCS[doc].map(l => [dataBR(l[1]), esc(D.hist[l[4]]), brl(l[6])])) + '<hr><div>Regra: um número de documento só pode aparecer em um lançamento.</div>';
+  } else if (x.ic === '▲') {
+    h += Dica.tabela([3, 2, 1].map(k => [mesAno(D.comps[c26 - k]), brl(-D.dre[lj][c26 - k][i])]).concat([[`<b>${mesAno(D.comps[c26])}</b>`, `<b>${brl(-D.dre[lj][c26][i])}</b>`]])) + '<hr><div>Regra: custo fixo 30% e R$ 3 mil acima da média dos 3 meses anteriores.</div>';
+  } else {
+    const t = D.dre[lj][c26], a = D.dre[lj][c26 - 12], fn = mm => LOJAS.filter(l => comparavel(l, mm)), r26 = soma(2026, [x.m], fn), r25 = soma(2025, [x.m], fn);
+    h += Dica.tabela([['', `<b>${MESES[x.m - 1]}/25</b>`, `<b>${MESES[x.m - 1]}/26</b>`], [lj, pct(-100 * a[i] / a[REC]), pct(-100 * t[i] / t[REC])], ['Rede', pct(-100 * r25[i] / r25[REC]), pct(-100 * r26[i] / r26[REC])]]) + '<hr><div>Regra: custo variável 1,5 p.p. mais pesado que no mesmo mês de 2025 e 1,5 p.p. pior que a rede.</div>';
+  }
+  return h + '<div class="pe">Clique em "Ver lançamentos" para abrir</div>';
+});
+Dica.registrar('lanc', d => {
+  const l = LANC_POR_ID[+d.id]; if (!l) return '';
+  const loja = LOJAS[l[2]], i = l[3], [y, m] = l[1].split('-');
+  const media25 = D.dre[loja.id].slice(0, 12).reduce((s, r) => s + r[i], 0) / 12, outros = DOCS[l[5]].filter(x => x !== l);
+  // mesmo padrão das outras dicas: título, número grande, contexto em linhas e a comparação numa frase
+  let h = `<h4>${esc(D.hist[l[4]])} ${MESES[+m - 1]}/${y}</h4><div class="grande">${brl(l[6])}</div>` +
+    `<div>Documento <b>${esc(l[5])}</b> · ${dataBR(l[1])}</div><div>${loja.id} · ${esc(loja.nome)}</div><div>Conta ${C[i]} · ${esc(D.contas[i][1])}</div>`;
+  if (media25) {
+    const dif = 100 * (Math.abs(l[6]) / Math.abs(media25) - 1), melhor = (l[6] > 0) === (dif > 0);
+    h += `<hr><div>Média mensal desta conta na ${loja.id} em 2025: <b>${brl(media25)}</b></div>` +
+      (um(dif) ? `<div>${sinal(melhor ? 1 : -1, `${fmt0.format(Math.abs(dif))}% ${dif > 0 ? 'acima' : 'abaixo'} da média`)}</div>` : '<div>= igual à média</div>');
+  }
+  if (outros.length) h += `<hr><div class="bad">⚑ O mesmo documento também foi lançado em ${outros.map(x => dataBR(x[1])).join(', ')}.</div>`;
+  return h;
+});
+window.__tnDesenhar = tudo;
+desenharCaso();
+tudo();
+}
+</script>

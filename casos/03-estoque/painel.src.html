@@ -1,0 +1,761 @@
+<title>Estoque e transferências · Arvoredo Moda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: caso de portfólio de BI, lido por recrutador e gestor de compras e operações
+   IDEA o quadro do planejador de estoque: onde falta, onde sobra e o que mover
+   PICTURE estoque a custo empilhado por coleção em 24 meses; abaixo, o mapa produto x loja com a situação de cada um
+   COLOUR branco, tinta preta, faixa cobalto #1240e0; uma cor por coleção; vermelho = falta, azul = sobra, sempre com símbolo
+   TYPE Space Grotesk nos títulos e números grandes + Inter no texto
+   LAYOUT faixa cobalto com achado e tour; filtros; números e área por coleção; mapa; produto em foco; transferências; sugestões; atenção; o caso */
+:root{color-scheme:light dark;--bg:var(--color-bg,light-dark(#ffffff,#0a0d18));--ink:var(--color-fg,light-dark(#0b0f1a,#f2f4fa));--panel:var(--color-panel,light-dark(#eef2ff,#141a2e));--line:var(--color-border-line,light-dark(#b9c4e8,#34406a));--acc:light-dark(#1240e0,#8aa6ff);--ok:var(--color-ok,light-dark(#08703a,#4cc77a));--bad:var(--color-bad,light-dark(#b8202a,#ff6b6b));--strip:#1240e0;--sans:var(--font-anthropic-sans,"Inter",system-ui,sans-serif);
+--k0:light-dark(#2a9d8f,#4fc3b3);--k1:light-dark(#5b4bc4,#9d90ff);--k2:light-dark(#d98a1c,#f2b24c);--k3:light-dark(#b0398f,#e27ac4);--k4:light-dark(#2f8a3c,#6fd07c);--k5:light-dark(#2c6fbf,#6fa8f0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",var(--sans);letter-spacing:-.02em}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 10px;font-weight:700}
+h2{font-size:clamp(23px,2.4vw,30px);line-height:1.15;margin:0 0 6px;font-weight:600}
+h3{font-size:20px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 10px}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
+.strip .meta{font-size:16px;margin-bottom:12px}
+.topo{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:18px 32px;align-items:end}
+.achado{font-size:clamp(19px,1.9vw,23px);line-height:1.4;max-width:60em;margin:0}
+.b-tour{background:#fff;color:#0b1a66;border:0;font-size:18px;font-weight:700;padding:12px 20px;border-radius:8px;min-height:52px}
+.b-tour:hover{background:#dfe6ff}
+.filtros{background:var(--panel);border-bottom:1px solid var(--line);padding-block:14px}
+.filtros .wrap{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end}
+label.f{display:flex;flex-direction:column;font-size:15px;font-weight:600;gap:4px}
+.rotf{font-size:15px;font-weight:600;margin-bottom:4px}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:6px 12px}
+button{cursor:pointer;font-weight:600}
+button:hover,select:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,td[tabindex]:focus-visible,tr[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tn-sec{border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.tn-sec.foco{animation:foco 1.4s ease-out 2}
+@keyframes foco{0%{box-shadow:inset 0 0 0 4px var(--acc)}100%{box-shadow:inset 0 0 0 4px transparent}}
+.mostrando{font-size:16px;font-weight:600;margin:2px 0 14px}
+.legenda,.fonte{font-size:15px;margin:12px 0 0}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 20px}
+.legenda .ok,.legenda .bad{white-space:normal}
+.fonte{border-top:1px solid var(--line);padding-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5em,1fr));gap:12px;margin-bottom:24px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px 10px}
+.kpi .rot{font-size:16px;font-weight:600}
+.kpi .v{font-family:"Space Grotesk",var(--sans);font-size:clamp(26px,2.4vw,34px);font-weight:700;line-height:1.15;white-space:nowrap}
+.kpi .c{font-size:16px}
+.kpi svg{display:block;width:100%;height:34px;margin-top:6px}
+.ok{color:var(--ok);font-weight:700;white-space:nowrap}
+.bad{color:var(--bad);font-weight:700;white-space:nowrap}
+.fig{position:relative;height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font-family:var(--sans);font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig svg text.lab{font-weight:700;font-size:15px}
+.chave{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+th{background:var(--panel);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+.mapa td,.mapa th{text-align:center;padding:0 4px;border:1px solid var(--line)}
+.mapa th{padding:8px 6px;font-size:15px}
+.mapa th.sel{background:color-mix(in srgb,var(--acc) 30%,var(--panel))}
+.mapa td.prod,.mapa th:first-child{text-align:left;padding:6px 10px;position:sticky;left:0;background:var(--bg);z-index:1;min-width:13em;line-height:1.25;white-space:normal}
+.mapa td.prod small{display:block;font-size:14px}
+.mapa tr.esc td.prod{background:color-mix(in srgb,var(--acc) 22%,var(--bg))}
+.mapa td.c{height:44px;min-width:58px;font-size:15px;font-weight:700;cursor:pointer}
+.mapa td.c:hover,.mapa td.prod:hover{outline:2px solid var(--ink);outline-offset:-2px;cursor:pointer}
+.mapa td.tot{font-weight:700;border-left:2px solid var(--ink);padding:4px 10px;line-height:1.25}
+.mapa td.tot small{font-weight:400;font-size:14px}
+.s-rup{background:color-mix(in srgb,var(--bad) 55%,var(--bg))}
+.s-bai{background:color-mix(in srgb,var(--bad) 22%,var(--bg))}
+.s-ok{background:var(--panel)}
+.s-exc{background:color-mix(in srgb,var(--acc) 30%,var(--bg))}
+.s-par{background:color-mix(in srgb,var(--acc) 62%,var(--bg))}
+.s-vaz{background:var(--bg)}
+.sw{display:inline-block;width:18px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+.foco-cab{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px;margin-bottom:18px}
+.foco-cab>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.foco-cab .rot{font-size:15px;font-weight:600}
+.foco-cab .v{font-family:"Space Grotesk",var(--sans);font-size:24px;font-weight:700;white-space:nowrap}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));gap:20px 40px}
+.mt td,.mt th{text-align:center;border:1px solid var(--line)}
+.mt td.c{min-width:56px;font-weight:700}
+.mt td:first-child,.mt th:first-child{text-align:left}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:16px}
+.stats>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.stats .rot{font-size:15px;font-weight:600}
+.stats .v{font-family:"Space Grotesk",var(--sans);font-size:24px;font-weight:700}
+.alertas{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.alertas li{display:grid;grid-template-columns:2.2em minmax(0,1fr) max-content;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.alertas .ic{font-size:24px;text-align:center}
+.alertas .tt{font-weight:700}
+.vazio{background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:14px;white-space:normal}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14.5px;line-height:1.5}
+code{font-family:Consolas,"Cascadia Mono",monospace}
+.caso li{margin-bottom:6px}
+footer{font-size:15px}
+body.em-tour footer{padding-bottom:260px}
+.tour{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(680px,calc(100% - 24px));z-index:20;background:var(--bg);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:14px 18px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tour .pt{font-size:15px;font-weight:700}
+.tour h3{font-size:22px;margin:2px 0 6px}
+.tour p{font-size:16px;margin:0 0 10px}
+.tour .bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tour .bt .seg{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tour .dots{margin-left:auto;font-size:18px;letter-spacing:3px}
+/*DICA_CSS*/
+@media(max-width:760px){.topo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}table{font-size:14px}th,td{padding:6px 6px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:10px 12px 8px}.kpi .v{font-size:23px}.kpi .rot,.kpi .c{font-size:15px}.fig{height:280px}.mapa td.prod,.mapa th:first-child{min-width:8.5em}.mapa td.c{min-width:50px;font-size:14px}.alertas li{grid-template-columns:1.6em minmax(0,1fr)}.alertas li button{grid-column:2}.foco-cab .v,.stats .v{font-size:21px}.tour{padding:10px 12px}.tour h3{font-size:19px}.tour p{font-size:15px}.tour .dots{display:none}}
+@media(prefers-reduced-motion:reduce){.tn-sec.foco{animation:none;box-shadow:inset 0 0 0 4px var(--acc)}}
+</style>
+
+<header class="band strip">
+  <div class="wrap">
+    <div class="meta">Caso 03 do portfólio de BI · <span id="empresa"></span>, rede fictícia de moda com 10 lojas</div>
+    <div class="topo">
+      <div>
+        <h1>Estoque: onde falta, onde sobra e o que mover</h1>
+        <p class="achado" id="achado"></p>
+      </div>
+      <button type="button" class="b-tour" id="b-tour">▶ Ver os achados em 1 minuto</button>
+    </div>
+  </div>
+</header>
+
+<nav class="filtros band" aria-label="Filtros">
+  <div class="wrap">
+    <div>
+      <div class="rotf">Lojas</div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <label class="f" for="f-loja">Ou uma loja
+      <select id="f-loja"></select>
+    </label>
+    <label class="f" for="f-mes">Fim do mês
+      <select id="f-mes"></select>
+    </label>
+    <label class="f" for="f-col">Coleção
+      <select id="f-col"></select>
+    </label>
+    <button type="button" id="f-limpar">✕ Voltar ao início</button>
+  </div>
+</nav>
+
+<main class="tn-aba">
+  <section class="band tn-sec" id="s-visao">
+    <div class="wrap">
+      <h2 id="t-visao">Estoque</h2>
+      <div class="mostrando" id="m-visao"></div>
+      <div class="kpis" id="kpis"></div>
+      <h3 id="t-area">Estoque a custo por coleção, mês a mês</h3>
+      <div class="fig" id="fig-area"></div>
+      <div class="legenda" id="leg-area"></div>
+      <p class="fonte">Fonte: saldo diário reconstruído de fato_entrada_estoque, fato_transferencia, fato_venda e fato_devolucao, conferido com fato_estoque_mensal em todos os fins de mês. Valor a custo = peças × custo unitário. Cobertura = estoque ÷ venda média por dia do mês, em semanas. Sell-through = vendido ÷ recebido desde o lançamento.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-mapa">
+    <div class="wrap">
+      <h2 id="t-mapa">Mapa de estoque</h2>
+      <div class="mostrando" id="m-mapa"></div>
+      <div class="scroll"><table class="mapa" id="mapa"></table></div>
+      <p class="legenda"><span><i class="sw s-rup"></i>✕ ruptura: sem estoque com o produto em venda</span><span><i class="sw s-bai"></i>▼ menos de 2 semanas (básicos: menos de 1, o CD repõe toda semana)</span><span><i class="sw s-ok"></i>● de 2 a 8 semanas</span><span><i class="sw s-exc"></i>▲ mais de 8 semanas</span><span><i class="sw s-par"></i>■ parado: estoque sem venda no mês</span><span>Número = peças no fim do mês</span><span>Clique num produto para ver em foco</span></p>
+      <p class="fonte">Fonte: saldo de fim de mês e venda do mês por loja e produto. A cobertura usa a venda dos dias em que havia estoque.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-foco">
+    <div class="wrap">
+      <h2 id="t-foco">Produto em foco</h2>
+      <div class="mostrando" id="m-foco"></div>
+      <div class="foco-cab" id="foco-cab"></div>
+      <h3>Venda e estoque, mês a mês</h3>
+      <div class="fig" id="fig-foco" style="height:300px"></div>
+      <p class="legenda"><span>■ barra: peças vendidas no mês</span><span>━ linha: estoque no fim do mês</span><span class="bad">✕ dias de ruptura no mês</span><span>▒ faixa: mês escolhido</span></p>
+      <div class="scroll" style="margin-top:14px"><table id="foco-lojas"></table></div>
+      <p class="fonte">Fonte: entradas do CD, transferências, vendas e devoluções do produto. Venda perdida estimada = dias de ruptura × venda média por dia com estoque × preço de tabela.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-transf">
+    <div class="wrap">
+      <h2 id="t-transf">Transferências entre lojas</h2>
+      <div class="mostrando" id="m-transf"></div>
+      <div class="stats" id="transf-stats"></div>
+      <div class="scroll"><table class="mt" id="matriz"></table></div>
+      <p class="legenda"><span>Linha: loja que enviou · coluna: loja que recebeu</span><span>Número = peças transferidas; cor mais forte = mais peças</span><span>✔ vendeu pelo menos metade em 30 dias</span></p>
+      <p class="fonte">Fonte: fato_transferencia, com a venda do produto na loja de destino nos 30 dias depois da chegada.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-sug">
+    <div class="wrap">
+      <h2 id="t-sug">Sugestões de transferência</h2>
+      <div class="mostrando" id="m-sug"></div>
+      <div class="scroll"><table id="sug"></table></div>
+      <p class="legenda"><span>De: loja com mais de 8 semanas de estoque · Para: loja com menos de 2</span><span>Leva até 4 semanas de venda para quem falta e deixa 4 semanas em quem envia</span><span>Só sugere: nada é executado</span></p>
+      <p class="fonte">Fonte: saldo e venda do mês escolhido. Produtos em liquidação ou fora de venda não entram; básicos são repostos pelo CD.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-atencao">
+    <div class="wrap">
+      <h2 id="t-atencao">Pontos de atenção</h2>
+      <div class="mostrando" id="m-atencao"></div>
+      <ul class="alertas" id="alertas"></ul>
+      <p class="legenda"><span>✕ ruptura em metade ou mais das lojas que trabalham o produto, com 30 dias ou mais no total</span><span>▼ compra acima da venda: coleção encerrada, sell-through abaixo de 55% e sobra enviada ao outlet</span><span>■ estoque parado: produto fora de venda ainda na loja, com R$ 3 mil ou mais a custo</span></p>
+      <p class="fonte">Fonte: saldo diário reconstruído e venda, de janeiro de 2026 até o mês escolhido. Ordem: maior valor em jogo primeiro.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec caso" id="s-caso">
+    <div class="wrap duas">
+      <div>
+        <h2>O caso</h2>
+        <p><b>Problema.</b> O estoque só aparecia como um número de fim de mês por loja. Não se via que a peça mais procurada tinha acabado em quase todas as lojas, nem quanto de cada compra terminava no outlet.</p>
+        <p><b>O que construí.</b> O saldo de cada loja e produto, dia a dia, reconstruído dos movimentos. Com ele saem cobertura, sell-through, dias de ruptura e venda perdida. O painel cruza isso com as transferências e sugere o que mover de onde sobra para onde falta.</p>
+        <p><b>O que o painel mostra</b> (2026):</p>
+        <ul id="caso-achados"></ul>
+      </div>
+      <div>
+        <h3>Como validei</h3>
+        <ul>
+          <li>O saldo diário reconstruído bate com o estoque de fim de mês da base em todos os 32.832 pares loja × produto × mês, e nunca fica negativo.</li>
+          <li>As regras de ruptura e de compra acima da venda acham os dois produtos plantados no gabarito, sem saber quais são.</li>
+          <li>A sugestão de transferência usa só o que a loja tinha e vendia no mês: nenhuma loja fica abaixo de 4 semanas por enviar.</li>
+        </ul>
+        <h3>As mesmas medidas em DAX</h3>
+<pre><code>Estoque a custo := SUM ( fato_estoque_mensal[valor_custo] )
+Venda (peças) := SUM ( fato_venda[quantidade] )
+    - SUM ( fato_devolucao[quantidade] )
+Cobertura (semanas) :=
+DIVIDE ( SUM ( fato_estoque_mensal[quantidade] ),
+    DIVIDE ( [Venda (peças)], COUNTROWS ( dim_calendario ) ) * 7 )
+
+Sell-through :=
+VAR ate = MAX ( dim_calendario[data] )
+RETURN DIVIDE (
+    CALCULATE ( [Venda (peças)], dim_calendario[data] &lt;= ate ),
+    CALCULATE ( SUM ( fato_entrada_estoque[quantidade] ),
+        dim_calendario[data] &lt;= ate ) )
+
+-- dias de ruptura pedem o saldo diário:
+-- feito no ETL em Python e carregado como fato_saldo_diario
+Dias de ruptura :=
+CALCULATE ( COUNTROWS ( fato_saldo_diario ),
+    fato_saldo_diario[saldo] = 0,
+    fato_saldo_diario[em_venda] = TRUE () )</code></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">Dados fictícios, gerados por <code>gerar_base.py</code> (seed 2026). Nenhum número vem de empresa real. Página em HTML, SVG e JavaScript, sem biblioteca.</div>
+</footer>
+
+<aside class="tour" id="tour" hidden aria-live="polite"></aside>
+
+<script>
+{
+/*DICA_JS*/
+const D = /*DADOS*/null;
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const ANO0 = 2025, NC = D.comps.length;
+const LOJAS = D.lojas.map(l => ({id: l[0], nome: l[1], tipo: l[2], abre: l[3]}));
+const P = {}; D.prod.forEach(p => { P[p[0]] = {sku: p[0], desc: p[1], cat: p[2], col: p[3], ini: (p[4] || '').slice(0, 7), fim: (p[5] || '').slice(0, 7), preco: p[6], custo: p[7]}; });
+const SKUS = D.prod.map(p => p[0]);
+const COLS = [...new Set(D.prod.map(p => p[3]))];
+const COR = {}; COLS.forEach((c, i) => { COR[c] = `var(--k${i % 6})`; });
+const nomeCol = c => c === 'BAS' ? 'Básicos' : (c.startsWith('PV') ? 'Primavera-Verão ' : 'Outono-Inverno ') + '20' + c.slice(2);
+const ANIMA = !navigator.webdriver && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LIM_BAIXA = 2, LIM_EXC = 8, LIM_PARADO = 300000, LIM_ST = 55;
+
+const fmt0 = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 0});
+const fmt1 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = c => (Math.round(c / 100) < 0 ? '−' : '') + 'R$ ' + fmt0.format(Math.abs(c) / 100);
+const brlC = c => { const a = Math.abs(c) / 100, s = c < 0 ? '−' : ''; return a >= 1e6 ? s + 'R$ ' + fmt1.format(a / 1e6) + ' mi' : a >= 1e3 ? s + 'R$ ' + fmt0.format(a / 1e3) + ' mil' : s + 'R$ ' + fmt0.format(a); };
+const um = x => Math.round(x * 10) / 10;
+const pct0 = x => isFinite(x) ? fmt0.format(Math.round(x)) + '%' : '–';
+const sinal = (x, txt) => x > 0 ? `<span class="ok">▲ ${txt}</span>` : x < 0 ? `<span class="bad">▼ ${txt}</span>` : `<span>= ${txt}</span>`;
+const varp = x => (um(x) > 0 ? '+' : um(x) < 0 ? '−' : '') + fmt1.format(Math.abs(um(x))) + '%';
+const pp = x => (um(x) > 0 ? '+' : um(x) < 0 ? '−' : '') + fmt1.format(Math.abs(um(x))) + ' p.p.';
+const sem = x => !isFinite(x) ? 'sem venda' : fmt1.format(x) + ' sem.';
+const pc = x => fmt0.format(x) + ' pç';
+const $ = id => document.getElementById(id);
+const dataBR = s => s.split('-').reverse().join('/');
+const ci = (ano, m) => (ano - ANO0) * 12 + m - 1;
+const mesAno = c => MESES[c % 12] + '/' + String(25 + Math.floor(c / 12));
+
+// ------------------------------------------------------------ séries por produto e loja (24 meses)
+const A = {};
+for (const [sku, porLoja] of Object.entries(D.est)) {
+  A[sku] = {};
+  for (const [lj, v] of Object.entries(porLoja)) {
+    const [o, est, ven, ent, rup, taxa, out] = v, E = new Array(NC).fill(0), V = new Array(NC).fill(0), N = new Array(NC).fill(0), R = new Array(NC).fill(0), O = new Array(NC).fill(0);
+    est.forEach((x, k) => { E[o + k] = x; }); ven.forEach((x, k) => { V[o + k] = x; }); ent.forEach(([c, q]) => { N[c] += q; }); rup.forEach(([c, d]) => { R[c] += d; }); (out || []).forEach(([c, q]) => { O[c] += q; });
+    A[sku][lj] = {E, V, N, R, O, taxa};
+  }
+}
+const serie = (sku, lj) => (A[sku] && A[sku][lj]) || null;
+const situacaoCol = (sku, c) => { const p = P[sku], comp = D.comps[c]; if (p.col === 'BAS') return 'venda'; if (comp < p.ini) return 'antes'; if (comp > p.fim) return 'fora'; return comp === p.fim ? 'liq' : 'venda'; };
+const ultimoMes = Math.max(...D.comps.filter(c => c.startsWith('2026')).map(c => +c.slice(5)));
+
+// ------------------------------------------------------------ estado
+const PADRAO = {loja: 'comp', mes: ultimoMes, col: 'todas', sku: '', passo: null};
+let S = {...PADRAO};
+try { const h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith('{')) S = {...PADRAO, ...JSON.parse(h)}; } catch (e) {}
+S.mes = Math.min(Math.max(+S.mes || ultimoMes, 1), ultimoMes);
+if (S.col !== 'todas' && !COLS.includes(S.col)) S.col = 'todas';
+
+// ------------------------------------------------------------ lojas
+const comparavel = (loja, m) => loja.abre < `${ANO0}-${String(m).padStart(2, '0')}-01`;
+const GRUPOS_LOJA = [['comp', 'Comparáveis'], ['todas', 'Todas'], ['shopping', 'Shopping'], ['rua', 'Rua']];
+const NOMES_GRUPO = {comp: 'Rede, só lojas comparáveis', todas: 'Rede, todas as lojas', shopping: 'Lojas de shopping (comparáveis)', rua: 'Lojas de rua (comparáveis)'};
+const ehGrupo = sel => sel in NOMES_GRUPO;
+const lojaPorId = id => LOJAS.find(l => l.id === id);
+function lojasDoMes(m, sel) {
+  sel = sel || S.loja;
+  if (sel === 'todas') return LOJAS;
+  if (sel === 'comp') return LOJAS.filter(l => comparavel(l, m));
+  if (sel === 'shopping' || sel === 'rua') return LOJAS.filter(l => l.tipo === sel && comparavel(l, m));
+  return LOJAS.filter(l => l.id === sel);
+}
+// mapa, foco e sugestões: num grupo, as lojas do grupo; com uma loja escolhida, todas, com ela em destaque
+const lojasDaVisao = () => ehGrupo(S.loja) ? lojasDoMes(S.mes) : LOJAS.filter(l => l.abre <= `2026-${String(S.mes).padStart(2, '0')}-31`);
+const nomeSel = () => ehGrupo(S.loja) ? NOMES_GRUPO[S.loja] : (l => `${l.id} · ${l.nome}`)(lojaPorId(S.loja));
+const nomeColSel = () => S.col === 'todas' ? 'todas as coleções' : nomeCol(S.col);
+const skusSel = () => S.col === 'todas' ? SKUS : SKUS.filter(s => P[s].col === S.col);
+const mostrando = () => `Mostrando: ${nomeSel()} · ${nomeColSel()} · fim de ${MESES[S.mes - 1]}/2026 x fim de ${MESES[S.mes - 1]}/2025`;
+
+// ------------------------------------------------------------ números de um mês
+// no ano anterior, a coleção "equivalente" é a mesma estação do ano anterior
+const colAnterior = c => c === 'todas' || c === 'BAS' ? c : (COLS.includes(c.slice(0, 2) + String(+c.slice(2) - 1)) ? c.slice(0, 2) + String(+c.slice(2) - 1) : null);
+function numeros(ano, m, col, fnLojas) {
+  if (!col) return null;
+  const c = ci(ano, m), lojas = (fnLojas || lojasDoMes)(m), dias = D.dias_mes[c];
+  const r = {estP: 0, estR: 0, venM: 0, rup: 0, perda: 0, parado: 0, entAc: 0, venAc: 0, outlet: 0, outM: 0};
+  const c0 = ci(ano, 1);
+  for (const sku of (col === 'todas' ? SKUS : SKUS.filter(s => P[s].col === col))) {
+    const p = P[sku], sit = situacaoCol(sku, c);
+    for (const l of lojas) {
+      const a = serie(sku, l.id); if (!a) continue;
+      r.estP += a.E[c]; r.estR += a.E[c] * p.custo; r.venM += a.V[c]; r.rup += a.R[c]; r.perda += a.R[c] * a.taxa * p.preco;
+      if (sit === 'fora') r.parado += a.E[c] * p.custo;
+      for (let k = c0; k <= c; k++) r.outlet += a.O[k] * p.custo;
+      r.outM += a.O[c] * p.custo;
+      if (col !== 'todas' || sit === 'venda' || sit === 'liq') for (let k = 0; k <= c; k++) { r.entAc += a.N[k]; r.venAc += a.V[k]; }
+    }
+  }
+  r.cob = r.venM ? r.estP / (r.venM / dias) / 7 : Infinity;
+  r.st = r.entAc ? 100 * r.venAc / r.entAc : NaN;
+  return r;
+}
+
+// ------------------------------------------------------------ números-chave
+let KPIS = null;
+function spark(vals25, vals26) {
+  const vs = [...vals25, ...vals26].filter(v => v !== null && isFinite(v)); if (!vs.length) return '';
+  const lo = Math.min(...vs), hi = Math.max(...vs), Y = v => 30 - 26 * (v - lo) / (hi - lo || 1), X = k => 2 + 116 * k / 11;
+  const pts = s => s.map((v, k) => v === null || !isFinite(v) ? '' : `${X(k).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(' ');
+  return `<svg viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts(vals25)}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/><polyline points="${pts(vals26)}" fill="none" stroke="var(--acc)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const DEF_KPI = [
+  {rot: 'Estoque a custo', f: r => r.estR, fmt: brlC, menor: true, como: 'peças no fim do mês × custo unitário.'},
+  {rot: 'Cobertura', f: r => r.cob, fmt: sem, menor: true, como: 'peças em estoque ÷ peças vendidas por dia no mês, em semanas.'},
+  {rot: 'Sell-through', f: r => r.st, fmt: pct0, menor: false, como: 'peças vendidas ÷ peças recebidas, desde o lançamento das coleções em venda.'},
+  {rot: 'Venda perdida estimada', f: r => r.perda, fmt: brlC, menor: true, como: 'dias de ruptura × venda média por dia com estoque × preço de tabela, no mês.'},
+  {rot: 'Sobra para o outlet', f: r => r.outlet, fmt: brlC, menor: true, como: 'estoque a custo que saiu das lojas para o outlet no fim das coleções, de janeiro até o mês.'}
+];
+function desenharKPIs() {
+  const b = numeros(2026, S.mes, S.col), a = numeros(2025, S.mes, colAnterior(S.col));
+  const m25 = Array.from({length: 12}, (_, k) => numeros(2025, k + 1, colAnterior(S.col))), m26 = Array.from({length: 12}, (_, k) => k < ultimoMes ? numeros(2026, k + 1, S.col) : null);
+  KPIS = {a, b, m25, m26};
+  $('kpis').innerHTML = DEF_KPI.map((k, i) => {
+    const v = k.f(b), va = a ? k.f(a) : NaN;
+    let cmp = '2025: –';
+    if (a && isFinite(va) && isFinite(v)) { const d = k.fmt === pct0 ? v - va : (va ? 100 * (v / va - 1) : 0); cmp = `2025: ${k.fmt(va)} · ${sinal(um(d) === 0 ? 0 : (k.menor ? -d : d), k.fmt === pct0 ? pp(d) : varp(d))}`; }
+    else if (a) cmp = `2025: ${k.fmt(va)}`;
+    return `<div class="kpi" data-dica="kpi" data-k="${i}" tabindex="0"><div class="rot">${k.rot}</div><div class="v">${k.fmt(v)}</div><div class="c">${cmp}</div>${spark(m25.map(r => r ? k.f(r) : null), m26.map(r => r ? k.f(r) : null))}</div>`;
+  }).join('');
+  return {a, b};
+}
+
+// ------------------------------------------------------------ área por coleção (24 meses)
+const figA = $('fig-area');
+let AREA = null;
+function desenharArea() {
+  const W = figA.clientWidth, H = figA.clientHeight; if (!W) return;
+  const cols = S.col === 'todas' ? COLS : [S.col];
+  const nm = ci(2026, ultimoMes) + 1;
+  const val = Array.from({length: nm}, (_, c) => { const m = c % 12 + 1, lojas = lojasDoMes(m); const o = {}; for (const col of cols) { let s = 0; for (const sku of SKUS) { if (P[sku].col !== col) continue; for (const l of lojas) { const a = serie(sku, l.id); if (a) s += a.E[c] * P[sku].custo; } } o[col] = s; } return o; });
+  const tot = val.map(o => cols.reduce((s, c) => s + o[c], 0)), max = Math.max(1, ...tot);
+  const passo = (() => { const r = max / 100 / 4, p = 10 ** Math.floor(Math.log10(r || 1)); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= r); })() * 100;
+  const topo = Math.ceil(max / passo) * passo, ml = 72, mr = 16, mt = 14, mb = 34, pw = W - ml - mr;
+  const X = c => ml + pw * c / (nm - 1), Y = v => mt + (H - mt - mb) * (1 - v / topo);
+  const rot = v => v >= 1e8 ? fmt1.format(v / 1e8) + ' mi' : fmt0.format(v / 1e5) + ' mil';
+  let g = '';
+  for (let v = 0; v <= topo + 1; v += passo) g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${ml - 8}" y="${Y(v) + 5}" text-anchor="end">${rot(v)}</text>`;
+  const cSel = ci(2026, S.mes);
+  g += `<rect x="${X(cSel) - pw / (nm - 1) / 2}" y="${mt}" width="${pw / (nm - 1)}" height="${H - mt - mb}" fill="var(--acc)" opacity=".14"/>`;
+  const base = new Array(nm).fill(0), rotulos = [];
+  for (const col of cols) {
+    const topoL = val.map((o, c) => base[c] + o[col]);
+    const pts = topoL.map((v, c) => `${X(c).toFixed(1)},${Y(v).toFixed(1)}`).join(' ') + ' ' + base.map((v, c) => `${X(c).toFixed(1)},${Y(v).toFixed(1)}`).reverse().join(' ');
+    g += `<polygon points="${pts}" fill="${COR[col]}" opacity=".88"/>`;
+    let melhor = -1, esp = 0; topoL.forEach((v, c) => { const e = Y(base[c]) - Y(v); if (e > esp) { esp = e; melhor = c; } });
+    if (esp >= 22 && melhor >= 0) rotulos.push({x: X(melhor), y: (Y(base[melhor]) + Y(topoL[melhor])) / 2 + 5, t: col});
+    topoL.forEach((v, c) => { base[c] = v; });
+  }
+  rotulos.forEach(r => { g += `<text class="lab" x="${Math.min(Math.max(r.x, ml + 24), W - mr - 24)}" y="${r.y}" text-anchor="middle">${r.t}</text>`; });
+  for (let c = 0; c < nm; c++) if (c % (W < 600 ? 6 : 3) === 0 || c === nm - 1) g += `<text x="${X(c)}" y="${H - 10}" text-anchor="middle">${mesAno(c)}</text>`;
+  const larg = pw / (nm - 1);
+  for (let c = 0; c < nm; c++) g += `<rect x="${X(c) - larg / 2}" y="${mt}" width="${larg}" height="${H - mt - mb}" fill="transparent" data-dica="mes" data-c="${c}" style="cursor:pointer"/>`;
+  figA.innerHTML = `<svg role="img" aria-label="Estoque a custo por coleção, 24 meses">${g}</svg>`;
+  AREA = {val, cols};
+  $('leg-area').innerHTML = cols.map(c => `<span><i class="chave" style="background:${COR[c]}"></i>${c} · ${nomeCol(c)}</span>`).join('') + '<span>▒ faixa: mês escolhido</span><span>Passe o mouse para ver o mês; clique para escolher</span>';
+}
+figA.addEventListener('click', e => { const r = e.target.closest('rect[data-c]'); if (!r) return; const c = +r.dataset.c; if (c < 12) return; Dica.fechar(); novo({mes: c - 11}); });
+const roA = new ResizeObserver(desenharArea); roA.observe(figA);
+
+// ------------------------------------------------------------ mapa produto x loja
+function celula(sku, lj, c) {
+  const a = serie(sku, lj); if (!a) return {s: 'vaz'};
+  const est = a.E[c], ven = a.V[c], rup = a.R[c], dias = D.dias_mes[c], sit = situacaoCol(sku, c);
+  const taxa = ven / Math.max(1, dias - rup), cob = taxa > 0 ? est / taxa / 7 : Infinity;
+  let s;
+  if (est === 0) s = rup > 0 || (ven > 0 && sit === 'venda') ? 'rup' : 'vaz';
+  else if (sit === 'fora' || ven <= 0) s = 'par';
+  else if (cob < (P[sku].col === 'BAS' ? 1 : LIM_BAIXA)) s = 'bai';  // básico: o CD repõe toda semana
+  else if (cob > LIM_EXC) s = 'exc';
+  else s = 'ok';
+  return {s, est, ven, rup, cob, taxa, sit};
+}
+const SIMB = {rup: '✕', bai: '▼', ok: '●', exc: '▲', par: '■', vaz: ''};
+const PESO = {rup: 4, par: 3, bai: 2, exc: 1, ok: 0, vaz: 0};
+let MAPA = [];
+function desenharMapa() {
+  const c = ci(2026, S.mes), lojas = lojasDaVisao();
+  let linhas = skusSel().map(sku => {
+    const cs = lojas.map(l => celula(sku, l.id, c));
+    return {sku, cs, ativo: cs.some(x => x.s !== 'vaz'), peso: cs.reduce((s, x) => s + PESO[x.s], 0), venda: cs.reduce((s, x) => s + (x.ven || 0), 0)};
+  }).filter(x => x.ativo);
+  const total = linhas.length;
+  linhas.sort((p, q) => S.col === 'todas' ? q.peso - p.peso || q.venda - p.venda : q.venda - p.venda || (p.sku < q.sku ? -1 : 1));
+  if (S.col === 'todas') linhas = linhas.slice(0, 25);
+  MAPA = linhas;
+  let h = '<thead><tr><th>Produto</th>' + lojas.map(l => `<th class="${S.loja === l.id ? 'sel' : ''}">${l.id}</th>`).join('') + '<th>Total</th></tr></thead><tbody>';
+  for (const x of linhas) {
+    const p = P[x.sku], tot = x.cs.reduce((s, y) => s + (y.est || 0), 0), venT = x.cs.reduce((s, y) => s + (y.ven || 0), 0);
+    h += `<tr class="${S.sku === x.sku ? 'esc' : ''}"><td class="prod" tabindex="0" data-sku="${x.sku}" data-dica="prod"><b>${x.sku}</b><small>${esc(p.desc)}</small></td>`;
+    h += x.cs.map((y, i) => `<td class="c s-${y.s}" tabindex="0" data-sku="${x.sku}" data-loja="${lojas[i].id}" data-dica="cel">${y.s === 'vaz' ? '–' : SIMB[y.s] + ' ' + fmt0.format(y.est)}</td>`).join('');
+    h += `<td class="tot" data-sku="${x.sku}" data-loja="total" data-dica="cel">${fmt0.format(tot)} pç<br><small>${fmt0.format(venT)} vendidas</small></td></tr>`;
+  }
+  $('mapa').innerHTML = h + '</tbody>';
+  $('t-mapa').textContent = `Mapa de estoque: ${linhas.length < total ? `os ${linhas.length} produtos que mais pedem atenção, de ${total}` : `${total} produtos`}`;
+  $('m-mapa').textContent = `Mostrando: ${ehGrupo(S.loja) ? NOMES_GRUPO[S.loja] : 'todas as lojas, destaque ' + S.loja} · ${nomeColSel()} · fim de ${MESES[S.mes - 1]}/2026${S.col === 'todas' ? ' · ordem: ruptura e parado primeiro' : ' · ordem: mais vendido no mês'}`;
+}
+
+// ------------------------------------------------------------ produto em foco
+function totaisProduto(sku, lojas, c) {
+  const t = {ent: 0, ven: 0, rup: 0, perda: 0, est: 0, tin: 0, tout: 0, out: 0};
+  for (const l of lojas) { const a = serie(sku, l.id); if (!a) continue; for (let k = 0; k <= c; k++) { t.ent += a.N[k]; t.ven += a.V[k]; t.out += a.O[k]; if (k >= 12) { t.rup += a.R[k]; t.perda += a.R[k] * a.taxa * P[sku].preco; } } t.est += a.E[c]; }
+  const ids = new Set(lojas.map(l => l.id)), ate = D.comps[c] + '-31';
+  for (const tr of D.transf) if (tr[1] === sku && tr[5] <= ate) { if (ids.has(tr[3]) && !ids.has(tr[4])) t.tout += tr[2]; if (ids.has(tr[4]) && !ids.has(tr[3]) && tr[6] && tr[6] <= ate) t.tin += tr[2]; }
+  t.st = t.ent + t.tin ? 100 * t.ven / (t.ent + t.tin) : NaN;
+  return t;
+}
+function padraoSku() {
+  const c = ci(2026, S.mes), lojas = lojasDaVisao();
+  let melhor = null, mv = 0;
+  for (const sku of skusSel()) { const t = totaisProduto(sku, lojas, c); if (t.perda > mv) { mv = t.perda; melhor = sku; } }
+  if (!melhor) { let mx = -1; for (const x of MAPA) if (x.venda > mx) { mx = x.venda; melhor = x.sku; } }
+  return melhor || SKUS[0];
+}
+const figF = $('fig-foco');
+function desenharFoco() {
+  if (!S.sku || !P[S.sku] || (S.col !== 'todas' && P[S.sku].col !== S.col)) S.sku = padraoSku();
+  const sku = S.sku, p = P[sku], c = ci(2026, S.mes), lojas = lojasDaVisao(), t = totaisProduto(sku, lojas, c);
+  $('t-foco').textContent = `Produto em foco: ${sku} · ${p.desc}`;
+  $('m-foco').textContent = `Mostrando: ${ehGrupo(S.loja) ? NOMES_GRUPO[S.loja] : 'todas as lojas, destaque ' + S.loja} · ${nomeCol(p.col)}${p.col === 'BAS' ? '' : ` (em venda de ${p.ini.slice(5)}/${p.ini.slice(2, 4)} a ${p.fim.slice(5)}/${p.fim.slice(2, 4)}; o último mês é liquidação)`} · até o fim de ${MESES[S.mes - 1]}/2026`;
+  $('foco-cab').innerHTML = [
+    ['Recebido', pc(t.ent + t.tin)], ['Vendido', pc(t.ven)], ['Sell-through', isFinite(t.st) ? (t.st >= 90 ? `<span class="ok">● ${pct0(t.st)}</span>` : t.st < LIM_ST ? `<span class="bad">▼ ${pct0(t.st)}</span>` : pct0(t.st)) : '–'],
+    ['Dias de ruptura em 2026', t.rup ? `<span class="bad">✕ ${fmt0.format(t.rup)}</span>` : '<span class="ok">✔ 0</span>'], ['Venda perdida estimada', t.perda ? `<span class="bad">${brlC(t.perda)}</span>` : '–'],
+    [t.out ? 'Foi para o outlet' : `Estoque fim de ${MESES[S.mes - 1]}`, t.out ? `<span class="bad">${pc(t.out)}</span>` : pc(t.est)]
+  ].map(x => `<div><div class="rot">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('');
+  desenharFigFoco();
+  const linhas = lojas.map(l => ({l, t: totaisProduto(sku, [l], c)})).filter(x => x.t.ent || x.t.ven || x.t.tin || x.t.tout).sort((a, b) => b.t.perda - a.t.perda || b.t.ven - a.t.ven);
+  const tr = x => [x.t.tin ? '+' + fmt0.format(x.t.tin) : '', x.t.tout ? '−' + fmt0.format(x.t.tout) : ''].filter(Boolean).join(' / ') || '–';
+  $('foco-lojas').innerHTML = '<thead><tr><th>Loja</th><th>Do CD</th><th>Transferências</th><th>Vendido</th><th>Sell-through</th><th>Ruptura</th><th>Perda estimada</th><th>Outlet</th><th>Estoque</th></tr></thead><tbody>' +
+    linhas.map(x => `<tr${S.loja === x.l.id ? ' style="font-weight:700"' : ''}><td>${x.l.id} · ${esc(x.l.nome)}</td><td>${fmt0.format(x.t.ent)}</td><td>${tr(x)}</td><td>${fmt0.format(x.t.ven)}</td><td>${pct0(x.t.st)}</td><td>${x.t.rup ? `<span class="bad">✕ ${x.t.rup} dias</span>` : '–'}</td><td>${x.t.perda ? brl(x.t.perda) : '–'}</td><td>${x.t.out ? fmt0.format(x.t.out) : '–'}</td><td>${fmt0.format(x.t.est)}</td></tr>`).join('') + '</tbody>';
+}
+function desenharFigFoco() {
+  const W = figF.clientWidth, H = figF.clientHeight; if (!W || !S.sku) return;
+  const sku = S.sku, lojas = lojasDaVisao(), nm = ci(2026, ultimoMes) + 1;
+  const ven = [], est = [], rup = [];
+  for (let c = 0; c < nm; c++) { let v = 0, e = 0, r = 0; for (const l of lojas) { const a = serie(sku, l.id); if (a) { v += a.V[c]; e += a.E[c]; r += a.R[c]; } } ven.push(v); est.push(e); rup.push(r); }
+  const max = Math.max(1, ...ven, ...est), passo = (() => { const r = max / 4, p = 10 ** Math.floor(Math.log10(r || 1)); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= r); })(), topo = Math.ceil(max / passo) * passo;
+  const ml = 56, mr = 12, mt = 26, mb = 34, pw = W - ml - mr, bw = pw / nm, X = c => ml + bw * c, Y = v => mt + (H - mt - mb) * (1 - v / topo);
+  let g = `<rect x="${X(ci(2026, S.mes))}" y="${mt - 20}" width="${bw}" height="${H - mt - mb + 20}" fill="var(--acc)" opacity=".14"/>`;
+  for (let v = 0; v <= topo; v += passo) g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${ml - 8}" y="${Y(v) + 5}" text-anchor="end">${fmt0.format(v)}</text>`;
+  ven.forEach((v, c) => { if (v > 0) g += `<rect x="${X(c) + bw * 0.18}" y="${Y(v)}" width="${bw * 0.64}" height="${Y(0) - Y(v)}" fill="var(--acc)" opacity=".55" rx="2"/>`; });
+  g += `<polyline points="${est.map((v, c) => `${(X(c) + bw / 2).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+  rup.forEach((r, c) => { if (r > 0 && bw >= 30) g += `<text x="${X(c) + bw / 2}" y="${mt - 8}" text-anchor="middle" style="font-size:13px;fill:var(--bad);font-weight:700">✕${r}</text>`; });
+  for (let c = 0; c < nm; c++) if (c % (W < 600 ? 6 : 3) === 0 || c === nm - 1) g += `<text x="${X(c) + bw / 2}" y="${H - 10}" text-anchor="middle">${mesAno(c)}</text>`;
+  for (let c = 0; c < nm; c++) g += `<rect x="${X(c)}" y="${mt - 20}" width="${bw}" height="${H - mt - mb + 20}" fill="transparent" data-dica="fmes" data-c="${c}"/>`;
+  figF.innerHTML = `<svg role="img" aria-label="Venda e estoque do produto por mês">${g}</svg>`;
+}
+const roF = new ResizeObserver(desenharFigFoco); roF.observe(figF);
+
+// ------------------------------------------------------------ transferências
+function transfSel() {
+  const ids = new Set(ehGrupo(S.loja) ? LOJAS.filter(l => S.loja === 'todas' || S.loja === 'comp' ? true : l.tipo === S.loja).map(l => l.id) : [S.loja]);
+  const ate = `2026-${String(S.mes).padStart(2, '0')}-31`;
+  return D.transf.filter(t => t[5] >= '2026-01-01' && t[5] <= ate && (S.col === 'todas' || P[t[1]].col === S.col) && (ehGrupo(S.loja) ? ids.has(t[3]) && ids.has(t[4]) : ids.has(t[3]) || ids.has(t[4])));
+}
+let MAT = {};
+function desenharTransf() {
+  const ts = transfSel(), ids = [...new Set(ts.flatMap(t => [t[3], t[4]]))].sort();
+  $('m-transf').textContent = `Mostrando: ${nomeSel().replace(', só lojas comparáveis', '')} · ${nomeColSel()} · enviadas de jan a ${MESES[S.mes - 1]} 2026`;
+  if (!ts.length) { $('transf-stats').innerHTML = ''; $('matriz').innerHTML = '<tbody><tr><td class="vazio">Nenhuma transferência nas lojas, coleção e período do filtro.</td></tr></tbody>'; $('t-transf').textContent = 'Transferências entre lojas: nenhuma'; return; }
+  const pecas = ts.reduce((s, t) => s + t[2], 0), rec = ts.filter(t => t[6]);
+  const transito = rec.reduce((s, t) => s + (Date.parse(t[6]) - Date.parse(t[5])) / 864e5, 0) / Math.max(1, rec.length);
+  const deu = rec.filter(t => t[7] >= t[2] / 2).length;
+  MAT = {};
+  for (const t of ts) { const k = t[3] + '>' + t[4]; (MAT[k] = MAT[k] || []).push(t); }
+  const somaR = v => v.reduce((s, t) => s + t[2], 0);
+  const rota = Object.entries(MAT).sort((a, b) => somaR(b[1]) - somaR(a[1]))[0];
+  $('t-transf').textContent = `Transferências entre lojas: ${ts.length} envios, ${fmt0.format(pecas)} peças`;
+  $('transf-stats').innerHTML = [['Envios', fmt0.format(ts.length)], ['Peças', fmt0.format(pecas)], ['Tempo em trânsito', fmt1.format(transito) + ' dias'], ['Venderam metade em 30 dias', `${deu >= rec.length / 2 ? '<span class="ok">✔' : '<span class="bad">▼'} ${pct0(100 * deu / Math.max(1, rec.length))}</span>`], ['Rota mais usada', rota[0].replace('>', ' → ')]]
+    .map(x => `<div><div class="rot">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('');
+  const max = Math.max(...Object.values(MAT).map(somaR));
+  let h = '<thead><tr><th>Enviou ↓ · Recebeu →</th>' + ids.map(i => `<th>${i}</th>`).join('') + '<th>Total enviado</th></tr></thead><tbody>';
+  for (const o of ids) {
+    let tot = 0;
+    h += `<tr><td><b>${o}</b> · ${esc(lojaPorId(o).nome)}</td>` + ids.map(d => { const v = somaR(MAT[o + '>' + d] || []); tot += v; return v ? `<td class="c" data-dica="rota" data-k="${o}>${d}" tabindex="0" style="background:color-mix(in srgb,var(--acc) ${Math.round(12 + 60 * v / max)}%,var(--bg))">${fmt0.format(v)}</td>` : `<td>${o === d ? '·' : ''}</td>`; }).join('') + `<td><b>${tot ? fmt0.format(tot) : '–'}</b></td></tr>`;
+  }
+  $('matriz').innerHTML = h + '</tbody>';
+}
+
+// ------------------------------------------------------------ sugestões
+let SUG = [];
+function sugestoes(mes, col, grupo, lojaFoco) {
+  const c = ci(2026, mes), comp = D.comps[c], lojas = lojaFoco ? LOJAS.filter(l => l.abre <= comp + '-31') : lojasDoMes(mes, grupo), out = [];
+  for (const sku of (col === 'todas' ? SKUS : SKUS.filter(s => P[s].col === col))) {
+    const p = P[sku]; if (p.col === 'BAS' || situacaoCol(sku, c) !== 'venda' || comp >= p.fim) continue;
+    const ls = lojas.map(l => { const a = serie(sku, l.id); if (!a) return null; const taxa = a.V[c] / Math.max(1, D.dias_mes[c] - a.R[c]); return {l, est: a.E[c], taxa, cob: taxa > 0 ? a.E[c] / taxa / 7 : Infinity}; }).filter(Boolean);
+    for (const r of ls.filter(x => x.taxa > 0 && x.cob < LIM_BAIXA).sort((a, b) => b.taxa - a.taxa)) {
+      const falta = Math.ceil(r.taxa * 28) - r.est; if (falta < 2) continue;
+      let doa = null, sobra = 0;
+      for (const d of ls) { if (d === r || d.est < 4 || d.cob <= LIM_EXC) continue; const s = d.est - Math.ceil(d.taxa * 28); if (s > sobra) { sobra = s; doa = d; } }
+      if (!doa) continue;
+      const q = Math.min(sobra, falta); if (q < 2) continue;
+      out.push({sku, de: doa.l.id, para: r.l.id, q, deAntes: doa.cob, deDepois: doa.taxa > 0 ? (doa.est - q) / doa.taxa / 7 : Infinity, paraAntes: r.cob, paraDepois: (r.est + q) / r.taxa / 7, valor: Math.min(q, r.taxa * 28) * p.preco, taxaPara: r.taxa, estDe: doa.est, estPara: r.est});
+      doa.est -= q; doa.cob = doa.taxa > 0 ? doa.est / doa.taxa / 7 : Infinity; r.est += q;
+    }
+  }
+  return out.filter(x => !lojaFoco || x.de === lojaFoco || x.para === lojaFoco).sort((a, b) => b.valor - a.valor);
+}
+function desenharSug() {
+  SUG = sugestoes(S.mes, S.col, S.loja, ehGrupo(S.loja) ? null : S.loja);
+  $('m-sug').textContent = `Mostrando: ${ehGrupo(S.loja) ? NOMES_GRUPO[S.loja] : 'envios de e para ' + S.loja} · ${nomeColSel()} · saldo e venda de ${MESES[S.mes - 1]}/2026`;
+  $('t-sug').textContent = SUG.length ? `Sugestões de transferência: ${SUG.length}, venda possível de ${brlC(SUG.reduce((s, x) => s + x.valor, 0))}` : 'Sugestões de transferência: nenhuma';
+  $('sug').innerHTML = SUG.length ? '<thead><tr><th>Produto</th><th>De</th><th>Para</th><th>Peças</th><th>Cobertura de quem envia</th><th>Cobertura de quem recebe</th><th>Venda possível</th></tr></thead><tbody>' +
+    SUG.slice(0, 12).map((x, k) => `<tr data-dica="sug" data-k="${k}" tabindex="0"><td><b>${x.sku}</b> · ${esc(P[x.sku].desc)}</td><td>${x.de}</td><td>${x.para}</td><td><b>${x.q}</b></td><td>${sem(x.deAntes)} → ${sem(x.deDepois)}</td><td><span class="bad">${sem(x.paraAntes)}</span> → <span class="ok">${sem(x.paraDepois)}</span></td><td>${brl(x.valor)}</td></tr>`).join('') + '</tbody>'
+    : '<tbody><tr><td class="vazio">Nenhuma loja com menos de 2 semanas tem de onde receber neste mês. Escolha outro mês ou coleção.</td></tr></tbody>';
+}
+
+// ------------------------------------------------------------ pontos de atenção
+let AL = [];
+function pontos(mes, col, loja) {
+  const c = ci(2026, mes), lojas = ehGrupo(loja) ? lojasDoMes(mes, loja) : [lojaPorId(loja)], lista = [];
+  for (const sku of (col === 'todas' ? SKUS : SKUS.filter(s => P[s].col === col))) {
+    const p = P[sku]; let leva = 0, comRup = 0, dias = 0, perda = 0, estR = 0, ent = 0, ven = 0, out = 0;
+    for (const l of lojas) {
+      const a = serie(sku, l.id); if (!a) continue;
+      if (a.N.slice(0, c + 1).some(x => x)) leva++;
+      let r = 0; for (let k = 12; k <= c; k++) { r += a.R[k]; perda += a.R[k] * a.taxa * p.preco; }
+      if (r) comRup++; dias += r; estR += a.E[c] * p.custo;
+      for (let k = 0; k <= c; k++) { ent += a.N[k]; ven += a.V[k]; out += a.O[k]; }
+    }
+    if (leva && comRup / leva >= 0.5 && dias >= 30) lista.push({ic: '✕', tt: `${sku} ${p.desc}: ruptura em ${comRup} de ${leva} lojas`, det: `${fmt0.format(dias)} dias sem estoque em 2026; sell-through de ${pct0(100 * ven / ent)}`, imp: perda, sku, comRup, leva, dias, ir: {col: p.col, mes: Math.min(mes, Math.max(1, +p.fim.slice(5) - 1)), sku}});
+    const sit = situacaoCol(sku, c);
+    if (sit === 'fora' && estR >= LIM_PARADO) lista.push({ic: '■', tt: `${sku} ${p.desc}: estoque parado`, det: `${nomeCol(p.col)} saiu de venda e restam ${brlC(estR)} a custo nas lojas`, imp: estR, sku, ir: {col: p.col, mes, sku}});
+    // só coleções encerradas dentro do período (a sobra saiu para o outlet em 2026)
+    if (sit === 'fora' && p.fim >= '2026-01' && ent && 100 * ven / ent < LIM_ST && out) lista.push({ic: '▼', tt: `${sku} ${p.desc}: compra acima da venda`, det: `sell-through de ${pct0(100 * ven / ent)}: ${pc(ven)} vendidas de ${pc(ent)} recebidas; ${pc(out)} foram para o outlet`, imp: out * p.custo, sku, out, ven, ent, ir: {col: p.col, mes, sku}});
+  }
+  return lista.sort((a, b) => b.imp - a.imp);
+}
+function desenharPontos() {
+  AL = pontos(S.mes, S.col, S.loja);
+  $('m-atencao').textContent = `Mostrando: ${nomeSel()} · ${nomeColSel()} · jan–${MESES[S.mes - 1]} 2026`;
+  $('t-atencao').textContent = AL.length ? `Pontos de atenção: ${AL.length}` : 'Pontos de atenção: nenhum';
+  $('alertas').innerHTML = AL.length ? AL.slice(0, 8).map((x, k) => `<li data-dica="ponto" data-k="${k}"><div class="ic">${x.ic}</div><div><div class="tt">${esc(x.tt)}</div><div>${esc(x.det)} · em jogo ${brl(x.imp)}</div></div><button type="button" data-al="${k}">Ver produto</button></li>`).join('') + (AL.length > 8 ? `<li><div class="ic">+</div><div>Mais ${AL.length - 8} pontos menores. Filtre uma coleção ou loja.</div></li>` : '')
+    : '<li class="vazio">Nada fora do padrão nas lojas, coleção e período do filtro.</li>';
+}
+
+// ------------------------------------------------------------ texto do caso e tour (escopo fixo: rede toda, ano todo)
+function achadosFixos() {
+  const al = pontos(ultimoMes, 'todas', 'todas'), rup = al.filter(x => x.ic === '✕')[0], par = al.filter(x => x.ic === '▼')[0];
+  const ts = D.transf.filter(t => t[5] >= '2026-01-01'), rec = ts.filter(t => t[6]), deu = rec.filter(t => t[7] >= t[2] / 2).length;
+  return {rup, par, ts, rec, deu, sug: sugestoes(ultimoMes, 'todas', 'todas', null)};
+}
+function desenharCaso() {
+  const f = achadosFixos();
+  $('caso-achados').innerHTML = [
+    f.rup ? `A peça mais procurada, ${f.rup.sku}, acabou em ${f.rup.comRup} de ${f.rup.leva} lojas: ${fmt0.format(f.rup.dias)} dias sem estoque e venda perdida estimada de ${brlC(f.rup.imp)}.` : 'Nenhuma ruptura generalizada.',
+    f.par ? `${f.par.sku} foi comprado demais: vendeu ${pct0(100 * f.par.ven / f.par.ent)} do que chegou, e ${pc(f.par.out)} (${brlC(f.par.imp)} a custo) foram para o outlet.` : 'Nenhuma compra muito acima da venda.',
+    `${f.ts.length} transferências em 2026; ${pct0(100 * f.deu / Math.max(1, f.rec.length))} venderam pelo menos metade em 30 dias. No fim de ${MESES[ultimoMes - 1]}, o painel sugere mais ${f.sug.length} envios.`
+  ].map(t => `<li>${esc(t)}</li>`).join('');
+}
+const PASSOS = [
+  {t: 'Visão geral', s: {}, alvo: 's-visao', txt: () => {
+    const b = numeros(2026, ultimoMes, 'todas', m => lojasDoMes(m, 'comp'));
+    return `No fim de ${MESES[ultimoMes - 1]}/2026, as lojas comparáveis têm ${brlC(b.estR)} em estoque a custo, ${sem(b.cob)} de cobertura. O gráfico mostra cada coleção entrar, vender e o que sobra depois que ela sai de venda.`; }},
+  {t: 'A peça que acabou', s: {loja: 'todas'}, alvo: 's-foco', ir: () => { const f = achadosFixos(); return f.rup ? {col: f.rup.ir.col, mes: f.rup.ir.mes, sku: f.rup.sku} : {}; }, txt: () => {
+    const f = achadosFixos(); if (!f.rup) return 'Nenhuma ruptura generalizada nesta base.';
+    const p = P[f.rup.sku];
+    return `${f.rup.sku} (${p.desc}) foi a peça mais desejada do ${nomeCol(p.col)}: vendeu tudo o que chegou e ficou sem estoque em ${f.rup.comRup} de ${f.rup.leva} lojas, ${fmt0.format(f.rup.dias)} dias no total. Venda perdida estimada: ${brlC(f.rup.imp)}. Transferir não resolve, porque faltou na rede inteira: o problema foi a compra.`; }},
+  {t: 'A peça que sobrou', s: {loja: 'todas'}, alvo: 's-foco', ir: () => { const f = achadosFixos(); return f.par ? {col: f.par.ir.col, mes: ultimoMes, sku: f.par.sku} : {}; }, txt: () => {
+    const f = achadosFixos(); if (!f.par) return 'Nenhuma compra muito acima da venda.';
+    const p = P[f.par.sku];
+    return `${f.par.sku} (${p.desc}) vendeu só ${pct0(100 * f.par.ven / f.par.ent)} do que chegou: ${pc(f.par.ven)} de ${pc(f.par.ent)}. No fim da coleção, ${pc(f.par.out)} foram para o outlet, ${brlC(f.par.imp)} a custo vendidos com desconto pesado. É o espelho da peça anterior: aqui a compra foi grande demais.`; }},
+  {t: 'O que as transferências resolveram', s: {loja: 'todas'}, alvo: 's-transf', txt: () => {
+    const f = achadosFixos();
+    return `Em 2026 foram ${f.ts.length} transferências entre lojas, quase sempre quando o CD já não tinha reserva. ${pct0(100 * f.deu / Math.max(1, f.rec.length))} delas venderam pelo menos metade das peças em 30 dias na loja que recebeu.`; }},
+  {t: 'O que mover agora', s: {loja: 'todas'}, alvo: 's-sug', txt: () => {
+    const f = achadosFixos(), x = f.sug[0];
+    return x ? `No fim de ${MESES[ultimoMes - 1]}, o painel sugere ${f.sug.length} envios. O primeiro: ${x.q} peças de ${x.sku} da ${x.de} (${sem(x.deAntes)} de estoque) para a ${x.para} (${sem(x.paraAntes)}), com venda possível de ${brl(x.valor)}. Ele só sugere; a decisão é do planejador.` : 'Nenhuma sugestão neste mês.'; }},
+  {t: 'Agora é com você', s: {}, alvo: 's-mapa', txt: () => 'Escolha uma coleção e um mês, clique num produto do mapa ou passe o mouse nas células. Todos os blocos seguem o mesmo filtro.'}
+];
+function irPasso(k) {
+  const p = PASSOS[k];
+  S = {...PADRAO, ...p.s, ...(p.ir ? p.ir() : {}), passo: k};
+  tudo();
+  const sec = $(p.alvo);
+  if (!navigator.webdriver) sec.scrollIntoView({behavior: ANIMA ? 'smooth' : 'auto', block: 'start'});
+  document.querySelectorAll('.tn-sec.foco').forEach(e => e.classList.remove('foco'));
+  void sec.offsetWidth; sec.classList.add('foco');
+}
+function desenharTour() {
+  const el = $('tour'), k = S.passo, ativo = Number.isInteger(k) && !!PASSOS[k];
+  document.body.classList.toggle('em-tour', ativo);
+  if (!ativo) { el.hidden = true; return; }
+  const p = PASSOS[k];
+  el.innerHTML = `<div class="pt">Achado ${k + 1} de ${PASSOS.length}</div><h3>${esc(p.t)}</h3><p>${esc(p.txt())}</p><div class="bt">` +
+    `${k > 0 ? '<button type="button" data-t="-1">← Anterior</button>' : ''}${k < PASSOS.length - 1 ? '<button type="button" class="seg" data-t="1">Próximo →</button>' : '<button type="button" class="seg" data-t="x">Explorar sozinho</button>'}<button type="button" data-t="x">✕ Sair</button>` +
+    `<span class="dots" aria-hidden="true">${PASSOS.map((_, i) => i === k ? '●' : '○').join('')}</span></div>`;
+  el.hidden = false;
+}
+$('tour').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; if (b.dataset.t === 'x') { S.passo = null; desenharTour(); salvar(); } else irPasso(S.passo + +b.dataset.t); });
+$('b-tour').addEventListener('click', () => irPasso(0));
+
+// ------------------------------------------------------------ dicas
+Dica.registrar('kpi', d => {
+  if (!KPIS) return ''; const i = +d.k, k = DEF_KPI[i];
+  const s25 = KPIS.m25.map(r => r ? k.f(r) : null), s26 = KPIS.m26.map(r => r ? k.f(r) : null);
+  const ord = s26.map((v, j) => ({v, j})).filter(x => x.v !== null && isFinite(x.v)).sort((p, q) => k.menor ? p.v - q.v : q.v - p.v);
+  return `<h4>${k.rot}: ${k.fmt(k.f(KPIS.b))}</h4>${Dica.mini(s25.map(v => isFinite(v) ? v : null), s26.map(v => isFinite(v) ? v : null), {marca: [S.mes - 1], legenda: 'fim de cada mês · ━ 2026 · ┄ 2025'})}` +
+    (ord.length ? `<div>Melhor fim de mês em 2026: <b>${MESES[ord[0].j]}</b> (${k.fmt(ord[0].v)}) · pior: <b>${MESES[ord[ord.length - 1].j]}</b> (${k.fmt(ord[ord.length - 1].v)})</div>` : '') +
+    `<hr><div>Como se calcula: ${k.como}</div>${S.col !== 'todas' && colAnterior(S.col) !== S.col ? `<div>Em 2025, compara com ${colAnterior(S.col) ? nomeCol(colAnterior(S.col)) : 'nada: a coleção não tem equivalente'}.</div>` : ''}<div class="pe">${esc(mostrando())}</div>`;
+});
+Dica.registrar('mes', d => {
+  if (!AREA) return ''; const c = +d.c, o = AREA.val[c], tot = AREA.cols.reduce((s, x) => s + o[x], 0);
+  const r = numeros(2025 + Math.floor(c / 12), c % 12 + 1, S.col);
+  return `<h4>Fim de ${mesAno(c)}: ${brlC(tot)} a custo</h4>` + Dica.tabela(AREA.cols.filter(x => o[x] > 0).map(x => [`<i class="chave" style="background:${COR[x]}"></i>${x} · ${nomeCol(x)}`, brl(o[x]), pct0(100 * o[x] / tot)])) +
+    '<hr>' + Dica.tabela([['Peças em estoque', pc(r.estP)], ['Vendidas no mês', pc(r.venM)], ['Cobertura', sem(r.cob)], ['Sobra enviada ao outlet no mês', r.outM ? brl(r.outM) : '–']]) + (c >= 12 ? '<div class="pe">Clique para escolher este mês</div>' : '');
+});
+Dica.registrar('cel', d => {
+  const sku = d.sku, p = P[sku], c = ci(2026, S.mes);
+  if (d.loja === 'total') {
+    const t = totaisProduto(sku, lojasDaVisao(), c);
+    return `<h4>${sku} · total das lojas</h4>` + Dica.tabela([['Estoque fim do mês', pc(t.est)], ['Recebido até aqui', pc(t.ent + t.tin)], ['Vendido até aqui', pc(t.ven)], ['Sell-through', pct0(t.st)], ['Dias de ruptura em 2026', t.rup ? `<span class="bad">✕ ${t.rup}</span>` : '0']]);
+  }
+  const x = celula(sku, d.loja, c), a = serie(sku, d.loja), l = lojaPorId(d.loja);
+  const nomes = {rup: '✕ ruptura', bai: '▼ menos de 2 semanas', ok: '● cobertura saudável', exc: '▲ mais de 8 semanas', par: '■ parado', vaz: 'não trabalha o produto'};
+  let h = `<h4>${sku} · ${l.id} ${esc(l.nome)}</h4><div><b>${nomes[x.s]}</b> no fim de ${MESES[S.mes - 1]}/2026</div>`;
+  if (!a) return h;
+  h += Dica.tabela([['Estoque', pc(x.est), brl(x.est * p.custo) + ' a custo'], ['Vendidas no mês', pc(x.ven), ''], ['Cobertura', sem(x.cob), ''], ['Dias de ruptura no mês', x.rup ? `<span class="bad">✕ ${x.rup}</span>` : '0', x.rup ? `perda ~${brl(x.rup * a.taxa * p.preco)}` : '']]);
+  const ent = a.N.slice(0, c + 1).reduce((s, v) => s + v, 0), ven = a.V.slice(0, c + 1).reduce((s, v) => s + v, 0);
+  const tr = D.transf.filter(t => t[1] === sku && (t[3] === d.loja || t[4] === d.loja) && t[5] <= D.comps[c] + '-31');
+  const outl = a.O.slice(0, c + 1).reduce((s, v) => s + v, 0);
+  h += `<hr><div>Desde o lançamento: ${pc(ent)} do CD e ${pc(ven)} vendidas${outl ? `; ${pc(outl)} foram para o outlet` : ''}.</div>`;
+  if (tr.length) h += '<div><b>Transferências</b></div>' + Dica.tabela(tr.slice(-3).map(t => [dataBR(t[5]), t[3] === d.loja ? `enviou ${t[2]} para ${t[4]}` : `recebeu ${t[2]} da ${t[3]}`]));
+  return h + '<div class="pe">Clique para ver o produto em foco</div>';
+});
+Dica.registrar('prod', d => {
+  const p = P[d.sku], t = totaisProduto(d.sku, LOJAS, ci(2026, S.mes));
+  return `<h4>${p.sku} · ${esc(p.desc)}</h4><div>${esc(p.cat)} · ${nomeCol(p.col)}${p.col === 'BAS' ? '' : ` · em venda de ${p.ini.slice(5)}/${p.ini.slice(2, 4)} a ${p.fim.slice(5)}/${p.fim.slice(2, 4)}`}</div>` +
+    Dica.tabela([['Preço de tabela', brl(p.preco)], ['Custo', brl(p.custo)], ['Margem bruta na tabela', pct0(100 * (1 - p.custo / p.preco))], ['Rede: recebido', pc(t.ent)], ['Rede: vendido', pc(t.ven)], ['Rede: sell-through', pct0(t.st)]]) + '<div class="pe">Clique para ver em foco</div>';
+});
+Dica.registrar('fmes', d => {
+  const c = +d.c, sku = S.sku; let v = 0, e = 0, r = 0, n = 0;
+  for (const l of lojasDaVisao()) { const a = serie(sku, l.id); if (a) { v += a.V[c]; e += a.E[c]; r += a.R[c]; n += a.N[c]; } }
+  const sit = {antes: 'antes do lançamento', venda: 'em venda', liq: 'liquidação', fora: 'fora de venda'}[situacaoCol(sku, c)];
+  return `<h4>${sku} · ${mesAno(c)}</h4><div>${sit}</div>` + Dica.tabela([['Chegou do CD', pc(n)], ['Vendidas', pc(v)], ['Estoque no fim do mês', pc(e)], ['Dias de ruptura (soma das lojas)', r ? `<span class="bad">✕ ${r}</span>` : '0']]);
+});
+Dica.registrar('rota', d => {
+  const ts = MAT[d.k] || [], [o, de] = d.k.split('>'), q = ts.reduce((s, t) => s + t[2], 0);
+  return `<h4>${o} → ${de}: ${pc(q)} em ${ts.length} ${ts.length === 1 ? 'envio' : 'envios'}</h4>` + Dica.tabela(ts.slice(-6).map(t => [`${dataBR(t[5]).slice(0, 5)} · ${t[1]}`, pc(t[2]), t[6] ? (t[7] >= t[2] / 2 ? `<span class="ok">✔ vendeu ${t[7]}</span>` : `<span class="bad">▼ vendeu ${t[7]}</span>`) : 'em trânsito'])) +
+    (ts.length > 6 ? `<div>e mais ${ts.length - 6}</div>` : '') + '<hr><div>Terceira coluna: peças vendidas pela loja que recebeu nos 30 dias depois da chegada.</div>';
+});
+Dica.registrar('sug', d => {
+  const x = SUG[+d.k]; if (!x) return '';
+  return `<h4>${x.sku}: ${x.q} peças de ${x.de} para ${x.para}</h4>` + Dica.tabela([['', `<b>${x.de}</b> envia`, `<b>${x.para}</b> recebe`], ['Estoque antes', pc(x.estDe), pc(x.estPara)], ['Cobertura antes', sem(x.deAntes), sem(x.paraAntes)], ['Cobertura depois', sem(x.deDepois), sem(x.paraDepois)]]) +
+    `<hr><div>A ${x.para} vende ${fmt1.format(x.taxaPara * 7)} peças por semana deste produto. ${x.q} peças cobrem ${fmt1.format(x.q / x.taxaPara / 7)} semanas, com venda possível de ${brl(x.valor)} a preço de tabela.</div>`;
+});
+Dica.registrar('ponto', d => {
+  const x = AL[+d.k]; if (!x) return '';
+  const regra = {'✕': 'ruptura em metade ou mais das lojas que trabalham o produto, somando 30 dias ou mais em 2026.', '■': 'produto de coleção que já saiu de venda e ainda está na loja, com R$ 3 mil ou mais a custo.', '▼': 'coleção encerrada, menos de 55% do que chegou foi vendido e a sobra foi para o outlet.'}[x.ic];
+  const c = ci(2026, S.mes), p = P[x.sku], lojas = ehGrupo(S.loja) ? lojasDoMes(S.mes) : [lojaPorId(S.loja)];
+  const ls = lojas.map(l => ({l, a: serie(x.sku, l.id)})).filter(y => y.a).map(y => ({id: y.l.id, r: y.a.R.slice(12, c + 1).reduce((s, v) => s + v, 0), e: x.ic === '■' ? y.a.E[c] : y.a.O.slice(0, c + 1).reduce((s, v) => s + v, 0)}));
+  ls.sort((a, b) => x.ic === '✕' ? b.r - a.r : b.e - a.e);
+  const cab = x.ic === '✕' ? [] : [['', x.ic === '▼' ? '<b>Para o outlet</b>' : '<b>Na loja</b>', '<b>A custo</b>']];
+  return `<h4>${x.ic} ${esc(x.tt)}</h4>` + Dica.tabela(cab.concat(ls.slice(0, 4).map(y => [y.id, x.ic === '✕' ? `✕ ${y.r} dias` : pc(y.e), x.ic === '✕' ? '' : brl(y.e * p.custo)]))) + `<hr><div>Regra: ${regra}</div><div class="pe">Clique em "Ver produto" para abrir</div>`;
+});
+
+// ------------------------------------------------------------ tudo
+function salvar() { try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(S))); } catch (e) {} }
+function tudo() {
+  $('chips').innerHTML = GRUPOS_LOJA.map(g => `<button type="button" data-sel="${g[0]}" aria-pressed="${S.loja === g[0]}">${g[1]}</button>`).join('');
+  $('f-loja').value = ehGrupo(S.loja) ? '' : S.loja; $('f-mes').value = String(S.mes); $('f-col').value = S.col;
+  const {a, b} = desenharKPIs();
+  $('m-visao').textContent = mostrando();
+  $('t-visao').textContent = `Estoque no fim de ${MESES[S.mes - 1]}/2026: ${brlC(b.estR)} a custo, ${sem(b.cob)} de cobertura`;
+  desenharArea(); desenharMapa(); desenharFoco(); desenharTransf(); desenharSug(); desenharPontos(); desenharTour();
+  const nr = AL.filter(x => x.ic === '✕').length;
+  $('achado').innerHTML = `${esc(nomeSel())}, ${esc(nomeColSel())}, fim de ${MESES[S.mes - 1]}/2026: <b>${brlC(b.estR)}</b> em estoque${a && a.estR ? ` (${varp(100 * (b.estR / a.estR - 1))} sobre 2025)` : ''}, <b>${brlC(b.perda)}</b> de venda perdida por ruptura no mês e <b>${brlC(b.outlet)}</b> de sobra enviada ao outlet no ano.${nr ? ` ${nr} ${nr === 1 ? 'produto ficou' : 'produtos ficaram'} sem estoque na maior parte da rede.` : ''}`;
+  salvar();
+}
+function novo(mud) { Object.assign(S, {sku: '', passo: null}, mud); tudo(); }
+const rolar = id => $(id).scrollIntoView({behavior: ANIMA ? 'smooth' : 'auto'});
+const escolheSku = sku => { S.sku = sku; desenharMapa(); desenharFoco(); salvar(); rolar('s-foco'); };
+
+$('empresa').textContent = D.empresa;
+$('f-loja').innerHTML = '<option value="">escolher…</option>' + LOJAS.map(l => `<option value="${l.id}">${l.id} · ${esc(l.nome)}</option>`).join('');
+$('f-mes').innerHTML = Array.from({length: ultimoMes}, (_, k) => `<option value="${k + 1}">${MESES[k]}/2026</option>`).join('');
+$('f-col').innerHTML = '<option value="todas">Todas</option>' + COLS.map(c => `<option value="${c}">${c} · ${nomeCol(c)}</option>`).join('');
+$('chips').addEventListener('click', e => { const b = e.target.closest('button[data-sel]'); if (b) novo({loja: b.dataset.sel}); });
+$('f-loja').addEventListener('change', e => { if (e.target.value) novo({loja: e.target.value}); });
+$('f-mes').addEventListener('change', e => novo({mes: +e.target.value}));
+$('f-col').addEventListener('change', e => novo({col: e.target.value}));
+$('f-limpar').addEventListener('click', () => { S = {...PADRAO}; tudo(); });
+const cliqueMapa = e => { const td = e.target.closest('[data-sku]'); if (td) { Dica.fechar(); escolheSku(td.dataset.sku); } };
+$('mapa').addEventListener('click', cliqueMapa);
+$('mapa').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cliqueMapa(e); } });
+$('alertas').addEventListener('click', e => { const b = e.target.closest('button[data-al]'); if (!b) return; const x = AL[+b.dataset.al]; novo(x.ir); S.sku = x.sku; desenharMapa(); desenharFoco(); salvar(); rolar('s-foco'); });
+window.__tnDesenhar = tudo;
+desenharCaso();
+tudo();
+}
+</script>

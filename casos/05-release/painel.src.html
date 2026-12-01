@@ -1,0 +1,638 @@
+<title>Release de resultados · Arvoredo Moda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: documento de relações com investidores, lido por recrutador, diretoria e analista
+   IDEA o release trimestral das grandes varejistas (Inditex, H&M, Gap, Renner), feito de uma base de dados e montado sozinho
+   PICTURE três números grandes no topo e a ponte da margem; o resto é tabela de documento, como num release de verdade
+   COLOUR branco, tinta preta, faixa cobalto #1240e0; verde/vermelho só com ▲▼ e texto
+   TYPE Space Grotesk nos títulos e números + Inter no texto
+   LAYOUT faixa com manchete e seletor de trimestre; seções numeradas numa coluna de documento; anexos no fim */
+:root{color-scheme:light dark;--bg:var(--color-bg,light-dark(#ffffff,#0a0d18));--ink:var(--color-fg,light-dark(#0b0f1a,#f2f4fa));--panel:var(--color-panel,light-dark(#eef2ff,#141a2e));--line:var(--color-border-line,light-dark(#b9c4e8,#34406a));--acc:light-dark(#1240e0,#8aa6ff);--ok:var(--color-ok,light-dark(#08703a,#4cc77a));--bad:var(--color-bad,light-dark(#b8202a,#ff6b6b));--strip:#1240e0;--sans:var(--font-anthropic-sans,"Inter",system-ui,sans-serif)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",var(--sans);letter-spacing:-.02em}
+h1{font-size:clamp(28px,3.6vw,44px);line-height:1.1;margin:0 0 12px;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(23px,2.4vw,30px);line-height:1.15;margin:0 0 6px;font-weight:600}
+h2 .n{color:var(--acc);margin-right:10px}
+h3{font-size:20px;margin:22px 0 8px;font-weight:600}
+p{margin:0 0 12px}
+small{font-size:14px}
+.band{padding-block:clamp(22px,3vw,38px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+.strip{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
+.strip .meta{font-size:16px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.strip .sub{font-size:18px;margin:0;max-width:62em}
+.topo{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:18px 32px;align-items:end}
+.b-tour{background:#fff;color:#0b1a66;border:0;font-size:18px;font-weight:700;padding:12px 20px;border-radius:8px;min-height:52px}
+.b-tour:hover{background:#dfe6ff}
+.filtros{background:var(--panel);border-bottom:1px solid var(--line);padding-block:14px}
+.filtros .wrap{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.rotf{font-size:16px;font-weight:700}
+button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--acc)}
+button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tn-sec{border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.tn-sec.foco{animation:foco 1.4s ease-out 2}
+@keyframes foco{0%{box-shadow:inset 0 0 0 4px var(--acc)}100%{box-shadow:inset 0 0 0 4px transparent}}
+.mostrando{font-size:16px;font-weight:600;margin:2px 0 14px}
+.legenda,.fonte{font-size:15px;margin:12px 0 0}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 20px}
+.legenda .ok,.legenda .bad{white-space:normal}
+.fonte{border-top:1px solid var(--line);padding-top:8px}
+.grandes{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin-bottom:18px}
+.grande{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;cursor:help}
+.grande .rot{font-size:16px;font-weight:600}
+.grande .v{font-family:"Space Grotesk",var(--sans);font-size:clamp(34px,3.6vw,48px);font-weight:700;line-height:1.1;white-space:nowrap}
+.grande .v.m{font-size:clamp(28px,3vw,38px)}
+.grande .c{font-size:16px}
+.grande .c .ok,.grande .c .bad{white-space:normal}
+.destaques{margin:0;padding-left:22px}
+.destaques li{margin-bottom:6px}
+.carta{border-left:4px solid var(--acc);padding:4px 0 4px 18px;max-width:52em}
+.carta .assin{font-size:15px;font-weight:700}
+.ok{color:var(--ok);font-weight:700;white-space:nowrap}
+.bad{color:var(--bad);font-weight:700;white-space:nowrap}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:7px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+th{background:var(--panel);font-weight:700}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:11em}
+th.grp{text-align:center;border-left:2px solid var(--line)}
+td.gi,th.gi{border-left:2px solid var(--line)}
+td.txt{white-space:normal;text-align:left;min-width:14em}
+tr.sec td{font-weight:700;background:var(--panel);font-family:"Space Grotesk",var(--sans);font-size:17px}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+tr.sub td{font-weight:700}
+tr.cat td:first-child,td.rec{padding-left:26px}
+tr[data-dica]{cursor:help}
+.ponte{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) max-content;gap:8px 14px;align-items:center;margin-top:8px}
+.ponte .rot{font-size:16px}
+.ponte .rot.tot{font-weight:700}
+.ponte [data-dica]{cursor:help}
+.trilho{position:relative;height:30px;border-left:1px solid var(--line)}
+.trilho i{position:absolute;top:3px;bottom:3px;border-radius:3px}
+.trilho i.tot{background:var(--acc)}
+.trilho i.up{background:var(--ok)}
+.trilho i.dn{background:var(--bad)}
+.ponte .val{font-size:16px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.idx{display:inline-block;vertical-align:middle;width:70px;height:10px;background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:3px;position:relative;margin-right:8px}
+.idx i{position:absolute;top:0;bottom:0;border-radius:3px}
+.idx b{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.selo{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:700;padding:6px 12px;border-radius:999px;border:1.5px solid currentColor;white-space:normal}
+details.sql{margin-top:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+details.sql summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:16px;min-height:44px;display:flex;align-items:center}
+details.sql .exp{padding:0 14px 8px;font-size:15px}
+pre{overflow-x:auto;background:var(--panel);border:0;border-top:1px solid var(--line);border-radius:0 0 8px 8px;padding:12px 14px;font-size:14.5px;line-height:1.5;margin:0}
+code{font-family:Consolas,"Cascadia Mono",monospace}
+dl.glos{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:8px 20px;margin:0}
+dl.glos dt{font-weight:700}
+dl.glos dd{margin:0}
+.casos{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:10px}
+.casos a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;color:var(--ink);text-decoration:none}
+.casos a:hover{border-color:var(--acc)}
+.casos b{display:block;font-family:"Space Grotesk",var(--sans);font-size:18px}
+footer{font-size:15px}
+body.em-tour footer{padding-bottom:260px}
+.tour{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(680px,calc(100% - 24px));z-index:20;background:var(--bg);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:14px 18px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tour .pt{font-size:15px;font-weight:700}
+.tour h3{font-size:22px;margin:2px 0 6px}
+.tour p{font-size:16px;margin:0 0 10px}
+.tour .bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tour .bt .seg{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tour .dots{margin-left:auto;font-size:18px;letter-spacing:3px}
+/*DICA_CSS*/
+@media(max-width:760px){.topo{grid-template-columns:minmax(0,1fr)}dl.glos{grid-template-columns:minmax(0,1fr)}dl.glos dd{margin-bottom:8px}}
+@media(max-width:600px){body{font-size:16px}table{font-size:14px}th,td{padding:6px 6px}.grande .v{font-size:32px}.grande .v.m{font-size:28px}.ponte{grid-template-columns:minmax(6.5em,9em) minmax(0,1fr) max-content;gap:6px 8px}.ponte .rot,.ponte .val{font-size:14px}pre{font-size:13px}.idx{width:40px;margin-right:4px}.tour{padding:10px 12px}.tour h3{font-size:19px}.tour p{font-size:15px}.tour .dots{display:none}}
+@media(prefers-reduced-motion:reduce){.tn-sec.foco{animation:none;box-shadow:inset 0 0 0 4px var(--acc)}}
+@media print{.filtros,.b-tour,.tour,details.sql,.casos{display:none!important}.tn-sec{break-inside:avoid-page}.strip{background:none;color:#000;border-bottom:3px solid #1240e0}}
+</style>
+
+<header class="band strip">
+  <div class="wrap">
+    <div class="meta"><span>Caso 05 do portfólio de BI</span><span><span id="empresa"></span> · release de resultados <b id="tri-nome"></b></span><span>Documento fictício</span></div>
+    <div class="topo">
+      <div>
+        <h1 id="manchete"></h1>
+        <p class="sub" id="periodo"></p>
+      </div>
+      <button type="button" class="b-tour" id="b-tour">▶ Ver os achados em 1 minuto</button>
+    </div>
+  </div>
+</header>
+
+<nav class="filtros band" aria-label="Filtros">
+  <div class="wrap"><span class="rotf">Trimestre</span><div class="chips" id="chips"></div><span id="selo-sql"></span></div>
+</nav>
+
+<main class="tn-aba">
+  <section class="band tn-sec" id="s-destaques">
+    <div class="wrap">
+      <h2><span class="n">1</span>Destaques</h2>
+      <div class="mostrando" id="m-destaques"></div>
+      <div class="grandes" id="grandes"></div>
+      <ul class="destaques" id="destaques"></ul>
+      <p class="legenda"><span class="ok">▲ melhor que o ano anterior</span><span class="bad">▼ pior</span><span>Variação de percentuais em p.p. (pontos percentuais)</span><span>Passe o mouse nos números grandes para ver a conta</span></p>
+      <p class="fonte">Fonte: consultas SQL 01 a 04 sobre a base. Comparações com o mesmo período do ano anterior. Valores em reais.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-mensagem">
+    <div class="wrap">
+      <h2><span class="n">2</span>Mensagem da administração</h2>
+      <div class="mostrando" id="m-mensagem"></div>
+      <div class="carta" id="carta"></div>
+      <p class="fonte">Fonte: texto montado automaticamente a partir dos números do trimestre. Cada frase escolhe o que dizer pelo sinal e pelo tamanho de cada variação.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-indicadores">
+    <div class="wrap">
+      <h2><span class="n">3</span>Principais indicadores</h2>
+      <div class="mostrando" id="m-indicadores"></div>
+      <div class="scroll"><table id="indicadores"></table></div>
+      <p class="legenda"><span>Δ: variação contra o mesmo período de 2025</span><span class="ok">▲ melhor</span><span class="bad">▼ pior</span><span>Em despesas, estoque e desconto, subir é pior</span><span>Passe o mouse num indicador para ver a definição</span></p>
+      <p class="fonte">Fonte: consultas SQL 01 (vendas), 03 (DRE) e 04 (estoque). Definições no glossário, nos anexos.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-vendas">
+    <div class="wrap">
+      <h2><span class="n">4</span>Vendas</h2>
+      <div class="mostrando" id="m-vendas"></div>
+      <h3>Boletim mensal: vendas mesmas lojas = clientes × ticket</h3>
+      <div class="scroll"><table id="boletim"></table></div>
+      <p class="legenda"><span>Índice: 2026 ÷ mesmo mês de 2025 × 100</span><span>┃ traço: 100, igual ao ano anterior</span><span class="ok">▲ acima de 100</span><span class="bad">▼ abaixo</span><span>Clientes = cupons emitidos</span><span>Prévia: mês seguinte ao trimestre, como H&amp;M e Inditex divulgam</span></p>
+      <h3>Por tipo de loja e categoria</h3>
+      <div class="scroll"><table id="vendas-seg"></table></div>
+      <p class="legenda"><span>SSS: vendas mesmas lojas</span><span>Margem de mercadoria: 1 − custo ÷ venda</span><span>Categoria: participação na receita do trimestre ao lado do nome</span></p>
+      <p class="fonte">Fonte: consultas SQL 01 e 02. Só lojas comparáveis no índice e no SSS.</p>
+      <details class="sql"><summary>▸ Consulta SQL 01 · vendas por loja e mês</summary><pre><code id="sql-01"></code></pre></details>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-margem">
+    <div class="wrap">
+      <h2><span class="n">5</span>Margem: o que mudou e por quê</h2>
+      <div class="mostrando" id="m-margem"></div>
+      <div class="ponte" id="ponte"></div>
+      <p id="ponte-txt" style="margin-top:14px"></p>
+      <p class="legenda"><span>■ azul: margem de mercadoria do período</span><span class="ok">▲ verde: aumentou a margem</span><span class="bad">▼ vermelho: reduziu</span><span>Mix: peso de cada categoria nas vendas</span><span>Desconto: quanto se vendeu abaixo do preço de tabela</span><span>Custo: custo ÷ preço de tabela</span></p>
+      <p class="fonte">Fonte: consulta SQL 02. Margem de mercadoria = 1 − custo ÷ venda, antes de devoluções e impostos; a margem bruta da DRE vem depois deles. Os três efeitos somam exatamente a variação.</p>
+      <details class="sql"><summary>▸ Consulta SQL 02 · vendas por categoria</summary><pre><code id="sql-02"></code></pre></details>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-ebitda">
+    <div class="wrap">
+      <h2><span class="n">6</span>Despesas e EBITDA</h2>
+      <div class="mostrando" id="m-ebitda"></div>
+      <div class="scroll"><table id="despesas"></table></div>
+      <h3>EBITDA reportado e ajustado</h3>
+      <div class="scroll"><table id="reconc"></table></div>
+      <p class="legenda"><span>% da RL: percentual da receita líquida</span><span class="ok">▲ despesa caiu</span><span class="bad">▼ despesa subiu</span><span>Ajustado: sem itens não recorrentes, que não se repetem no curso normal do negócio</span></p>
+      <p class="fonte">Fonte: consulta SQL 03. A base não tem depreciação: o resultado operacional da DRE é o EBITDA.</p>
+      <details class="sql"><summary>▸ Consulta SQL 03 · DRE com não recorrentes</summary><pre><code id="sql-03"></code></pre></details>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-estoque">
+    <div class="wrap">
+      <h2><span class="n">7</span>Estoque e lojas</h2>
+      <div class="mostrando" id="m-estoque"></div>
+      <div class="grandes" id="grandes-est"></div>
+      <div class="scroll"><table id="lojas-mov"></table></div>
+      <p class="legenda"><span class="ok">▲ estoque menor</span><span class="bad">▼ estoque maior</span><span>Idade: tempo desde a abertura da loja</span></p>
+      <p class="fonte">Fonte: consulta SQL 04 e cadastro de lojas. Dias de estoque = estoque a custo ÷ CMV dos últimos 12 meses × 365.</p>
+      <details class="sql"><summary>▸ Consulta SQL 04 · estoque e outlet</summary><pre><code id="sql-04"></code></pre></details>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-anexos">
+    <div class="wrap">
+      <h2><span class="n">8</span>Anexos</h2>
+      <div class="mostrando" id="m-anexos"></div>
+      <h3>DRE do período</h3>
+      <div class="scroll"><table id="dre"></table></div>
+      <p class="legenda"><span>R$ mil</span><span class="ok">▲ melhor</span><span class="bad">▼ pior</span></p>
+      <h3>Glossário</h3>
+      <dl class="glos" id="glos"></dl>
+      <h3>Consulta da manchete</h3>
+      <details class="sql"><summary>▸ Consulta SQL 05 · números de manchete do trimestre</summary><div class="exp">Roda uma vez por trimestre no build. A página refaz a mesma conta a partir das consultas 01 e 03 e mostra o selo verde no topo quando as duas batem.</div><pre><code id="sql-05"></code></pre></details>
+      <h3>Para aprofundar</h3>
+      <div class="casos" id="casos"></div>
+      <p class="fonte">Fonte: os links abrem os outros casos quando a página está no site do portfólio.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec caso" id="s-caso">
+    <div class="wrap">
+      <h2>O caso</h2>
+      <p><b>Problema.</b> Toda empresa listada publica um release de resultados a cada trimestre. Ele segue um formato que o mercado conhece: manchete com números, destaques, vendas mesmas lojas, margem explicada, EBITDA ajustado, estoque e lojas. Montar esse documento costuma levar dias de planilha.</p>
+      <p><b>O que construí.</b> O release da Arvoredo Moda gerado direto da base: cinco consultas SQL, a manchete e a mensagem da administração escritas a partir dos números, e um seletor que refaz o documento para qualquer trimestre de 2026. O formato segue o que Inditex, H&amp;M, Gap, Uniqlo, Renner e C&amp;A publicam.</p>
+      <p><b>Como validei.</b> A receita de vendas bate com a conta 1.1 da DRE em todas as combinações loja × mês; a manchete calculada na página bate com a consulta SQL 05 em cada trimestre; a ponte de margem soma exatamente a variação; os itens não recorrentes são os dois que estão no gabarito da base.</p>
+      <p class="fonte">Fonte: gabarito em <code>dados/eventos_plantados.json</code> e conferências no <code>build.py</code>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">Dados fictícios, gerados por <code>gerar_base.py</code> (seed 2026). A Arvoredo Moda não existe e nenhum número vem de empresa real. Consultas em SQL (SQLite); página em HTML e JavaScript, sem biblioteca.</div>
+</footer>
+
+<aside class="tour" id="tour" hidden aria-live="polite"></aside>
+
+<script>
+{
+/*DICA_JS*/
+const D = /*DADOS*/null;
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESES_LONGO = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const LOJAS = D.lojas.map(l => ({id: l[0], nome: l[1], tipo: l[2], area: l[3], abre: l[4]}));
+const objs = t => t.linhas.map(r => Object.fromEntries(t.cols.map((c, i) => [c, r[i]])));
+const VEN = objs(D.vendas), CAT = objs(D.categoria), DRE = objs(D.dre), EST = objs(D.estoque);
+const TRIS = Object.keys(D.trimestres);
+const ANIMA = !navigator.webdriver && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt0 = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 0});
+const fmt1 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const fmt2 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = c => (Math.round(c / 100) < 0 ? '−' : '') + 'R$ ' + fmt0.format(Math.abs(c) / 100);
+const mil = c => (Math.round(c / 1e4) < 0 ? '−' : '') + fmt1.format(Math.abs(c) / 1e5);  // R$ mil, uma casa
+const brlC = c => { const a = Math.abs(c) / 100, s = c < 0 ? '−' : ''; return a >= 1e6 ? s + 'R$ ' + fmt2.format(a / 1e6) + ' mi' : a >= 1e3 ? s + 'R$ ' + fmt0.format(a / 1e3) + ' mil' : s + 'R$ ' + fmt0.format(a); };
+const um = x => Math.round(x * 10) / 10;
+const pct = x => isFinite(x) ? (um(x) < 0 ? '−' : '') + fmt1.format(Math.abs(x)) + '%' : '–';
+const varp = x => !isFinite(x) ? '–' : (um(x) > 0 ? '+' : um(x) < 0 ? '−' : '') + fmt1.format(Math.abs(um(x))) + '%';
+const pp = x => !isFinite(x) ? '–' : (um(x) > 0 ? '+' : um(x) < 0 ? '−' : '') + fmt1.format(Math.abs(um(x))) + ' p.p.';
+const sinal = (x, txt) => x > 0 ? `<span class="ok">▲ ${txt}</span>` : x < 0 ? `<span class="bad">▼ ${txt}</span>` : `<span>= ${txt}</span>`;
+const sV = (x, inv) => !isFinite(x) ? '–' : sinal(um(x) === 0 ? 0 : (inv ? -x : x), varp(x));
+const sP = (x, inv) => !isFinite(x) ? '–' : sinal(um(x) === 0 ? 0 : (inv ? -x : x), pp(x));
+const minusc = s => s ? s[0].toLowerCase() + s.slice(1) : s;
+const $ = id => document.getElementById(id);
+
+// ------------------------------------------------------------ períodos
+const PADRAO = {tri: '3T26', passo: null};
+let S = {...PADRAO};
+try { const h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith('{')) S = {...PADRAO, ...JSON.parse(h)}; } catch (e) {}
+if (!TRIS.includes(S.tri)) S.tri = PADRAO.tri;
+const meses = (a, b) => { const out = []; let [y, m] = a.split('-').map(Number); const [yb, mb] = b.split('-').map(Number); while (y < yb || (y === yb && m <= mb)) { out.push(`${y}-${String(m).padStart(2, '0')}`); m++; if (m > 12) { m = 1; y++; } } return out; };
+const anoAntes = m => `${+m.slice(0, 4) - 1}${m.slice(4)}`;
+const proximo = m => { let [y, mm] = m.split('-').map(Number); mm++; if (mm > 12) { mm = 1; y++; } return `${y}-${String(mm).padStart(2, '0')}`; };
+const anterior = m => { let [y, mm] = m.split('-').map(Number); mm--; if (mm < 1) { mm = 12; y--; } return `${y}-${String(mm).padStart(2, '0')}`; };
+const fimDoMes = m => { const [y, mm] = m.split('-').map(Number); return new Date(Date.UTC(y, mm, 0)).toISOString().slice(0, 10); };
+function periodos(t) {
+  const [a, b] = D.trimestres[t], T = meses(a, b), A = meses(`${a.slice(0, 4)}-01`, b);
+  return {t, T, A, Tant: T.map(anoAntes), Aant: A.map(anoAntes), fim: b, ini: a};
+}
+const nomeMes = m => `${MESES[+m.slice(5) - 1]}/${m.slice(2, 4)}`;
+const comparavel = (l, m) => l.abre < anoAntes(m) + '-01';
+const triAnt = () => S.tri.replace('26', '25');
+
+// ------------------------------------------------------------ somas
+const IDX = {}; VEN.forEach(v => { IDX[v.id_loja + '|' + v.mes] = v; });
+const MESES_BASE = new Set(VEN.map(v => v.mes));
+function vendas(ms, fn) {
+  const t = {receita: 0, cupons: 0, pecas: 0, bruto: 0, desconto: 0, custo: 0, devolucao: 0, devolucao_custo: 0};
+  for (const m of ms) for (const l of LOJAS) { if (fn && !fn(l, m)) continue; const v = IDX[l.id + '|' + m]; if (v) for (const k in t) t[k] += v[k]; }
+  return t;
+}
+function sss(ms, fn) {
+  let a = 0, b = 0;
+  for (const m of ms) for (const l of LOJAS) { if (!comparavel(l, m) || (fn && !fn(l))) continue; const x = IDX[l.id + '|' + m], y = IDX[l.id + '|' + anoAntes(m)]; a += x ? x.receita : 0; b += y ? y.receita : 0; }
+  return {atual: a, ant: b, v: b ? 100 * (a / b - 1) : NaN};
+}
+const ORDEM = ['Receita bruta', 'Deduções', 'CMV', 'Pessoal', 'Ocupação', 'Comerciais', 'Administrativas'];
+function dre(ms) {
+  const set = new Set(ms), g = Object.fromEntries(ORDEM.map(x => [x, 0])), nr = [];
+  for (const r of DRE) { if (!set.has(r.mes)) continue; g[r.grupo] += r.valor; if (r.nao_recorrente) nr.push({loja: r.id_loja, mes: r.mes, grupo: r.grupo, valor: r.nao_recorrente, motivo: r.motivo || 'Não recorrente'}); }
+  const rl = g['Receita bruta'] + g['Deduções'], lb = rl + g['CMV'], desp = g['Pessoal'] + g['Ocupação'] + g['Comerciais'] + g['Administrativas'], ebitda = lb + desp;
+  const nrTot = nr.reduce((s, x) => s + x.valor, 0);
+  return {g, rb: g['Receita bruta'], rl, lb, desp, ebitda, nr, nrTot, ajust: ebitda - nrTot};
+}
+const ESTX = {}; EST.forEach(e => { ESTX[e.id_loja + '|' + e.mes] = e; });
+function estoque(m) { let c = 0, p = 0; for (const l of LOJAS) { const e = ESTX[l.id + '|' + m]; if (e) { c += e.estoque_custo; p += e.estoque_pecas; } } return {custo: c, pecas: p}; }
+const outlet = ms => ms.reduce((s, m) => s + LOJAS.reduce((t, l) => t + ((ESTX[l.id + '|' + m] || {}).outlet_custo || 0), 0), 0);
+// janela de até 12 meses que termina em m, só com meses que existem na base
+const janela = m => { const out = []; let x = m; for (let i = 0; i < 12; i++) { if (MESES_BASE.has(x)) out.unshift(x); x = anterior(x); } return out; };
+const diasJanela = ms => ms.reduce((s, m) => s + +fimDoMes(m).slice(8), 0);
+const lojasNoFim = m => { const f = fimDoMes(m); return LOJAS.filter(l => l.abre <= f); };
+function indicadores(ms, fimMes) {
+  const v = vendas(ms), d = dre(ms), e = estoque(fimMes), j = janela(fimMes), vj = vendas(j), dj = diasJanela(j);
+  const cmvAno = (vj.custo - vj.devolucao_custo) / dj * 365, lojas = lojasNoFim(fimMes), area = lojas.reduce((s, l) => s + l.area, 0);
+  const areaMedia = j.reduce((s, m) => s + lojasNoFim(m).reduce((t, l) => t + l.area, 0), 0) / j.length;
+  return {v, d, e, rb: v.receita, mb: 100 * d.lb / d.rl, mm: 100 * (1 - v.custo / v.receita), desp: d.desp, despPct: -100 * d.desp / d.rl, ebitda: d.ebitda, mEbitda: 100 * d.ebitda / d.rl, ajust: d.ajust, mAjust: 100 * d.ajust / d.rl,
+    ticket: v.receita / v.cupons, pa: v.pecas / v.cupons, cupons: v.cupons, desc: 100 * v.desconto / v.bruto, estoque: e.custo, dias: e.custo / cmvAno * 365,
+    lojas: lojas.length, area, m2: (vj.receita / dj * 365) / areaMedia, outlet: outlet(ms), meses12: j.length};
+}
+
+// ------------------------------------------------------------ conferência com a consulta 05
+function confere(t) {
+  const P = periodos(t), d = dre(P.T), v = vendas(P.T), va = vendas(P.Tant), s = sss(P.T), q = D.manchete_sql[t];
+  const pares = [[v.receita, q.receita], [va.receita, q.receita_ano_anterior], [s.atual, q.receita_comparavel], [s.ant, q.receita_comparavel_ano_anterior], [d.rl, q.receita_liquida], [d.lb, q.lucro_bruto], [d.ebitda, q.ebitda], [d.ajust, q.ebitda_ajustado]];
+  return pares.every(([a, b]) => a === b);
+}
+const CONF = Object.fromEntries(TRIS.map(t => [t, confere(t)]));
+
+// ------------------------------------------------------------ ponte de margem de mercadoria
+function categorias(ms) {
+  const set = new Set(ms), m = {};
+  for (const r of CAT) { if (!set.has(r.mes)) continue; const x = m[r.categoria] = m[r.categoria] || {receita: 0, bruto: 0, desconto: 0, custo: 0, liq: 0}; x.receita += r.receita; x.bruto += r.bruto; x.desconto += r.desconto; x.custo += r.custo; x.liq += r.receita_liquidacao; }
+  return m;
+}
+// margem = 1 − custo/receita; com k = custo/bruto e d = desconto/bruto, margem = 1 − k/(1−d).
+// mix = Σ(s26−s25)·m25 · desconto = Σ s26·[(1−k25/(1−d26)) − m25] · custo = Σ s26·[m26 − (1−k25/(1−d26))]
+function ponte(P) {
+  const a = categorias(P.Tant), b = categorias(P.T), cats = [...new Set([...Object.keys(a), ...Object.keys(b)])];
+  const Ra = Object.values(a).reduce((s, x) => s + x.receita, 0), Rb = Object.values(b).reduce((s, x) => s + x.receita, 0);
+  let mix = 0, desc = 0, custo = 0; const det = [];
+  for (const c of cats) {
+    const A = a[c], B = b[c];
+    const sa = A ? A.receita / Ra : 0, sb = B ? B.receita / Rb : 0;
+    const ma = A ? 1 - A.custo / A.receita : (B ? 1 - B.custo / B.receita : 0), mb = B ? 1 - B.custo / B.receita : ma;
+    const ka = A ? A.custo / A.bruto : (B ? B.custo / B.bruto : 0), db = B ? 1 - B.receita / B.bruto : 0, md = B ? 1 - ka / (1 - db) : ma;
+    const em = (sb - sa) * ma, ed = sb * (md - ma), ec = sb * (mb - md);
+    mix += em; desc += ed; custo += ec;
+    det.push({c, sa, sb, ma, mb, em, ed, ec, da: A ? 1 - A.receita / A.bruto : NaN, db});
+  }
+  const mA = Object.values(a).reduce((s, x) => s + x.receita - x.custo, 0) / Ra, mB = Object.values(b).reduce((s, x) => s + x.receita - x.custo, 0) / Rb;
+  return {mA: 100 * mA, mB: 100 * mB, mix: 100 * mix, desc: 100 * desc, custo: 100 * custo, det, fecha: Math.abs(100 * (mA + mix + desc + custo - mB)) < 1e-9};
+}
+const efeitosOrdem = pt => [['o mix de categorias', pt.mix, 'mix'], ['o desconto', pt.desc, 'desconto'], ['o custo do produto', pt.custo, 'custo']].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+
+// ------------------------------------------------------------ desenho
+let I = null;
+function desenharTudo() {
+  const P = periodos(S.tri), it = indicadores(P.T, P.fim), ia = indicadores(P.Tant, anoAntes(P.fim)), at = indicadores(P.A, P.fim), aa = indicadores(P.Aant, anoAntes(P.fim));
+  const sT = sss(P.T), sA = sss(P.A), pt = ponte(P);
+  I = {P, it, ia, at, aa, sT, sA, pt};
+  $('chips').innerHTML = TRIS.map(t => `<button type="button" data-tri="${t}" aria-pressed="${S.tri === t}">${t}</button>`).join('');
+  $('selo-sql').innerHTML = CONF[S.tri] ? '<span class="selo ok">✔ manchete confere com a consulta SQL 05</span>' : '<span class="selo bad">✖ manchete difere da consulta SQL 05</span>';
+  $('tri-nome').textContent = S.tri;
+  const ini = P.T[0], fim = P.T[P.T.length - 1];
+  $('periodo').textContent = `Período de 1º de ${MESES_LONGO[+ini.slice(5) - 1]} a ${+fimDoMes(fim).slice(8)} de ${MESES_LONGO[+fim.slice(5) - 1]} de ${fim.slice(0, 4)}, comparado com o mesmo período de ${+fim.slice(0, 4) - 1}. Valores em reais.`;
+  const cresc = 100 * (it.rb / ia.rb - 1), dMb = it.mb - ia.mb;
+  $('manchete').textContent = `Receita ${cresc >= 0 ? 'cresce' : 'cai'} ${fmt1.format(Math.abs(um(cresc)))}% no ${S.tri}, com vendas mesmas lojas de ${varp(sT.v)} e margem bruta de ${pct(it.mb)} (${pp(dMb)})`;
+  const most = `Mostrando: rede, todas as lojas · ${S.tri} (${nomeMes(ini)} a ${nomeMes(fim)}) comparado com ${triAnt()}`;
+  ['m-destaques', 'm-mensagem', 'm-indicadores', 'm-vendas', 'm-margem', 'm-ebitda', 'm-estoque', 'm-anexos'].forEach(id => { $(id).textContent = most; });
+  desenharDestaques(); desenharCarta(); desenharIndicadores(); desenharBoletim(); desenharSegmentos(); desenharPonte(); desenharEbitda(); desenharEstoque(); desenharDRE(); desenharTour();
+  salvar();
+}
+
+function desenharDestaques() {
+  const {it, ia, sT, pt} = I, Ta = triAnt();
+  $('grandes').innerHTML = [
+    ['sss', 'Vendas mesmas lojas', varp(sT.v), `receita total ${sV(100 * (it.rb / ia.rb - 1))}`],
+    ['mb', 'Margem bruta', pct(it.mb), `${Ta}: ${pct(ia.mb)} · ${sP(it.mb - ia.mb)}`],
+    ['eb', 'Margem EBITDA ajustada', pct(it.mAjust), `${Ta}: ${pct(ia.mAjust)} · ${sP(it.mAjust - ia.mAjust)}`]
+  ].map(g => `<div class="grande" data-dica="grande" data-k="${g[0]}" tabindex="0"><div class="rot">${g[1]}</div><div class="v">${g[2]}</div><div class="c">${g[3]}</div></div>`).join('');
+  const ef = efeitosOrdem(pt), cli = 100 * (it.cupons / ia.cupons - 1), tk = 100 * (it.ticket / ia.ticket - 1);
+  $('destaques').innerHTML = [
+    `Receita de vendas de <b>${brlC(it.rb)}</b> (${sV(100 * (it.rb / ia.rb - 1))}); nas lojas comparáveis, ${sV(sT.v)}.`,
+    `Clientes (cupons) ${sV(cli)} e ticket médio de ${brl(it.ticket)} (${sV(tk)}).`,
+    `Margem bruta de <b>${pct(it.mb)}</b> (${sP(it.mb - ia.mb)}); na margem de mercadoria, o efeito que mais pesou foi ${ef[0][0]} (${sP(ef[0][1])}).`,
+    `EBITDA ajustado de <b>${brlC(it.ajust)}</b>, margem de ${pct(it.mAjust)} (${sP(it.mAjust - ia.mAjust)}).${it.d.nrTot ? ` O reportado foi de ${brlC(it.ebitda)}, com ${brlC(-it.d.nrTot)} em itens não recorrentes.` : ' Sem itens não recorrentes: reportado igual ao ajustado.'}`,
+    `Estoque de ${brlC(it.estoque)} a custo no fim do período, ${fmt0.format(it.dias)} dias de CMV (${fmt0.format(ia.dias)} um ano antes).`,
+    `${it.lojas} lojas e ${fmt0.format(it.area)} m² de área de vendas; venda por m² em 12 meses de ${brl(it.m2)} (${sV(100 * (it.m2 / ia.m2 - 1))}).`
+  ].map(x => `<li>${x}</li>`).join('');
+}
+
+function desenharCarta() {
+  const {it, ia, sT, pt, P} = I;
+  const cresc = 100 * (it.rb / ia.rb - 1), cli = 100 * (it.cupons / ia.cupons - 1), tk = 100 * (it.ticket / ia.ticket - 1);
+  const motor = Math.abs(cli) >= Math.abs(tk) ? (cli >= 0 ? 'pelo maior fluxo de clientes' : 'pelo menor fluxo de clientes') : (tk >= 0 ? 'pelo ticket médio maior' : 'pelo ticket médio menor');
+  const ef = efeitosOrdem(pt)[0];
+  const evs = [...new Set(P.T.flatMap(m => (D.eventos[m] || '').split(',').map(s => s.trim()).filter(Boolean)))];
+  const liq = P.T.some(m => ['01', '07'].includes(m.slice(5)));
+  const p1 = `No ${S.tri}, a receita de vendas ${cresc >= 0 ? 'cresceu' : 'caiu'} ${fmt1.format(Math.abs(cresc))}% e as vendas mesmas lojas ${sT.v >= 0 ? 'avançaram' : 'recuaram'} ${fmt1.format(Math.abs(sT.v))}%, movimento explicado ${motor} (clientes ${varp(cli)}, ticket ${varp(tk)}).${evs.length ? ` O calendário do período teve ${evs.slice(0, 3).join(', ')}.` : ''}${liq ? ' O trimestre inclui um mês de liquidação de coleção, que pesa na margem.' : ''}`;
+  const p2 = `A margem bruta ficou em ${pct(it.mb)}, ${um(it.mb - ia.mb) > 0 ? 'acima dos' : um(it.mb - ia.mb) < 0 ? 'abaixo dos' : 'igual aos'} ${pct(ia.mb)} do ano anterior. Na margem de mercadoria, o fator que mais mudou foi ${ef[0]} (${pp(ef[1])}). As despesas operacionais representaram ${pct(it.despPct)} da receita líquida (${pp(it.despPct - ia.despPct)}), e o EBITDA ajustado somou ${brlC(it.ajust)}, com margem de ${pct(it.mAjust)}.`;
+  const p3 = it.d.nrTot ? `O resultado reportado inclui ${it.d.nr.length} ${it.d.nr.length === 1 ? 'item não recorrente' : 'itens não recorrentes'}: ${it.d.nr.map(x => `${/^Reforma/.test(x.motivo) ? `reforma da loja ${x.loja}` : `${minusc(x.motivo)} na loja ${x.loja}`} (${brlC(-x.valor)})`).join('; ')}. ${it.d.nr.length === 1 ? 'Ele está separado' : 'Eles estão separados'} na reconciliação do EBITDA.` : `Não houve itens não recorrentes no trimestre: o EBITDA reportado é igual ao ajustado.`;
+  const p4 = `Encerramos o período com ${brlC(it.estoque)} em estoque, ${fmt0.format(it.dias)} dias de CMV, e ${it.lojas} lojas em operação.`;
+  $('carta').innerHTML = [p1, p2, p3, p4].map(x => `<p>${esc(x)}</p>`).join('') + '<div class="assin">Diretoria da Arvoredo Moda (empresa fictícia)</div>';
+}
+
+const DEF = {
+  rb: ['Receita de vendas', 'Soma das vendas do PDV, líquidas de desconto (conta 1.1 da DRE).'],
+  sss: ['Vendas mesmas lojas (SSS)', 'Crescimento da receita só das lojas que, em cada mês, já estavam abertas no mesmo mês do ano anterior.'],
+  cupons: ['Clientes', 'Número de cupons emitidos: cada cupom é um atendimento.'],
+  ticket: ['Ticket médio', 'Receita de vendas ÷ número de cupons.'],
+  pa: ['Peças por atendimento', 'Peças vendidas ÷ número de cupons.'],
+  desc: ['Desconto médio', 'Desconto em R$ ÷ valor de tabela das peças vendidas.'],
+  rl: ['Receita líquida', 'Receita de vendas menos devoluções e impostos sobre vendas.'],
+  lb: ['Lucro bruto', 'Receita líquida menos o custo das mercadorias vendidas (CMV).'],
+  mb: ['Margem bruta', 'Lucro bruto ÷ receita líquida.'],
+  mm: ['Margem de mercadoria', '1 − custo ÷ venda, antes de devoluções e impostos. É a margem que a ponte explica.'],
+  desp: ['Despesas operacionais', 'Pessoal, ocupação, comerciais e administrativas.'],
+  ebitda: ['EBITDA', 'Resultado operacional da DRE. A base não tem depreciação nem amortização.'],
+  ajust: ['EBITDA ajustado', 'EBITDA sem os itens não recorrentes (reforma de loja, documento lançado em dobro).'],
+  est: ['Estoque a custo', 'Saldo das lojas no fim do período, a custo.'],
+  dias: ['Dias de estoque', 'Estoque a custo ÷ CMV dos últimos 12 meses × 365. Onde a base não tem 12 meses, a janela disponível é anualizada.'],
+  outlet: ['Sobra para o outlet', 'Estoque a custo que saiu das lojas no fim das coleções.'],
+  lojas: ['Lojas e área', 'Lojas abertas no fim do período e a soma da área de vendas.'],
+  m2: ['Venda por m²', 'Receita dos últimos 12 meses ÷ área média de vendas no mesmo período (anualizada onde a base é mais curta).']
+};
+function desenharIndicadores() {
+  const {it, ia, at, aa, sT, sA} = I, T = S.tri, Ta = triAnt(), mesFim = MESES[+I.P.fim.slice(5) - 1];
+  const linhas = [
+    ['sec', 'Vendas'],
+    ['rb', 'Receita de vendas (R$ mil)', x => mil(x.rb), x => x.rb, 'v'],
+    ['sss', 'Vendas mesmas lojas', null, null, 'sss'],
+    ['cupons', 'Clientes (cupons)', x => fmt0.format(x.cupons), x => x.cupons, 'v'],
+    ['ticket', 'Ticket médio (R$)', x => fmt2.format(x.ticket / 100), x => x.ticket, 'v'],
+    ['pa', 'Peças por atendimento', x => fmt2.format(x.pa), x => x.pa, 'v'],
+    ['desc', 'Desconto médio', x => pct(x.desc), x => x.desc, 'p-'],
+    ['sec', 'Resultado'],
+    ['rl', 'Receita líquida (R$ mil)', x => mil(x.d.rl), x => x.d.rl, 'v'],
+    ['lb', 'Lucro bruto (R$ mil)', x => mil(x.d.lb), x => x.d.lb, 'v'],
+    ['mb', 'Margem bruta', x => pct(x.mb), x => x.mb, 'p'],
+    ['mm', 'Margem de mercadoria', x => pct(x.mm), x => x.mm, 'p'],
+    ['desp', 'Despesas operacionais (% da RL)', x => pct(x.despPct), x => x.despPct, 'p-'],
+    ['ebitda', 'EBITDA reportado (R$ mil)', x => mil(x.ebitda), x => x.ebitda, 'v'],
+    ['ajust', 'EBITDA ajustado (R$ mil)', x => mil(x.ajust), x => x.ajust, 'v'],
+    ['ajust', 'Margem EBITDA ajustada', x => pct(x.mAjust), x => x.mAjust, 'p'],
+    ['sec', 'Estoque e lojas (fim do período)'],
+    ['est', 'Estoque a custo (R$ mil)', x => mil(x.estoque), x => x.estoque, 'v-'],
+    ['dias', 'Dias de estoque', x => fmt0.format(x.dias), x => x.dias, 'v-'],
+    ['outlet', 'Sobra para o outlet (R$ mil)', x => mil(x.outlet), x => x.outlet, 'v-'],
+    ['lojas', 'Lojas', x => fmt0.format(x.lojas), x => x.lojas, 'n'],
+    ['lojas', 'Área de vendas (m²)', x => fmt0.format(x.area), x => x.area, 'n'],
+    ['m2', 'Venda por m² em 12 meses (R$)', x => fmt0.format(x.m2 / 100), x => x.m2, 'v']
+  ];
+  const delta = (tipo, a, b) => {
+    if (tipo === 'n') { const d = Math.round(a - b); return d === 0 ? '=' : (d > 0 ? '+' : '−') + fmt0.format(Math.abs(d)); }
+    if (tipo.startsWith('p')) return sP(a - b, tipo === 'p-');
+    return sV(100 * (a / b - 1), tipo === 'v-');
+  };
+  let h = `<thead><tr><th rowspan="2">Indicador</th><th class="grp" colspan="3">Trimestre</th><th class="grp" colspan="3">Acumulado do ano</th></tr><tr><th class="gi">${T}</th><th>${Ta}</th><th>Δ</th><th class="gi">jan–${mesFim}/26</th><th>jan–${mesFim}/25</th><th>Δ</th></tr></thead><tbody>`;
+  for (const l of linhas) {
+    if (l[0] === 'sec') { h += `<tr class="sec"><td colspan="7">${l[1]}</td></tr>`; continue; }
+    const [k, rot, f, num, tipo] = l;
+    if (tipo === 'sss') { h += `<tr data-dica="ind" data-k="${k}" tabindex="0"><td>${rot}</td><td class="gi"><b>${varp(sT.v)}</b></td><td>–</td><td>${sV(sT.v)}</td><td class="gi"><b>${varp(sA.v)}</b></td><td>–</td><td>${sV(sA.v)}</td></tr>`; continue; }
+    h += `<tr data-dica="ind" data-k="${k}" tabindex="0"><td>${rot}</td><td class="gi"><b>${f(it)}</b></td><td>${f(ia)}</td><td>${delta(tipo, num(it), num(ia))}</td><td class="gi"><b>${f(at)}</b></td><td>${f(aa)}</td><td>${delta(tipo, num(at), num(aa))}</td></tr>`;
+  }
+  $('indicadores').innerHTML = h + '</tbody>';
+}
+
+let BOL = [];
+function boletimMes(m) {
+  const a = vendas([m], l => comparavel(l, m)), b = vendas([anoAntes(m)], l => comparavel(l, m));
+  return {m, vend: 100 * a.receita / b.receita, cli: 100 * a.cupons / b.cupons, tk: 100 * (a.receita / a.cupons) / (b.receita / b.cupons), a, b};
+}
+function comentario(m) {
+  const out = (D.eventos[m] || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 2);
+  if (['01', '07'].includes(m.slice(5))) out.push('liquidação de coleção');
+  if (DRE.some(r => r.mes === m && r.nao_recorrente && /Reforma/.test(r.motivo || ''))) out.push(`reforma na loja ${DRE.find(r => r.mes === m && r.nao_recorrente && /Reforma/.test(r.motivo || '')).id_loja}`);
+  LOJAS.forEach(l => { if (comparavel(l, m) && !comparavel(l, anterior(m))) out.push(`${l.id} entra no comparável`); });
+  return out.join(' · ') || '–';
+}
+function desenharBoletim() {
+  const P = I.P, ms = [...P.T], prox = proximo(P.fim), temProx = MESES_BASE.has(prox);
+  if (temProx) ms.push(prox);
+  BOL = ms.map(boletimMes);
+  const barra = x => { const d = Math.max(-50, Math.min(50, (x - 100) * 2.5)); return `<span class="idx" aria-hidden="true"><i style="left:${d < 0 ? 50 + d : 50}%;width:${Math.abs(d)}%;background:${x >= 100 ? 'var(--ok)' : 'var(--bad)'}"></i><b></b></span>`; };
+  const cel = x => `${barra(x)}${x >= 100 ? '<span class="ok">▲' : '<span class="bad">▼'} ${fmt1.format(x)}</span>`;
+  $('boletim').innerHTML = '<thead><tr><th>Mês</th><th>Vendas mesmas lojas</th><th>Clientes</th><th>Ticket médio</th><th>O que marcou o mês</th></tr></thead><tbody>' +
+    BOL.map((b, i) => `<tr data-dica="bol" data-k="${i}" tabindex="0"><td><b>${nomeMes(b.m)}</b>${i === BOL.length - 1 && temProx ? ' <small>(prévia)</small>' : ''}</td><td>${cel(b.vend)}</td><td>${cel(b.cli)}</td><td>${cel(b.tk)}</td><td class="txt">${esc(comentario(b.m))}</td></tr>`).join('') + '</tbody>';
+}
+
+function desenharSegmentos() {
+  const P = I.P, Ta = triAnt();
+  const linha = (rot, fn, cls) => { const a = vendas(P.T, fn), b = vendas(P.Tant, fn), s = sss(P.T, fn); return `<tr class="${cls || ''}"><td>${rot}</td><td>${mil(a.receita)}</td><td>${mil(b.receita)}</td><td>${sV(100 * (a.receita / b.receita - 1))}</td><td>${sV(s.v)}</td><td>${fmt2.format(a.receita / a.cupons / 100)}</td><td>${pct(100 * (1 - a.custo / a.receita))}</td></tr>`; };
+  const cats = categorias(P.T), catsA = categorias(P.Tant), tot = Object.values(cats).reduce((s, x) => s + x.receita, 0);
+  let h = `<thead><tr><th>Segmento</th><th>${S.tri} (R$ mil)</th><th>${Ta} (R$ mil)</th><th>Δ</th><th>SSS</th><th>Ticket (R$)</th><th>Margem de mercadoria</th></tr></thead><tbody>`;
+  h += linha('Lojas de shopping', l => l.tipo === 'shopping') + linha('Lojas de rua', l => l.tipo === 'rua') + linha('Rede', null, 'tot');
+  h += `<tr class="sec"><td colspan="7">Por categoria (participação na receita)</td></tr>`;
+  h += Object.entries(cats).sort((a, b) => b[1].receita - a[1].receita).map(([c, x]) => { const y = catsA[c]; return `<tr class="cat"><td>${esc(c)} <small>· ${pct(100 * x.receita / tot)}</small></td><td>${mil(x.receita)}</td><td>${y ? mil(y.receita) : '–'}</td><td>${y ? sV(100 * (x.receita / y.receita - 1)) : '–'}</td><td>–</td><td>–</td><td>${pct(100 * (1 - x.custo / x.receita))}</td></tr>`; }).join('');
+  $('vendas-seg').innerHTML = h + '</tbody>';
+}
+
+function desenharPonte() {
+  const {pt} = I, Ta = triAnt();
+  const passos = [{rot: `Margem ${Ta}`, v: pt.mA, tot: true}, {rot: 'Mix de categorias', v: pt.mix, k: 'mix'}, {rot: 'Desconto', v: pt.desc, k: 'desc'}, {rot: 'Custo do produto', v: pt.custo, k: 'custo'}, {rot: `Margem ${S.tri}`, v: pt.mB, tot: true}];
+  let acc = pt.mA; passos.forEach(p => { if (p.tot) { p.de = p.v; p.ate = p.v; } else { p.de = acc; acc += p.v; p.ate = acc; } });
+  const vals = passos.flatMap(p => [p.de, p.ate]), lo = Math.min(...vals) - Math.max(1.5, (Math.max(...vals) - Math.min(...vals)) * 1.2), hi = Math.max(...vals) + 0.3, X = v => 100 * (v - lo) / (hi - lo);
+  $('ponte').innerHTML = passos.map(p => {
+    const a = p.tot ? 0 : X(Math.min(p.de, p.ate)), b = p.tot ? X(p.v) : X(Math.max(p.de, p.ate)), cls = p.tot ? 'tot' : p.v >= 0 ? 'up' : 'dn';
+    const val = p.tot ? `<b>${pct(p.v)}</b>` : sP(p.v), dk = p.k ? ` data-dica="ponte" data-k="${p.k}"` : '';
+    return `<div class="rot${p.tot ? ' tot' : ''}"${dk}${p.k ? ' tabindex="0"' : ''}>${p.rot}</div><div class="trilho"${dk}><i class="${cls}" style="left:${a}%;width:${Math.max(b - a, 0.6)}%"></i></div><div class="val"${dk}>${val}</div>`;
+  }).join('');
+  const ef = efeitosOrdem(pt);
+  $('ponte-txt').innerHTML = `A margem de mercadoria foi de ${pct(pt.mA)} para <b>${pct(pt.mB)}</b> (${sP(pt.mB - pt.mA)}). O que mais pesou foi ${ef[0][0]} (${pp(ef[0][1])}), seguido ${ef[1][0].replace(/^o /, 'do ')} (${pp(ef[1][1])}). A escala das barras não começa em zero, para os efeitos aparecerem em tamanho legível. ${pt.fecha ? '<span class="ok" style="white-space:normal">✔ os três efeitos somam exatamente a variação</span>' : '<span class="bad">✖ os efeitos não fecham</span>'}`;
+}
+
+let NRS = [];
+function desenharEbitda() {
+  const {it, ia, at, aa, P} = I, Ta = triAnt(), grupos = ['Pessoal', 'Ocupação', 'Comerciais', 'Administrativas'];
+  const lin = (rot, a, b, cls) => `<tr class="${cls || ''}"><td>${rot}</td><td>${mil(-a)}</td><td>${pct(-100 * a / it.d.rl)}</td><td>${mil(-b)}</td><td>${pct(-100 * b / ia.d.rl)}</td><td>${sV(100 * (a / b - 1), true)}</td><td>${sP(-100 * a / it.d.rl + 100 * b / ia.d.rl, true)}</td></tr>`;
+  $('despesas').innerHTML = `<thead><tr><th>Despesa</th><th>${S.tri} (R$ mil)</th><th>% da RL</th><th>${Ta} (R$ mil)</th><th>% da RL</th><th>Δ</th><th>Δ % da RL</th></tr></thead><tbody>` +
+    grupos.map(g => lin(g, it.d.g[g], ia.d.g[g])).join('') + lin('Total', it.desp, ia.desp, 'tot') + '</tbody>';
+  const chave = x => `${x.loja}|${x.mes}|${x.grupo}`;
+  NRS = [...new Map([...at.d.nr, ...aa.d.nr].map(x => [chave(x), x])).values()].sort((a, b) => a.mes < b.mes ? -1 : 1);
+  const em = (lista, x) => lista.some(y => chave(y) === chave(x)) ? mil(-x.valor) : '–';
+  const nAc = `jan–${MESES[+P.fim.slice(5) - 1]}`;
+  let h = `<thead><tr><th>R$ mil</th><th>${S.tri}</th><th>${Ta}</th><th>${nAc}/26</th><th>${nAc}/25</th></tr></thead><tbody>`;
+  h += `<tr class="sub"><td>EBITDA reportado</td><td>${mil(it.ebitda)}</td><td>${mil(ia.ebitda)}</td><td>${mil(at.ebitda)}</td><td>${mil(aa.ebitda)}</td></tr>`;
+  h += NRS.length ? NRS.map((x, i) => `<tr data-dica="nr" data-k="${i}" tabindex="0"><td class="rec">(+) ${esc(x.motivo)} · loja ${x.loja} · ${nomeMes(x.mes)}</td><td>${em(it.d.nr, x)}</td><td>${em(ia.d.nr, x)}</td><td>${em(at.d.nr, x)}</td><td>${em(aa.d.nr, x)}</td></tr>`).join('') : '<tr><td class="rec">Nenhum item não recorrente no período</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>';
+  h += `<tr class="tot"><td>EBITDA ajustado</td><td>${mil(it.ajust)}</td><td>${mil(ia.ajust)}</td><td>${mil(at.ajust)}</td><td>${mil(aa.ajust)}</td></tr><tr><td>Margem EBITDA ajustada</td><td>${pct(it.mAjust)}</td><td>${pct(ia.mAjust)}</td><td>${pct(at.mAjust)}</td><td>${pct(aa.mAjust)}</td></tr>`;
+  $('reconc').innerHTML = h + '</tbody>';
+}
+
+function desenharEstoque() {
+  const {it, ia, P} = I, Ta = triAnt(), fim = fimDoMes(P.fim), ini = `${P.ini}-01`, fimA = fimDoMes(anoAntes(P.fim)), iniA = `${anoAntes(P.ini)}-01`;
+  $('grandes-est').innerHTML = [
+    ['est', 'Estoque a custo', brlC(it.estoque), `${Ta}: ${brlC(ia.estoque)} · ${sV(100 * (it.estoque / ia.estoque - 1), true)}`],
+    ['dias', 'Dias de estoque', fmt0.format(it.dias), `${Ta}: ${fmt0.format(ia.dias)} · ${sV(100 * (it.dias / ia.dias - 1), true)}`],
+    ['outlet', 'Sobra para o outlet no trimestre', brlC(it.outlet), `${Ta}: ${brlC(ia.outlet)} · ${sV(100 * (it.outlet / ia.outlet - 1), true)}`]
+  ].map(g => `<div class="grande" data-dica="grande" data-k="${g[0]}" tabindex="0"><div class="rot">${g[1]}</div><div class="v m">${g[2]}</div><div class="c">${g[3]}</div></div>`).join('');
+  const dataBR = s => s.split('-').reverse().join('/');
+  const abertas = (a, b) => LOJAS.filter(l => l.abre >= a && l.abre <= b);
+  const idade = f => { const d = new Date(f), c = [0, 0, 0]; LOJAS.filter(l => l.abre <= f).forEach(l => { const a = (d - new Date(l.abre)) / (365.25 * 864e5); c[a < 1 ? 0 : a <= 5 ? 1 : 2]++; }); return c; };
+  const iA = idade(fim), iB = idade(fimA), abT = abertas(ini, fim), abA = abertas(iniA, fimA);
+  $('lojas-mov').innerHTML = `<thead><tr><th>Lojas</th><th>${S.tri}</th><th>${Ta}</th></tr></thead><tbody>` +
+    `<tr><td>No início do trimestre</td><td>${LOJAS.filter(l => l.abre < ini).length}</td><td>${LOJAS.filter(l => l.abre < iniA).length}</td></tr>` +
+    `<tr><td>(+) Aberturas</td><td>${abT.length ? `${abT.length} (${abT.map(l => `${l.id} em ${dataBR(l.abre)}`).join(', ')})` : '0'}</td><td>${abA.length ? `${abA.length} (${abA.map(l => `${l.id} em ${dataBR(l.abre)}`).join(', ')})` : '0'}</td></tr>` +
+    `<tr><td>(−) Fechamentos</td><td>0</td><td>0</td></tr>` +
+    `<tr class="tot"><td>No fim do trimestre</td><td>${it.lojas}</td><td>${ia.lojas}</td></tr>` +
+    `<tr class="sec"><td colspan="3">Lojas por idade, no fim do trimestre</td></tr>` +
+    [['Até 1 ano', 0], ['De 1 a 5 anos', 1], ['Mais de 5 anos', 2]].map(([r, k]) => `<tr><td>${r}</td><td>${iA[k]}</td><td>${iB[k]}</td></tr>`).join('') +
+    `<tr class="sec"><td colspan="3">Produtividade</td></tr><tr data-dica="ind" data-k="lojas" tabindex="0"><td>Área de vendas (m²)</td><td>${fmt0.format(it.area)}</td><td>${fmt0.format(ia.area)}</td></tr><tr data-dica="ind" data-k="m2" tabindex="0"><td>Venda por m² em 12 meses (R$)</td><td>${fmt0.format(it.m2 / 100)}</td><td>${fmt0.format(ia.m2 / 100)}</td></tr></tbody>`;
+}
+
+function desenharDRE() {
+  const {it, ia, at, aa} = I, Ta = triAnt(), mf = MESES[+I.P.fim.slice(5) - 1];
+  // custo/despesa: cair (ficar menos negativo) é melhor; a variação compara valores absolutos
+  const lin = (rot, f, cls) => { const neg = f(it) < 0; return `<tr class="${cls || ''}"><td>${rot}</td><td class="gi">${mil(f(it))}</td><td>${mil(f(ia))}</td><td>${sV(100 * (f(it) / f(ia) - 1), neg)}</td><td class="gi">${mil(f(at))}</td><td>${mil(f(aa))}</td><td>${sV(100 * (f(at) / f(aa) - 1), neg)}</td></tr>`; };
+  const g = k => x => x.d.g[k];
+  $('dre').innerHTML = `<thead><tr><th>R$ mil</th><th class="gi">${S.tri}</th><th>${Ta}</th><th>Δ</th><th class="gi">jan–${mf}/26</th><th>jan–${mf}/25</th><th>Δ</th></tr></thead><tbody>` +
+    lin('Receita bruta de vendas', g('Receita bruta')) + lin('(−) Deduções', g('Deduções')) + lin('Receita líquida', x => x.d.rl, 'sub') + lin('(−) CMV', g('CMV')) + lin('Lucro bruto', x => x.d.lb, 'sub') +
+    ['Pessoal', 'Ocupação', 'Comerciais', 'Administrativas'].map(k => lin(`(−) ${k}`, g(k))).join('') + lin('EBITDA reportado', x => x.ebitda, 'tot') + lin('EBITDA ajustado', x => x.ajust, 'sub') + '</tbody>';
+  $('glos').innerHTML = Object.values(DEF).map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('');
+}
+
+// ------------------------------------------------------------ dicas
+Dica.registrar('grande', d => {
+  const k = d.k, {it, ia, sT, P} = I, Ta = triAnt();
+  if (k === 'sss') return `<h4>Vendas mesmas lojas: ${varp(sT.v)}</h4><div>${esc(DEF.sss[1])}</div><hr>` + Dica.tabela([[`Lojas comparáveis, ${S.tri}`, brl(sT.atual)], [`Mesmas lojas, ${Ta}`, brl(sT.ant)], [`Receita total, ${S.tri}`, brl(it.rb)]]);
+  if (k === 'mb') return `<h4>Margem bruta: ${pct(it.mb)}</h4><div>${esc(DEF.mb[1])}</div><hr>` + Dica.tabela([['', `<b>${S.tri}</b>`, `<b>${Ta}</b>`], ['Receita líquida', brl(it.d.rl), brl(ia.d.rl)], ['(−) CMV', brl(it.d.g.CMV), brl(ia.d.g.CMV)], ['Lucro bruto', brl(it.d.lb), brl(ia.d.lb)]]);
+  if (k === 'eb') return `<h4>Margem EBITDA ajustada: ${pct(it.mAjust)}</h4><div>${esc(DEF.ajust[1])}</div><hr>` + Dica.tabela([['', `<b>${S.tri}</b>`, `<b>${Ta}</b>`], ['EBITDA reportado', brl(it.ebitda), brl(ia.ebitda)], ['(+) Não recorrentes', brl(-it.d.nrTot), brl(-ia.d.nrTot)], ['EBITDA ajustado', brl(it.ajust), brl(ia.ajust)]]);
+  if (k === 'dias') return `<h4>Dias de estoque: ${fmt0.format(it.dias)}</h4><div>${esc(DEF.dias[1])}</div><hr>` + Dica.tabela([['Estoque a custo', brl(it.estoque)], [`Meses na janela do CMV`, String(it.meses12)], ['Peças em estoque', fmt0.format(it.e.pecas)]]);
+  const def = {est: DEF.est, outlet: DEF.outlet}[k] || ['', ''];
+  return `<h4>${esc(def[0])}</h4><div>${esc(def[1])}</div>` + (k === 'est' ? '<hr>' + Dica.tabela([[`Fim de ${nomeMes(P.fim)}`, brl(it.estoque)], [`Fim de ${nomeMes(anoAntes(P.fim))}`, brl(ia.estoque)], ['Peças', fmt0.format(it.e.pecas)]]) : '');
+});
+Dica.registrar('ind', d => { const x = DEF[d.k]; return x ? `<h4>${esc(x[0])}</h4><div>${esc(x[1])}</div>` : ''; });
+Dica.registrar('bol', d => {
+  const b = BOL[+d.k]; if (!b) return '';
+  return `<h4>${nomeMes(b.m)}: lojas comparáveis</h4>` + Dica.tabela([['', '<b>2026</b>', '<b>2025</b>'], ['Receita', brl(b.a.receita), brl(b.b.receita)], ['Clientes (cupons)', fmt0.format(b.a.cupons), fmt0.format(b.b.cupons)], ['Ticket médio', brl(b.a.receita / b.a.cupons), brl(b.b.receita / b.b.cupons)]]) +
+    `<hr><div>Índice de vendas ${fmt1.format(b.vend)} = clientes ${fmt1.format(b.cli)} × ticket ${fmt1.format(b.tk)} ÷ 100</div>`;
+});
+Dica.registrar('ponte', d => {
+  const k = d.k, col = {mix: 'em', desc: 'ed', custo: 'ec'}[k];
+  const det = [...I.pt.det].sort((a, b) => Math.abs(b[col]) - Math.abs(a[col])).slice(0, 4);
+  const txt = {mix: 'Mudança no peso de cada categoria nas vendas, medida com a margem do ano anterior.', desc: 'Mudança no desconto médio de cada categoria (inclui liquidação e Black Friday), com o custo do ano anterior.', custo: 'Mudança no custo em relação ao preço de tabela de cada categoria (coleção nova, preço e custo diferentes).'}[k];
+  const rotulo = x => k === 'desc' ? `desconto ${pct(100 * x.da)} → ${pct(100 * x.db)}` : k === 'mix' ? `peso ${pct(100 * x.sa)} → ${pct(100 * x.sb)}` : `margem ${pct(100 * x.ma)} → ${pct(100 * x.mb)}`;
+  return `<h4>${{mix: 'Mix de categorias', desc: 'Desconto', custo: 'Custo do produto'}[k]}: ${pp(I.pt[k])}</h4><div>${txt}</div><hr><div><b>Categorias que mais contribuíram</b></div>` +
+    Dica.tabela(det.map(x => [`${esc(x.c)}<small>${rotulo(x)}</small>`, sP(100 * x[col])]));
+});
+Dica.registrar('nr', d => {
+  const x = NRS[+d.k]; if (!x) return '';
+  return `<h4>${esc(x.motivo)}</h4>` + Dica.tabela([['Loja', x.loja], ['Competência', nomeMes(x.mes)], ['Grupo da DRE', esc(x.grupo)], ['Valor', brl(x.valor)]]) + '<hr><div>Somado de volta no EBITDA ajustado: é um gasto que não se repete no curso normal do negócio.</div>';
+});
+
+// ------------------------------------------------------------ tour
+const PASSOS = [
+  {t: 'A manchete', alvo: 's-destaques', s: {tri: '3T26'}, txt: () => `Como nos releases da Gap e da Renner, a manchete já traz os números: receita, vendas mesmas lojas e margem bruta. Tudo sai da base; o selo no topo confirma que a conta da página bate com a consulta SQL 05.`},
+  {t: 'Clientes × ticket', alvo: 's-vendas', s: {tri: '3T26'}, txt: () => { const b = BOL[0]; return `O boletim mensal segue o da Uniqlo: o índice de vendas mesmas lojas é clientes × ticket. Em ${nomeMes(b.m)}, vendas ${fmt1.format(b.vend)} = clientes ${fmt1.format(b.cli)} × ticket ${fmt1.format(b.tk)} ÷ 100. A última linha é a prévia do mês seguinte.`; }},
+  {t: 'Por que a margem mudou', alvo: 's-margem', s: {tri: '3T26'}, txt: () => { const ef = efeitosOrdem(I.pt)[0]; return `A ponte separa a variação da margem de mercadoria em mix, desconto e custo, e os três somam exatamente a diferença. No ${S.tri}, o efeito maior foi ${ef[2]} (${pp(ef[1])}).`; }},
+  {t: 'Reportado x ajustado', alvo: 's-ebitda', s: {tri: '2T26'}, txt: () => { const n = I.it.d.nr.length; return `${n ? `No 2T26 há ${n} ${n === 1 ? 'item não recorrente' : 'itens não recorrentes'} (${I.it.d.nr.map(x => minusc(x.motivo)).join('; ')})` : 'O 2T26 não tem itens não recorrentes'}, e no acumulado aparece a reforma do 1T26. O EBITDA ajustado soma esses itens de volta, como Gap, TJX e Renner fazem com efeitos pontuais.`; }},
+  {t: 'Estoque e lojas', alvo: 's-estoque', s: {tri: '3T26'}, txt: () => `Dias de estoque, sobra para o outlet, movimentação de lojas e lojas por idade, no formato do release da Renner. A L10, aberta em jul/25, aparece como abertura no ano anterior.`},
+  {t: 'Troque o trimestre', alvo: 's-destaques', s: {}, txt: () => 'Escolha outro trimestre no topo: manchete, mensagem da administração, tabelas e ponte se refazem sozinhas a partir das mesmas consultas.'}
+];
+function irPasso(k) { const p = PASSOS[k]; S = {...S, ...p.s, passo: k}; desenharTudo(); const sec = $(p.alvo); if (!navigator.webdriver) sec.scrollIntoView({behavior: ANIMA ? 'smooth' : 'auto', block: 'start'}); document.querySelectorAll('.tn-sec.foco').forEach(e => e.classList.remove('foco')); void sec.offsetWidth; sec.classList.add('foco'); }
+function desenharTour() {
+  const el = $('tour'), k = S.passo, ativo = Number.isInteger(k) && !!PASSOS[k];
+  document.body.classList.toggle('em-tour', ativo);
+  if (!ativo) { el.hidden = true; return; }
+  const p = PASSOS[k];
+  el.innerHTML = `<div class="pt">Achado ${k + 1} de ${PASSOS.length}</div><h3>${esc(p.t)}</h3><p>${esc(p.txt())}</p><div class="bt">${k > 0 ? '<button type="button" data-t="-1">← Anterior</button>' : ''}${k < PASSOS.length - 1 ? '<button type="button" class="seg" data-t="1">Próximo →</button>' : '<button type="button" class="seg" data-t="x">Explorar sozinho</button>'}<button type="button" data-t="x">✕ Sair</button><span class="dots" aria-hidden="true">${PASSOS.map((_, i) => i === k ? '●' : '○').join('')}</span></div>`;
+  el.hidden = false;
+}
+$('tour').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; if (b.dataset.t === 'x') { S.passo = null; desenharTour(); salvar(); } else irPasso(S.passo + +b.dataset.t); });
+$('b-tour').addEventListener('click', () => irPasso(0));
+
+// ------------------------------------------------------------ início
+function salvar() { try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(S))); } catch (e) {} }
+$('empresa').textContent = D.empresa;
+$('chips').addEventListener('click', e => { const b = e.target.closest('button[data-tri]'); if (b) { S = {...S, tri: b.dataset.tri, passo: null}; desenharTudo(); } });
+['01_vendas_mes.sql', '02_categoria_mes.sql', '03_dre_mes.sql', '04_estoque_mes.sql', '05_manchete.sql'].forEach((n, i) => { $('sql-0' + (i + 1)).textContent = D.sql[n]; });
+$('casos').innerHTML = [['01', 'DRE comparativo', '../01-dre/index.html'], ['02', 'Vendas e metas', '../02-vendas-metas/index.html'], ['03', 'Estoque e transferências', '../03-estoque/index.html'], ['04', 'Plano de compras', '../04-compras/index.html']]
+  .map(c => `<a href="${c[2]}"><b>Caso ${c[0]}</b>${c[1]}</a>`).join('');
+window.__tnDesenhar = desenharTudo;
+desenharTudo();
+}
+</script>

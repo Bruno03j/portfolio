@@ -1,0 +1,584 @@
+<title>Plano de compras · Arvoredo Moda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: caso de portfólio de BI, lido por recrutador e por gestor de planejamento comercial e compras
+   IDEA a planilha de open to buy do planejador, só que viva: o histórico explica a compra e os controles refazem o plano
+   PICTURE halteres por categoria: o que foi comprado x a demanda real do OI26; abaixo, a tabela de compra do OI27 e a grade
+   COLOUR branco, tinta preta, faixa cobalto #1240e0; vermelho = faltou, azul = sobrou, verde = proposta, sempre com símbolo
+   TYPE Space Grotesk nos títulos e números grandes + Inter no texto; consultas em monoespaçada
+   LAYOUT faixa cobalto com achado e tour; filtros; números e halteres; desempenho; plano com controles; grade; categoria em foco; SQL; o caso */
+:root{color-scheme:light dark;--bg:var(--color-bg,light-dark(#ffffff,#0a0d18));--ink:var(--color-fg,light-dark(#0b0f1a,#f2f4fa));--panel:var(--color-panel,light-dark(#eef2ff,#141a2e));--line:var(--color-border-line,light-dark(#b9c4e8,#34406a));--acc:light-dark(#1240e0,#8aa6ff);--ok:var(--color-ok,light-dark(#08703a,#4cc77a));--bad:var(--color-bad,light-dark(#b8202a,#ff6b6b));--strip:#1240e0;--sans:var(--font-anthropic-sans,"Inter",system-ui,sans-serif)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",var(--sans);letter-spacing:-.02em}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 10px;font-weight:700}
+h2{font-size:clamp(23px,2.4vw,30px);line-height:1.15;margin:0 0 6px;font-weight:600}
+h3{font-size:20px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 10px}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
+.strip .meta{font-size:16px;margin-bottom:12px}
+.topo{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:18px 32px;align-items:end}
+.achado{font-size:clamp(19px,1.9vw,23px);line-height:1.4;max-width:60em;margin:0}
+.b-tour{background:#fff;color:#0b1a66;border:0;font-size:18px;font-weight:700;padding:12px 20px;border-radius:8px;min-height:52px}
+.b-tour:hover{background:#dfe6ff}
+.filtros{background:var(--panel);border-bottom:1px solid var(--line);padding-block:14px}
+.filtros .wrap{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end}
+label.f{display:flex;flex-direction:column;font-size:15px;font-weight:600;gap:4px}
+.rotf{font-size:15px;font-weight:600;margin-bottom:4px}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:6px 12px}
+button{cursor:pointer;font-weight:600}
+button:hover,select:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,tr[tabindex]:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tn-sec{border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.tn-sec.foco{animation:foco 1.4s ease-out 2}
+@keyframes foco{0%{box-shadow:inset 0 0 0 4px var(--acc)}100%{box-shadow:inset 0 0 0 4px transparent}}
+.mostrando{font-size:16px;font-weight:600;margin:2px 0 14px}
+.legenda,.fonte{font-size:15px;margin:12px 0 0}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 20px}
+.legenda .ok,.legenda .bad,.legenda .acc{white-space:normal}
+.fonte{border-top:1px solid var(--line);padding-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5em,1fr));gap:12px;margin-bottom:24px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px 12px}
+.kpi .rot{font-size:16px;font-weight:600}
+.kpi .v{font-family:"Space Grotesk",var(--sans);font-size:clamp(26px,2.4vw,34px);font-weight:700;line-height:1.15;white-space:nowrap}
+.kpi .c{font-size:16px}
+.ok{color:var(--ok);font-weight:700;white-space:nowrap}
+.bad{color:var(--bad);font-weight:700;white-space:nowrap}
+.acc{color:var(--acc);font-weight:700;white-space:nowrap}
+.halter{display:grid;grid-template-columns:minmax(7em,10em) minmax(0,1fr) minmax(10em,max-content);gap:8px 16px;align-items:center}
+.halter .rot{font-size:16px;font-weight:700}
+.halter .rot button{border:0;background:none;padding:0;min-height:30px;font:inherit;font-weight:700;color:var(--ink);text-align:left}
+.halter .rot button:hover{color:var(--acc);text-decoration:underline}
+.halter .sel{outline:3px solid var(--acc);outline-offset:3px;border-radius:4px}
+.trilho{position:relative;height:34px;border-bottom:1px solid var(--line)}
+.trilho .barra{position:absolute;top:15px;height:5px;border-radius:3px}
+.trilho .barra.falta{background:var(--bad)}
+.trilho .barra.sobra{background:var(--acc)}
+.trilho .pt{position:absolute;top:8px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:3px solid var(--bg)}
+.trilho .pt.comp{background:var(--ink)}
+.trilho .pt.dem{background:var(--acc);border-radius:3px;transform:rotate(45deg)}
+.trilho .pt.prop{background:var(--ok);clip-path:polygon(50% 0,100% 100%,0 100%);border:0;border-radius:0}
+.halter .val{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+th{background:var(--panel);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+tr[data-cat]{cursor:pointer}
+tr[data-cat]:hover td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+tr.sel td{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink);background:var(--panel)}
+.controles{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px 24px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.controles label{display:flex;flex-direction:column;gap:4px;font-size:16px;font-weight:600}
+.controles .lin{display:flex;justify-content:space-between;gap:8px}
+.controles output{font-family:"Space Grotesk",var(--sans);font-size:20px;font-weight:700;white-space:nowrap}
+.controles small{font-size:14px;font-weight:400}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px;margin:0}
+.controles .lin{flex-wrap:wrap}
+.acoes{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:12px 0 0}
+.selo{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:700;padding:6px 12px;border-radius:999px;border:1.5px solid currentColor;white-space:normal}
+.grades{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17em),1fr));gap:12px}
+.gcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.gcard.sel{outline:3px solid var(--acc);outline-offset:2px}
+.gcard h3{font-size:18px;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+.gcard .desvio{font-size:15px;margin-bottom:8px}
+.gbar{display:grid;grid-template-columns:2.4em minmax(0,1fr) 3.2em 4.4em;gap:6px;align-items:center;font-size:15px;margin:3px 0}
+.gbar .t{position:relative;height:18px;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:3px}
+.gbar .t i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:3px}
+.gbar .t b{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink)}
+.gbar .n{text-align:right;font-variant-numeric:tabular-nums}
+.gbar .q{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+details.sql{margin-top:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+details.sql summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:16px;min-height:44px;display:flex;align-items:center}
+details.sql pre{margin:0;border:0;border-top:1px solid var(--line);border-radius:0 0 8px 8px}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14.5px;line-height:1.5;margin:0}
+code{font-family:Consolas,"Cascadia Mono",monospace}
+.sqls{display:grid;gap:12px}
+.sqls .cab{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));gap:20px 40px}
+.caso li{margin-bottom:6px}
+footer{font-size:15px}
+body.em-tour footer{padding-bottom:260px}
+.tour{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(680px,calc(100% - 24px));z-index:20;background:var(--bg);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:14px 18px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tour .pt{font-size:15px;font-weight:700}
+.tour h3{font-size:22px;margin:2px 0 6px}
+.tour p{font-size:16px;margin:0 0 10px}
+.tour .bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tour .bt .seg{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tour .dots{margin-left:auto;font-size:18px;letter-spacing:3px}
+/*DICA_CSS*/
+@media(max-width:760px){.topo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}table{font-size:14px}th,td{padding:6px 6px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:10px 12px}.kpi .v{font-size:23px}.kpi .rot,.kpi .c{font-size:15px}.halter{grid-template-columns:minmax(5.5em,7em) minmax(0,1fr)}.halter .val{grid-column:1/-1;font-size:15px;margin-bottom:6px}pre{font-size:13px}.tour{padding:10px 12px}.tour h3{font-size:19px}.tour p{font-size:15px}.tour .dots{display:none}}
+@media(prefers-reduced-motion:reduce){.tn-sec.foco{animation:none;box-shadow:inset 0 0 0 4px var(--acc)}}
+</style>
+
+<header class="band strip">
+  <div class="wrap">
+    <div class="meta">Caso 04 do portfólio de BI · <span id="empresa"></span>, rede fictícia de moda com 10 lojas</div>
+    <div class="topo">
+      <div>
+        <h1>Plano de compras do inverno 2027, por categoria e grade</h1>
+        <p class="achado" id="achado"></p>
+      </div>
+      <button type="button" class="b-tour" id="b-tour">▶ Ver os achados em 1 minuto</button>
+    </div>
+  </div>
+</header>
+
+<nav class="filtros band" aria-label="Filtros">
+  <div class="wrap">
+    <div>
+      <div class="rotf">Lojas</div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <label class="f" for="f-loja">Ou uma loja
+      <select id="f-loja"></select>
+    </label>
+    <label class="f" for="f-cat">Categoria
+      <select id="f-cat"></select>
+    </label>
+    <button type="button" id="f-limpar">✕ Voltar ao início</button>
+  </div>
+</nav>
+
+<main class="tn-aba">
+  <section class="band tn-sec" id="s-visao">
+    <div class="wrap">
+      <h2 id="t-visao">Comprado x demanda no Outono-Inverno 2026</h2>
+      <div class="mostrando" id="m-visao"></div>
+      <div class="kpis" id="kpis"></div>
+      <h3>O que foi comprado e o que a loja teria vendido, por categoria</h3>
+      <div class="halter" id="halter"></div>
+      <p class="legenda"><span>● preto: comprado no OI26</span><span class="acc">◆ azul: demanda real = vendido + venda perdida por ruptura</span><span class="ok">▲ verde: compra proposta para o OI27</span><span class="bad">━ vermelho: faltou</span><span class="acc">━ azul: sobrou</span><span>Clique numa categoria para ver em foco</span></p>
+      <p class="fonte">Fonte: consultas 01 (desempenho) e 02 (ruptura) sobre o banco SQLite da base. Peças. Comprado = recebido do CD.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-desemp">
+    <div class="wrap">
+      <h2>Desempenho por categoria: OI25 x OI26</h2>
+      <div class="mostrando" id="m-desemp"></div>
+      <div class="scroll"><table id="desemp"></table></div>
+      <p class="legenda"><span>Sell-through = vendido ÷ comprado</span><span>A preço cheio = vendido fora do mês de liquidação</span><span>Margem = 1 − CMV ÷ receita</span><span class="ok">▲ melhorou</span><span class="bad">▼ piorou</span></p>
+      <p class="fonte">Fonte: consultas 01 e 02. Valores de venda líquidos de devolução.</p>
+      <details class="sql"><summary>▸ Ver a consulta SQL 01 · desempenho</summary><pre><code id="sql-01"></code></pre></details>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-plano">
+    <div class="wrap">
+      <h2 id="t-plano">Plano de compras (open to buy) do OI27</h2>
+      <div class="mostrando" id="m-plano"></div>
+      <div class="controles">
+        <label for="p-cres"><span class="lin">Crescimento da venda <output id="o-cres"></output></span><input type="range" id="p-cres" min="-10" max="25" step="1"><small>sobre a demanda real do OI26</small></label>
+        <label for="p-sobra"><span class="lin">Sobra aceita para o outlet <output id="o-sobra"></output></span><input type="range" id="p-sobra" min="0" max="30" step="1"><small>parte da compra que se aceita não vender</small></label>
+        <label for="p-inf"><span class="lin">Inflação de custo <output id="o-inf"></output></span><input type="range" id="p-inf" min="0" max="15" step="1"><small>repassada ao preço</small></label>
+      </div>
+      <div class="scroll"><table id="plano"></table></div>
+      <div class="acoes"><span id="selo-sql"></span><button type="button" id="b-copiar">⧉ Copiar a tabela para o Excel</button><span id="copiado" role="status"></span><button type="button" id="b-padrao">↺ Parâmetros padrão</button></div>
+      <p class="legenda"><span>Peças, exceto A custo e Receita (R$)</span><span>Demanda = vendido + venda perdida no OI26</span><span>Compra = venda planejada ÷ (1 − sobra)</span><span class="ok">▲ comprar mais que no OI26</span><span class="acc">▼ comprar menos</span><span>Passe o mouse numa linha para ver a conta</span></p>
+      <p class="fonte">Fonte: consulta 04 sobre as consultas 01 e 02. Coleção nova: estoque inicial zero. Básicos ficam de fora (o CD repõe toda semana).</p>
+      <details class="sql"><summary>▸ Ver a consulta SQL 04 · plano de compras</summary><pre><code id="sql-04"></code></pre></details>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-grade">
+    <div class="wrap">
+      <h2 id="t-grade">Grade: como cada categoria vende por tamanho</h2>
+      <div class="mostrando" id="m-grade"></div>
+      <div class="grades" id="grades"></div>
+      <p class="legenda"><span>■ barra: % da venda a preço cheio no OI26</span><span>┃ traço: grade padrão de compra (P 20%, M 35%, G 30%, GG 15%)</span><span>Última coluna: peças a comprar no OI27 por tamanho</span><span class="bad">▼ desvio de 15 p.p. ou mais da grade padrão</span></p>
+      <p class="fonte">Fonte: consulta 03. A venda na liquidação fica de fora: nela sobra a grade que não vendeu.</p>
+      <details class="sql"><summary>▸ Ver a consulta SQL 03 · grade</summary><pre><code id="sql-03"></code></pre></details>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-cat">
+    <div class="wrap">
+      <h2 id="t-cat">Categoria em foco</h2>
+      <div class="mostrando" id="m-cat"></div>
+      <div class="scroll"><table id="skus"></table></div>
+      <p class="legenda"><span class="bad">✕ ruptura: dias sem estoque com o produto em venda</span><span>Outlet = sobra que saiu da loja no fim da coleção</span><span>Passe o mouse num produto para ver a loja que mais faltou e a que mais sobrou</span></p>
+      <p class="fonte">Fonte: consultas 01 e 02, produto a produto.</p>
+      <details class="sql"><summary>▸ Ver a consulta SQL 02 · ruptura com saldo diário</summary><pre><code id="sql-02"></code></pre></details>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-sql">
+    <div class="wrap">
+      <h2>As consultas por trás</h2>
+      <div class="mostrando">Mostrando: as 4 consultas SQL que alimentam a página, rodadas em SQLite sobre a base</div>
+      <div class="sqls" id="sqls"></div>
+      <p class="fonte">Fonte: pasta sql/ do caso. O build carrega os CSVs num banco SQLite, roda as consultas e confere o resultado antes de gerar a página.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec caso" id="s-caso">
+    <div class="wrap duas">
+      <div>
+        <h2>O caso</h2>
+        <p><b>Problema.</b> A compra da coleção seguinte era feita repetindo o volume da anterior, com a mesma grade para todas as categorias. O que faltou nunca aparecia no relatório de vendas, porque venda que não aconteceu não deixa registro.</p>
+        <p><b>O que construí.</b> Um plano de compras por categoria que parte da demanda real: o que vendeu mais o que deixou de vender por falta de estoque. A sobra que foi para o outlet calibra quanto comprar a mais, e a curva de tamanhos de cada categoria substitui a grade única.</p>
+        <p><b>O que o painel mostra</b> (rede, OI26 → OI27):</p>
+        <ul id="caso-achados"></ul>
+      </div>
+      <div>
+        <h3>Como validei</h3>
+        <ul>
+          <li>A ruptura calculada em SQL, com saldo acumulado por janela, é igual loja a loja e produto a produto à calculada em Python no caso 03.</li>
+          <li>Em toda loja × produto, recebido + transferências − vendido − outlet = 0: nada some e nada sobra.</li>
+          <li>A página recalcula o plano com os parâmetros padrão e compara com a consulta 04, rodada no build. O selo verde na tabela mostra o resultado.</li>
+          <li>A grade do jeans foi plantada no gerador e está no gabarito: o painel acha o desvio sem saber qual categoria é.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">Dados fictícios, gerados por <code>gerar_base.py</code> (seed 2026). Nenhum número vem de empresa real. Consultas em SQL (SQLite); página em HTML, SVG e JavaScript, sem biblioteca.</div>
+</footer>
+
+<aside class="tour" id="tour" hidden aria-live="polite"></aside>
+
+<script>
+{
+/*DICA_JS*/
+const D = /*DADOS*/null;
+const LOJAS = D.lojas.map(l => ({id: l[0], nome: l[1], tipo: l[2], abre: l[3]}));
+const ROWS = D.linhas.map(r => Object.fromEntries(D.cols.map((c, i) => [c, r[i]])));
+const CATS = [...new Set(ROWS.map(r => r.categoria))].sort((a, b) => a.localeCompare(b));
+const TAM = D.tamanhos, PADRAO_G = D.curva_padrao;
+const ANIMA = !navigator.webdriver && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt0 = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 0});
+const fmt1 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = c => (Math.round(c / 100) < 0 ? '−' : '') + 'R$ ' + fmt0.format(Math.abs(c) / 100);
+const brlC = c => { const a = Math.abs(c) / 100, s = c < 0 ? '−' : ''; return a >= 1e6 ? s + 'R$ ' + fmt1.format(a / 1e6) + ' mi' : a >= 1e3 ? s + 'R$ ' + fmt0.format(a / 1e3) + ' mil' : s + 'R$ ' + fmt0.format(a); };
+const um = x => Math.round(x * 10) / 10;
+const pct0 = x => isFinite(x) ? fmt0.format(Math.round(x)) + '%' : '–';
+const pct1 = x => isFinite(x) ? fmt1.format(x) + '%' : '–';
+const pc = x => fmt0.format(Math.round(x)) + ' pç';
+const varp = x => (um(x) > 0 ? '+' : um(x) < 0 ? '−' : '') + fmt1.format(Math.abs(um(x))) + '%';
+const pp = x => (um(x) > 0 ? '+' : um(x) < 0 ? '−' : '') + fmt1.format(Math.abs(um(x))) + ' p.p.';
+const sinal = (x, txt) => x > 0 ? `<span class="ok">▲ ${txt}</span>` : x < 0 ? `<span class="bad">▼ ${txt}</span>` : `<span>= ${txt}</span>`;
+const $ = id => document.getElementById(id);
+
+// ------------------------------------------------------------ estado
+const P0 = {cres: Math.round(D.param.crescimento * 100), sobra: Math.round(D.param.sobra * 100), inf: Math.round(D.param.inflacao * 100)};
+const PADRAO = {loja: 'todas', cat: 'todas', ...P0, foco: '', passo: null};
+let S = {...PADRAO};
+try { const h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith('{')) S = {...PADRAO, ...JSON.parse(h)}; } catch (e) {}
+if (S.cat !== 'todas' && !CATS.includes(S.cat)) S.cat = 'todas';
+
+const GRUPOS_LOJA = [['todas', 'Rede (10 lojas)'], ['shopping', 'Shopping'], ['rua', 'Rua']];
+const NOMES_GRUPO = {todas: 'Rede, todas as lojas', shopping: 'Lojas de shopping', rua: 'Lojas de rua'};
+const ehGrupo = s => s in NOMES_GRUPO;
+const lojaPorId = id => LOJAS.find(l => l.id === id);
+const lojasSel = () => S.loja === 'todas' ? LOJAS : ehGrupo(S.loja) ? LOJAS.filter(l => l.tipo === S.loja) : [lojaPorId(S.loja)];
+const nomeSel = () => ehGrupo(S.loja) ? NOMES_GRUPO[S.loja] : `${S.loja} · ${lojaPorId(S.loja).nome}`;
+const nomeCat = () => S.cat === 'todas' ? 'todas as categorias' : S.cat;
+const mostrando = extra => `Mostrando: ${nomeSel()} · ${nomeCat()}${extra ? ' · ' + extra : ''}`;
+
+// ------------------------------------------------------------ somas
+function soma(col, cat, lojas) {
+  const ids = new Set((lojas || lojasSel()).map(l => l.id));
+  const t = {skus: new Set(), comprado: 0, compradoCusto: 0, transf: 0, vendido: 0, cheio: 0, receita: 0, cmv: 0, bruto: 0, desconto: 0, outlet: 0, outletCusto: 0, rup: 0, perdida: 0, perdidaR: 0};
+  for (const r of ROWS) {
+    if (r.colecao !== col || !ids.has(r.id_loja) || (cat && cat !== 'todas' && r.categoria !== cat)) continue;
+    t.skus.add(r.sku); t.comprado += r.recebido_cd; t.compradoCusto += r.recebido_cd * r.custo_unitario; t.transf += r.transferencia_liquida;
+    t.vendido += r.vendido; t.cheio += r.vendido_preco_cheio; t.receita += r.receita; t.cmv += r.cmv; t.bruto += r.bruto; t.desconto += r.desconto;
+    t.outlet += r.outlet; t.outletCusto += r.outlet_custo; t.rup += r.dias_ruptura; t.perdida += r.venda_perdida; t.perdidaR += r.venda_perdida * r.preco_tabela;
+  }
+  t.n = t.skus.size; t.st = t.comprado ? 100 * t.vendido / t.comprado : NaN; t.margem = t.receita ? 100 * (1 - t.cmv / t.receita) : NaN;
+  t.pcheio = t.vendido ? 100 * t.cheio / (t.vendido) : NaN; t.desc = t.bruto ? 100 * t.desconto / t.bruto : NaN; t.demanda = t.vendido + t.perdida;
+  return t;
+}
+
+// ------------------------------------------------------------ plano (mesma conta da consulta 04)
+function plano(cres, sobra, inf, lojas) {
+  const c = cres / 100, s = sobra / 100, i = inf / 100;
+  return CATS.map(cat => {
+    const t = soma('OI26', cat, lojas); if (!t.comprado || !t.vendido) return null;
+    const vp = Math.round((t.vendido + t.perdida) * (1 + c)), custo = Math.round(t.compradoCusto / t.comprado * (1 + i)), rpp = Math.round(t.receita / t.vendido * (1 + i));
+    const compra = Math.round(vp / (1 - s));
+    return {cat, t, vp, custo, rpp, compra, compraCusto: compra * custo, receita: vp * rpp, cmv: vp * custo};
+  }).filter(Boolean).sort((a, b) => b.compraCusto - a.compraCusto);
+}
+function confereSQL() {
+  const p = plano(P0.cres, P0.sobra, P0.inf, LOJAS), sq = D.otb_sql, ix = n => sq.cols.indexOf(n);
+  const dif = sq.linhas.filter(l => { const x = p.find(y => y.cat === l[ix('categoria')]); return !x || x.compra !== l[ix('compra_pecas')] || x.compraCusto !== l[ix('compra_custo')] || x.receita !== l[ix('receita_planejada')]; });
+  return {ok: !dif.length && p.length === sq.linhas.length, n: sq.linhas.length, dif};
+}
+const CONF = confereSQL();
+
+// ------------------------------------------------------------ grade
+function curva(cat, col, lojas) {
+  const ids = new Set((lojas || lojasSel()).map(l => l.id)), q = Object.fromEntries(TAM.map(t => [t, 0]));
+  for (const g of D.grade) if (g[1] === cat && g[2] === col && ids.has(g[0])) q[g[3]] += g[4];
+  const tot = TAM.reduce((s, t) => s + q[t], 0);
+  return {q, tot, pct: Object.fromEntries(TAM.map(t => [t, tot ? 100 * q[t] / tot : NaN]))};
+}
+const desvio = cv => TAM.reduce((s, t, i) => s + Math.abs(cv.pct[t] - PADRAO_G[i]), 0) / 2;
+
+// ------------------------------------------------------------ números-chave e halteres
+let PL = [];
+function desenharVisao() {
+  PL = plano(S.cres, S.sobra, S.inf);
+  const cat = S.cat, a = soma('OI25', cat), b = soma('OI26', cat), linhas = PL.filter(x => cat === 'todas' || x.cat === cat);
+  const prop = linhas.reduce((s, x) => s + x.compraCusto, 0), recebidoCusto = linhas.reduce((s, x) => s + x.t.compradoCusto, 0);
+  const rec = linhas.reduce((s, x) => s + x.receita, 0), cmv = linhas.reduce((s, x) => s + x.cmv, 0);
+  const kp = [
+    ['Compra proposta OI27', brlC(prop), `OI26: ${brlC(recebidoCusto)} · ${varp(100 * (prop / recebidoCusto - 1))}`, 'prop'],
+    ['Sell-through OI26', pct0(b.st), `OI25: ${pct0(a.st)} · ${sinal(um(b.st - a.st), pp(b.st - a.st))}`, 'st'],
+    ['Venda perdida OI26', pc(b.perdida), `${brlC(b.perdidaR)} a preço de tabela`, 'perdida'],
+    ['Sobra para o outlet OI26', brlC(b.outletCusto), `${pc(b.outlet)} · ${pct0(100 * b.outlet / b.comprado)} da compra`, 'outlet'],
+    ['Margem planejada OI27', pct1(100 * (1 - cmv / rec)), `OI26: ${pct1(b.margem)} realizada, com liquidação`, 'margem']
+  ];
+  $('kpis').innerHTML = kp.map(k => `<div class="kpi" data-dica="kpi" data-k="${k[3]}" tabindex="0"><div class="rot">${k[0]}</div><div class="v">${k[1]}</div><div class="c">${k[2]}</div></div>`).join('');
+  const max = Math.max(1, ...PL.map(x => Math.max(x.t.comprado, x.t.demanda, x.compra)));
+  // marcadores ficam dentro da trilha: 9 px de folga em cada ponta
+  const X = v => `calc(9px + (100% - 18px) * ${(v / max).toFixed(4)})`, W = v => `calc((100% - 18px) * ${(v / max).toFixed(4)})`;
+  $('halter').innerHTML = PL.map(x => {
+    const lo = Math.min(x.t.comprado, x.t.demanda), hi = Math.max(x.t.comprado, x.t.demanda), falta = x.t.demanda > x.t.comprado;
+    const gap = Math.round(Math.abs(x.t.demanda - x.t.comprado)), sel = S.cat === x.cat ? ' sel' : '', dk = ` data-dica="cat" data-cat="${esc(x.cat)}"`;
+    return `<div class="rot${sel}"${dk}><button type="button" data-escolhe="${esc(x.cat)}">${esc(x.cat)}</button></div>` +
+      `<div class="trilho"${dk}><span class="barra ${falta ? 'falta' : 'sobra'}" style="left:${X(lo)};width:${W(hi - lo)}"></span><span class="pt comp" style="left:${X(x.t.comprado)}"></span><span class="pt dem" style="left:${X(x.t.demanda)}"></span><span class="pt prop" style="left:${X(x.compra)}"></span></div>` +
+      `<div class="val"${dk}>${falta ? `<span class="bad">faltaram ${pc(gap)}</span>` : `<span class="acc">sobraram ${pc(gap)}</span>`} · proposta ${sinal(x.compra - x.t.comprado, varp(100 * (x.compra / x.t.comprado - 1))).replace('class="bad"', 'class="acc"')}</div>`;
+  }).join('');
+  $('m-visao').textContent = mostrando('OI26 (jan–jul 2026) e proposta para o OI27');
+  const faltou = PL.filter(x => x.t.demanda > x.t.comprado).length;
+  $('t-visao').textContent = `Comprado x demanda no OI26: faltou em ${faltou} de ${PL.length} categorias`;
+  return {prop, recebidoCusto, b};
+}
+
+// ------------------------------------------------------------ desempenho
+function desenharDesemp() {
+  const cats = S.cat === 'todas' ? CATS : [S.cat];
+  const col = (t, u) => `<td>${t.n}</td><td>${fmt0.format(t.comprado)}</td><td>${fmt0.format(t.vendido)}</td><td>${pct0(t.st)}${u ? ' ' + sinal(um(t.st - u.st), '') : ''}</td><td>${pct0(t.pcheio)}</td><td>${pct1(t.desc)}</td><td>${pct1(t.margem)}</td><td>${t.rup ? `<span class="bad">✕ ${fmt0.format(t.rup)}</span>` : '–'}</td><td>${t.perdida ? fmt0.format(Math.round(t.perdida)) : '–'}</td><td>${fmt0.format(t.outlet)}</td>`;
+  let h = '<thead><tr><th>Categoria</th><th>Coleção</th><th>SKUs</th><th>Comprado</th><th>Vendido</th><th>Sell-through</th><th>A preço cheio</th><th>Desconto</th><th>Margem</th><th>Dias de ruptura</th><th>Venda perdida</th><th>Outlet</th></tr></thead><tbody>';
+  for (const c of cats) {
+    const a = soma('OI25', c), b = soma('OI26', c);
+    h += `<tr data-cat="${esc(c)}" tabindex="0" data-dica="cat" class="${S.cat === c ? 'sel' : ''}"><td rowspan="2"><b>${esc(c)}</b></td><td>OI25</td>${col(a)}</tr><tr data-cat="${esc(c)}" data-dica="cat" class="${S.cat === c ? 'sel' : ''}"><td>OI26</td>${col(b, a)}</tr>`;
+  }
+  if (cats.length > 1) { const a = soma('OI25', 'todas'), b = soma('OI26', 'todas'); h += `<tr class="tot"><td rowspan="2">Total</td><td>OI25</td>${col(a)}</tr><tr class="tot"><td>OI26</td>${col(b, a)}</tr>`; }
+  $('desemp').innerHTML = h.replace(/<td rowspan="2">/g, '<td rowspan="2" style="vertical-align:middle">') + '</tbody>';
+  $('m-desemp').textContent = mostrando(S.loja === 'todas' || S.loja === 'shopping' ? 'OI25 sem a L10, que abriu em jul/25' : '');
+}
+
+// ------------------------------------------------------------ plano
+function desenharPlano() {
+  ['cres', 'sobra', 'inf'].forEach(k => { $('p-' + k).value = S[k]; $('o-' + k).textContent = (k === 'cres' && S[k] > 0 ? '+' : '') + S[k] + '%'; });
+  const linhas = PL.filter(x => S.cat === 'todas' || x.cat === S.cat), tot = linhas.reduce((t, x) => ({comprado: t.comprado + x.t.comprado, dem: t.dem + x.t.demanda, vp: t.vp + x.vp, compra: t.compra + x.compra, custo: t.custo + x.compraCusto, custo26: t.custo26 + x.t.compradoCusto, rec: t.rec + x.receita, cmv: t.cmv + x.cmv}), {comprado: 0, dem: 0, vp: 0, compra: 0, custo: 0, custo26: 0, rec: 0, cmv: 0});
+  const totAll = PL.reduce((s, x) => s + x.compraCusto, 0);
+  const lin = (x, rot) => `<td>${rot}</td><td>${fmt0.format(x.comprado)}</td><td>${fmt0.format(Math.round(x.dem))}</td><td>${fmt0.format(x.vp)}</td><td><b>${fmt0.format(x.compra)}</b></td><td>${sinal(x.compra - x.comprado, varp(100 * (x.compra / x.comprado - 1))).replace('class="bad"', 'class="acc"')}</td><td><b>${brl(x.custo)}</b></td><td>${pct1(100 * x.custo / totAll)}</td><td>${brl(x.rec)}</td><td>${pct1(100 * (1 - x.cmv / x.rec))}</td>`;
+  $('plano').innerHTML = '<thead><tr><th>Categoria</th><th>Comprado 26</th><th>Demanda 26</th><th>Venda plan.</th><th>Compra 27</th><th>vs 26</th><th>A custo</th><th>Mix</th><th>Receita</th><th>Margem</th></tr></thead><tbody>' +
+    linhas.map(x => `<tr data-cat="${esc(x.cat)}" data-dica="linha" tabindex="0" class="${S.cat === x.cat ? 'sel' : ''}">${lin({comprado: x.t.comprado, dem: x.t.demanda, vp: x.vp, compra: x.compra, custo: x.compraCusto, rec: x.receita, cmv: x.cmv}, `<b>${esc(x.cat)}</b>`)}</tr>`).join('') +
+    (linhas.length > 1 ? `<tr class="tot">${lin({comprado: tot.comprado, dem: tot.dem, vp: tot.vp, compra: tot.compra, custo: tot.custo, rec: tot.rec, cmv: tot.cmv}, 'Total')}</tr>` : '') + '</tbody>';
+  $('t-plano').textContent = `Plano de compras do OI27: ${brlC(tot.custo)} a custo, ${pc(tot.compra)}`;
+  $('m-plano').textContent = mostrando(`base OI26 · crescimento ${S.cres > 0 ? '+' : ''}${S.cres}%, sobra ${S.sobra}%, inflação ${S.inf}%`);
+  const padrao = S.cres === P0.cres && S.sobra === P0.sobra && S.inf === P0.inf && S.loja === 'todas';
+  $('selo-sql').innerHTML = !padrao ? `<span class="selo">● parâmetros alterados: a consulta 04 roda com os padrão (${P0.cres}%, ${P0.sobra}%, ${P0.inf}%, rede)</span>`
+    : CONF.ok ? `<span class="selo ok">✔ confere com a consulta SQL 04: ${CONF.n} categorias, ao centavo</span>` : `<span class="selo bad">✖ difere da consulta SQL 04 em ${CONF.dif.length} categorias</span>`;
+}
+
+// ------------------------------------------------------------ grade
+function desenharGrade() {
+  const cats = CATS.filter(c => c !== 'Acessório');
+  const cards = cats.map(c => ({c, cv: curva(c, 'OI26'), p: PL.find(x => x.cat === c)})).map(x => ({...x, d: desvio(x.cv)})).sort((a, b) => b.d - a.d);
+  const vis = S.cat === 'todas' ? cards : cards.filter(x => x.c === S.cat);
+  $('grades').innerHTML = vis.length ? vis.map(x => {
+    const forte = x.d >= 15;
+    return `<div class="gcard${S.cat === x.c ? ' sel' : ''}" data-dica="grade" data-cat="${esc(x.c)}"><h3><span>${esc(x.c)}</span><span>${x.p ? pc(x.p.compra) : ''}</span></h3><div class="desvio">${forte ? `<span class="bad">▼ ${fmt0.format(x.d)} p.p. fora da grade padrão</span>` : `● ${fmt0.format(x.d)} p.p. da grade padrão`}</div>` +
+      TAM.map((t, i) => `<div class="gbar"><span><b>${t}</b></span><span class="t"><i style="width:${Math.min(100, 2.2 * x.cv.pct[t])}%"></i><b style="left:calc(${Math.min(100, 2.2 * PADRAO_G[i])}% - 1px)"></b></span><span class="n">${pct0(x.cv.pct[t])}</span><span class="q">${x.p ? fmt0.format(Math.round(x.p.compra * x.cv.pct[t] / 100)) : '–'}</span></div>`).join('') + '</div>';
+  }).join('') : '<div class="gcard">Acessório é tamanho único: não tem grade.</div>';
+  const pior = cards[0];
+  $('t-grade').textContent = pior && pior.d >= 15 ? `Grade: ${pior.c} vende fora da grade padrão (${fmt0.format(pior.d)} p.p.)` : 'Grade: como cada categoria vende por tamanho';
+  $('m-grade').textContent = mostrando('venda a preço cheio do OI26 · ordem: maior desvio primeiro');
+}
+
+// ------------------------------------------------------------ categoria em foco
+function catFoco() { return S.cat !== 'todas' ? S.cat : (S.foco && CATS.includes(S.foco) ? S.foco : [...PL].sort((a, b) => b.t.perdida - a.t.perdida)[0].cat); }
+function porSku(cat, col) {
+  const ids = new Set(lojasSel().map(l => l.id)), m = {};
+  for (const r of ROWS) {
+    if (r.categoria !== cat || r.colecao !== col || !ids.has(r.id_loja)) continue;
+    const x = m[r.sku] = m[r.sku] || {sku: r.sku, comprado: 0, vendido: 0, rup: 0, perdida: 0, outlet: 0, lojas: []};
+    x.comprado += r.recebido_cd; x.vendido += r.vendido; x.rup += r.dias_ruptura; x.perdida += r.venda_perdida; x.outlet += r.outlet; x.lojas.push(r);
+  }
+  return Object.values(m).sort((a, b) => b.perdida - a.perdida || b.outlet - a.outlet);
+}
+function desenharCat() {
+  const cat = catFoco(), ls = porSku(cat, 'OI26'), t = soma('OI26', cat);
+  $('t-cat').textContent = `Categoria em foco: ${cat}`;
+  $('m-cat').textContent = `Mostrando: ${nomeSel()} · ${cat} · OI26, produto a produto${S.cat === 'todas' ? ' · categoria com mais venda perdida' : ''}`;
+  $('skus').innerHTML = '<thead><tr><th>Produto</th><th>Comprado</th><th>Vendido</th><th>Sell-through</th><th>Dias de ruptura</th><th>Venda perdida</th><th>Outlet</th><th>Leitura</th></tr></thead><tbody>' +
+    ls.map(x => { const st = 100 * x.vendido / x.comprado, falta = x.perdida > 0.05 * x.vendido, sobra = x.outlet > 0.15 * x.comprado;
+      return `<tr data-dica="sku" data-sku="${x.sku}" tabindex="0"><td><b>${x.sku}</b> · ${esc(D.prod[x.sku])}</td><td>${fmt0.format(x.comprado)}</td><td>${fmt0.format(x.vendido)}</td><td>${pct0(st)}</td><td>${x.rup ? `<span class="bad">✕ ${fmt0.format(x.rup)}</span>` : '–'}</td><td>${x.perdida ? fmt0.format(Math.round(x.perdida)) : '–'}</td><td>${x.outlet ? fmt0.format(x.outlet) : '–'}</td><td>${falta ? '<span class="bad">▼ comprou pouco</span>' : sobra ? '<span class="acc">▲ comprou muito</span>' : '● na medida'}</td></tr>`; }).join('') +
+    `<tr class="tot"><td>Total da categoria</td><td>${fmt0.format(t.comprado)}</td><td>${fmt0.format(t.vendido)}</td><td>${pct0(t.st)}</td><td>${fmt0.format(t.rup)}</td><td>${fmt0.format(Math.round(t.perdida))}</td><td>${fmt0.format(t.outlet)}</td><td></td></tr></tbody>`;
+}
+
+// ------------------------------------------------------------ SQL
+const SQL_INFO = {
+  '01_desempenho.sql': 'Uma linha por loja × produto das coleções OI25 e OI26: recebido, transferências, vendido, receita, CMV, desconto e outlet. Alimenta os números-chave, os halteres e a tabela de desempenho.',
+  '02_ruptura.sql': 'Saldo diário de cada loja × produto, com SUM() OVER por janela, e daí os dias de ruptura e a venda perdida. Conferida com o cálculo em Python do caso 03.',
+  '03_grade.sql': 'Venda a preço cheio por tamanho, loja, categoria e coleção. Alimenta a grade.',
+  '04_otb.sql': 'O plano de compras por categoria, com parâmetros. A página refaz a mesma conta quando os controles mudam e confere com esta consulta nos parâmetros padrão.'
+};
+function desenharSQL() {
+  for (const [n, id] of [['01_desempenho.sql', 'sql-01'], ['02_ruptura.sql', 'sql-02'], ['03_grade.sql', 'sql-03'], ['04_otb.sql', 'sql-04']]) $(id).textContent = D.sql[n];
+  $('sqls').innerHTML = Object.keys(D.sql).map(n => `<details class="sql"><summary>▸ ${esc(n)} · ${D.sql[n].split('\n').length} linhas</summary><div style="padding:0 14px 10px">${esc(SQL_INFO[n] || '')}</div><pre><code>${esc(D.sql[n])}</code></pre></details>`).join('');
+}
+
+// ------------------------------------------------------------ dicas
+Dica.registrar('kpi', d => {
+  const b = soma('OI26', S.cat), a = soma('OI25', S.cat);
+  const T = {
+    prop: ['Compra proposta para o OI27', `Soma da compra a custo de cada categoria: venda planejada ÷ (1 − sobra) × custo médio do OI26 com inflação de ${S.inf}%.`],
+    st: ['Sell-through', 'Peças vendidas ÷ peças compradas na coleção inteira, incluindo a liquidação.'],
+    perdida: ['Venda perdida por ruptura', 'Dias sem estoque × venda média por dia com estoque, produto a produto e loja a loja. Venda que não aconteceu: não aparece no relatório de vendas.'],
+    outlet: ['Sobra para o outlet', 'Peças que não venderam até o fim da liquidação e saíram das lojas, a custo.'],
+    margem: ['Margem planejada', 'Receita planejada = venda planejada × receita média por peça do OI26 (com a liquidação), corrigida pela inflação. Margem = 1 − CMV ÷ receita.']
+  }[d.k];
+  return `<h4>${T[0]}</h4><div>${T[1]}</div><hr>` + Dica.tabela([['', '<b>OI25</b>', '<b>OI26</b>'], ['Comprado', pc(a.comprado), pc(b.comprado)], ['Vendido', pc(a.vendido), pc(b.vendido)], ['Sell-through', pct0(a.st), pct0(b.st)], ['Venda perdida', pc(a.perdida), pc(b.perdida)], ['Outlet', pc(a.outlet), pc(b.outlet)]]) + `<div class="pe">${esc(mostrando())}</div>`;
+});
+Dica.registrar('cat', d => {
+  const cat = d.cat, b = soma('OI26', cat), x = PL.find(y => y.cat === cat), ls = porSku(cat, 'OI26');
+  const falta = ls.filter(s => s.perdida > 0).sort((p, q) => q.perdida - p.perdida)[0], sobra = [...ls].sort((p, q) => q.outlet - p.outlet)[0];
+  let h = `<h4>${esc(cat)} · OI26</h4>` + Dica.tabela([['Comprado', pc(b.comprado)], ['Vendido', pc(b.vendido), pct0(b.st)], ['Venda perdida', pc(b.perdida), brl(b.perdidaR)], ['Demanda real', `<b>${pc(b.demanda)}</b>`, ''], ['Foi para o outlet', pc(b.outlet), brl(b.outletCusto)]]);
+  if (falta) h += `<hr><div><span class="bad">▼ Mais faltou:</span> ${falta.sku} ${esc(D.prod[falta.sku])}, ${pc(falta.perdida)} perdidas</div>`;
+  if (sobra && sobra.outlet) h += `<div><span class="acc">▲ Mais sobrou:</span> ${sobra.sku} ${esc(D.prod[sobra.sku])}, ${pc(sobra.outlet)} no outlet</div>`;
+  if (falta && sobra && falta.sku !== sobra.sku && b.perdida > 0 && b.outlet > 0) h += '<div>Faltou e sobrou ao mesmo tempo: o volume da categoria estava certo, a divisão entre os produtos não.</div>';
+  if (x) h += `<hr><div>Proposta OI27: <b>${pc(x.compra)}</b> (${varp(100 * (x.compra / x.t.comprado - 1))} sobre o OI26)</div>`;
+  return h + '<div class="pe">Clique para ver a categoria em foco</div>';
+});
+Dica.registrar('linha', d => {
+  const x = PL.find(y => y.cat === d.cat); if (!x) return '';
+  const conta = (rot, como) => `${rot}<small>${como}</small>`;
+  return `<h4>${esc(x.cat)}: a conta</h4>` + Dica.tabela([
+    [conta('Demanda OI26', `${fmt0.format(x.t.vendido)} vendidas + ${fmt0.format(Math.round(x.t.perdida))} perdidas`), `<b>${pc(x.t.demanda)}</b>`],
+    [conta('Venda planejada', `demanda × (1 ${S.cres >= 0 ? '+' : '−'} ${Math.abs(S.cres)}%)`), `<b>${pc(x.vp)}</b>`],
+    [conta('Compra', `venda planejada ÷ (1 − ${S.sobra}%)`), `<b>${pc(x.compra)}</b>`],
+    [conta('Custo médio', `${brl(Math.round(x.t.compradoCusto / x.t.comprado))} × (1 + ${S.inf}%)`), brl(x.custo)],
+    [conta('Compra a custo', `${fmt0.format(x.compra)} × ${brl(x.custo)}`), `<b>${brl(x.compraCusto)}</b>`],
+    [conta('Receita planejada', `${fmt0.format(x.vp)} × ${brl(x.rpp)} por peça`), brl(x.receita)]]) +
+    `<hr><div>Sobra esperada: ${pc(x.compra - x.vp)}, ${brl((x.compra - x.vp) * x.custo)} a custo. No OI26 foram ${pc(x.t.outlet)} para o outlet.</div>`;
+});
+Dica.registrar('grade', d => {
+  const cv = curva(d.cat, 'OI26'), a = curva(d.cat, 'OI25'), x = PL.find(y => y.cat === d.cat);
+  return `<h4>${esc(d.cat)}: grade por tamanho</h4>` + Dica.tabela([['', '<b>Padrão</b>', '<b>OI25</b>', '<b>OI26</b>']].concat(TAM.map((t, i) => [t, PADRAO_G[i] + '%', pct0(a.pct[t]), pct0(cv.pct[t])])).map(r => r)) .replace(/<tr><td><\/td>/, '<tr><td></td>') +
+    `<hr><div>${pc(cv.tot)} vendidas a preço cheio no OI26. ${x ? `Com a grade padrão, a compra de ${pc(x.compra)} teria ${pc(x.compra * (PADRAO_G[0] + PADRAO_G[1]) / 100)} em P e M; com a curva real, ${pc(x.compra * (cv.pct.P + cv.pct.M) / 100)}.` : ''}</div>`;
+});
+Dica.registrar('sku', d => {
+  const x = porSku(catFoco(), 'OI26').find(s => s.sku === d.sku); if (!x) return '';
+  const lj = [...x.lojas].sort((p, q) => q.venda_perdida - p.venda_perdida), mf = lj[0], ms = [...x.lojas].sort((p, q) => q.outlet - p.outlet)[0];
+  return `<h4>${x.sku} · ${esc(D.prod[x.sku])}</h4>` + Dica.tabela([['Comprado', pc(x.comprado)], ['Vendido', pc(x.vendido), pct0(100 * x.vendido / x.comprado)], ['Dias de ruptura', x.rup ? `<span class="bad">✕ ${fmt0.format(x.rup)}</span>` : '0'], ['Venda perdida', pc(x.perdida)], ['Outlet', pc(x.outlet)]]) +
+    `<hr>${mf && mf.venda_perdida ? `<div><span class="bad">▼ Mais faltou:</span> ${mf.id_loja}, ${mf.dias_ruptura} dias, ${pc(mf.venda_perdida)}</div>` : ''}${ms && ms.outlet ? `<div><span class="acc">▲ Mais sobrou:</span> ${ms.id_loja}, ${pc(ms.outlet)} no outlet</div>` : ''}`;
+});
+
+// ------------------------------------------------------------ tour
+const nomesFixos = () => {
+  const pl = plano(P0.cres, P0.sobra, P0.inf, LOJAS);
+  const misto = pl.filter(x => x.t.perdida > 0 && x.t.outlet > 0).sort((a, b) => b.t.perdida - a.t.perdida)[0];
+  const sobrou = [...pl].sort((a, b) => b.t.outlet / b.t.comprado - a.t.outlet / a.t.comprado)[0];
+  const g = CATS.filter(c => c !== 'Acessório').map(c => ({c, cv: curva(c, 'OI26', LOJAS)})).map(x => ({...x, d: desvio(x.cv)})).sort((a, b) => b.d - a.d)[0];
+  return {pl, misto, sobrou, g};
+};
+const PASSOS = [
+  {t: 'Comprado x demanda', s: {}, alvo: 's-visao', txt: () => { const f = nomesFixos(), falt = f.pl.filter(x => x.t.demanda > x.t.comprado); const v = soma('OI26', 'todas', LOJAS);
+    return `No OI26, a rede comprou ${pc(v.comprado)} e teria vendido ${pc(v.demanda)}: vendeu ${pc(v.vendido)} e perdeu ${pc(v.perdida)} por ruptura, enquanto ${pc(v.outlet)} foram para o outlet. Faltou em ${falt.length} das ${f.pl.length} categorias e sobrou nas outras.`; }},
+  {t: 'Faltou e sobrou na mesma categoria', s: {}, alvo: 's-cat', ir: () => ({cat: nomesFixos().misto.cat}), txt: () => { const m = nomesFixos().misto, ls = porSku(m.cat, 'OI26'), f = ls[0], so = [...ls].sort((a, b) => b.outlet - a.outlet)[0];
+    return `${m.cat}: ${f.sku} (${D.prod[f.sku]}) perdeu ${pc(f.perdida)} por ruptura, e ${so.sku} mandou ${pc(so.outlet)} para o outlet. O volume da categoria estava quase certo; a divisão entre os produtos, não. O plano por categoria acerta o total; a divisão entre produtos vai para o comprador com estes números.`; }},
+  {t: 'A categoria que mais sobrou', s: {}, alvo: 's-plano', ir: () => ({cat: nomesFixos().sobrou.cat}), txt: () => { const x = nomesFixos().sobrou;
+    return `${x.cat} mandou ${pct0(100 * x.t.outlet / x.t.comprado)} da compra para o outlet (${brlC(x.t.outletCusto)} a custo). Partindo da demanda real, o plano compra ${pc(x.compra)}, ${varp(100 * (x.compra / x.t.comprado - 1))} sobre o OI26, mesmo com 5% de crescimento.`; }},
+  {t: 'A grade errada do jeans', s: {}, alvo: 's-grade', ir: () => ({cat: nomesFixos().g.c}), txt: () => { const g = nomesFixos().g;
+    return `A rede compra todas as categorias com a mesma grade: P 20%, M 35%, G 30%, GG 15%. ${g.c} vende ${pct0(g.cv.pct.G + g.cv.pct.GG)} em G e GG, contra 45% da grade padrão: ${fmt0.format(g.d)} p.p. de desvio. A grade recomendada segue a curva real.`; }},
+  {t: 'O plano, ao vivo', s: {}, alvo: 's-plano', txt: () => { const f = nomesFixos(), tot = f.pl.reduce((s, x) => s + x.compraCusto, 0), r = f.pl.reduce((s, x) => s + x.receita, 0), c = f.pl.reduce((s, x) => s + x.cmv, 0);
+    return `Com crescimento de 5%, sobra aceita de 10% e inflação de 5%, a compra do OI27 é de ${brlC(tot)} a custo, com margem planejada de ${pct1(100 * (1 - c / r))}. Mexa nos controles: a tabela, o mix e a grade mudam juntos. "Copiar" leva a tabela para o Excel.`; }},
+  {t: 'As consultas por trás', s: {}, alvo: 's-sql', txt: () => `Todos os números vêm de 4 consultas SQL rodadas sobre a base. A ruptura sai de um saldo diário por janela (SUM ... OVER) e bate, produto a produto, com o cálculo em Python do caso 03. ${CONF.ok ? 'O plano da página confere com a consulta 04 ao centavo.' : ''}`}
+];
+function irPasso(k) {
+  const p = PASSOS[k];
+  S = {...PADRAO, ...p.s, ...(p.ir ? p.ir() : {}), passo: k};
+  tudo();
+  const sec = $(p.alvo);
+  if (!navigator.webdriver) sec.scrollIntoView({behavior: ANIMA ? 'smooth' : 'auto', block: 'start'});
+  document.querySelectorAll('.tn-sec.foco').forEach(e => e.classList.remove('foco'));
+  void sec.offsetWidth; sec.classList.add('foco');
+}
+function desenharTour() {
+  const el = $('tour'), k = S.passo, ativo = Number.isInteger(k) && !!PASSOS[k];
+  document.body.classList.toggle('em-tour', ativo);
+  if (!ativo) { el.hidden = true; return; }
+  const p = PASSOS[k];
+  el.innerHTML = `<div class="pt">Achado ${k + 1} de ${PASSOS.length}</div><h3>${esc(p.t)}</h3><p>${esc(p.txt())}</p><div class="bt">` +
+    `${k > 0 ? '<button type="button" data-t="-1">← Anterior</button>' : ''}${k < PASSOS.length - 1 ? '<button type="button" class="seg" data-t="1">Próximo →</button>' : '<button type="button" class="seg" data-t="x">Explorar sozinho</button>'}<button type="button" data-t="x">✕ Sair</button>` +
+    `<span class="dots" aria-hidden="true">${PASSOS.map((_, i) => i === k ? '●' : '○').join('')}</span></div>`;
+  el.hidden = false;
+}
+$('tour').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; if (b.dataset.t === 'x') { S.passo = null; desenharTour(); salvar(); } else irPasso(S.passo + +b.dataset.t); });
+$('b-tour').addEventListener('click', () => irPasso(0));
+
+// ------------------------------------------------------------ texto do caso
+function desenharCaso() {
+  const f = nomesFixos(), v = soma('OI26', 'todas', LOJAS), tot = f.pl.reduce((s, x) => s + x.compraCusto, 0), tot26 = f.pl.reduce((s, x) => s + x.t.compradoCusto, 0);
+  $('caso-achados').innerHTML = [
+    `A demanda real do OI26 foi de ${pc(v.demanda)}: ${pc(v.vendido)} vendidas e ${pc(v.perdida)} perdidas por ruptura. Ao mesmo tempo, ${pc(v.outlet)} foram para o outlet.`,
+    `${f.misto.cat}: faltou num produto e sobrou em outro. O erro foi a divisão da compra entre os produtos, não o volume da categoria.`,
+    `${f.g.c} vende ${pct0(f.g.cv.pct.G + f.g.cv.pct.GG)} em G e GG, contra 45% da grade padrão.`,
+    `Plano do OI27: ${brlC(tot)} a custo (${varp(100 * (tot / tot26 - 1))} sobre o OI26), com mais compra onde faltou e menos onde sobrou.`
+  ].map(t => `<li>${esc(t)}</li>`).join('');
+}
+
+// ------------------------------------------------------------ tudo
+function salvar() { try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(S))); } catch (e) {} }
+function tudo() {
+  $('chips').innerHTML = GRUPOS_LOJA.map(g => `<button type="button" data-sel="${g[0]}" aria-pressed="${S.loja === g[0]}">${g[1]}</button>`).join('');
+  $('f-loja').value = ehGrupo(S.loja) ? '' : S.loja; $('f-cat').value = S.cat;
+  const r = desenharVisao();
+  desenharDesemp(); desenharPlano(); desenharGrade(); desenharCat(); desenharTour();
+  const falt = PL.filter(x => x.t.demanda > x.t.comprado).length;
+  $('achado').innerHTML = `${esc(nomeSel())}: no OI26 faltou mercadoria em <b>${falt} de ${PL.length} categorias</b> (${pc(r.b.perdida)} de venda perdida) e sobraram <b>${brlC(r.b.outletCusto)}</b> para o outlet. O plano do OI27 compra <b>${brlC(r.prop)}</b> a custo, redistribuído entre categorias e tamanhos pela demanda real.`;
+  salvar();
+}
+function novo(m) { Object.assign(S, {passo: null}, m); tudo(); }
+const rolar = id => $(id).scrollIntoView({behavior: ANIMA ? 'smooth' : 'auto'});
+
+$('empresa').textContent = D.empresa;
+$('f-loja').innerHTML = '<option value="">escolher…</option>' + LOJAS.map(l => `<option value="${l.id}">${l.id} · ${esc(l.nome)}</option>`).join('');
+$('f-cat').innerHTML = '<option value="todas">Todas</option>' + CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+$('chips').addEventListener('click', e => { const b = e.target.closest('button[data-sel]'); if (b) novo({loja: b.dataset.sel}); });
+$('f-loja').addEventListener('change', e => { if (e.target.value) novo({loja: e.target.value}); });
+$('f-cat').addEventListener('change', e => novo({cat: e.target.value}));
+$('f-limpar').addEventListener('click', () => { S = {...PADRAO}; tudo(); });
+for (const k of ['cres', 'sobra', 'inf']) $('p-' + k).addEventListener('input', e => { S[k] = +e.target.value; S.passo = null; tudo(); });
+$('b-padrao').addEventListener('click', () => novo({...P0}));
+$('halter').addEventListener('click', e => { const b = e.target.closest('button[data-escolhe]'); if (b) { Dica.fechar(); novo({foco: b.dataset.escolhe}); rolar('s-cat'); } });
+const escolheLinha = e => { const tr = e.target.closest('tr[data-cat]'); if (!tr) return; Dica.fechar(); novo({cat: S.cat === tr.dataset.cat ? 'todas' : tr.dataset.cat}); };
+$('desemp').addEventListener('click', escolheLinha);
+$('plano').addEventListener('click', escolheLinha);
+for (const id of ['desemp', 'plano']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolheLinha(e); } });
+$('b-copiar').addEventListener('click', async () => {
+  const linhas = PL.filter(x => S.cat === 'todas' || x.cat === S.cat);
+  const n = v => String(Math.round(v)), r = v => (v / 100).toFixed(2).replace('.', ',');
+  const tsv = ['Categoria\tComprado OI26\tDemanda OI26\tVenda planejada\tCompra OI27 (peças)\tCusto médio\tCompra a custo\t' + TAM.join('\t')]
+    .concat(linhas.map(x => { const cv = curva(x.cat, 'OI26'); return [x.cat, x.t.comprado, n(x.t.demanda), x.vp, x.compra, r(x.custo), r(x.compraCusto)].concat(TAM.map(t => x.cat === 'Acessório' ? '' : n(x.compra * cv.pct[t] / 100))).join('\t'); })).join('\n');
+  try { await navigator.clipboard.writeText(tsv); $('copiado').innerHTML = `<span class="ok">✔ ${linhas.length} categorias copiadas, com a grade; cole no Excel</span>`; }
+  catch (e) { $('copiado').innerHTML = '<span class="bad">✖ O navegador não deixou copiar. Selecione a tabela e use Ctrl+C.</span>'; }
+});
+window.__tnDesenhar = tudo;
+desenharSQL();
+desenharCaso();
+tudo();
+}
+</script>

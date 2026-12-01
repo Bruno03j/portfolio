@@ -1,0 +1,28 @@
+// Fotografa o primeiro quadro de cada caso para as miniaturas da página inicial.
+//   node capturar_miniaturas.js
+// Precisa do puppeteer-core e do Chrome instalado. Se o puppeteer-core não estiver
+// nesta pasta, aponte PUPPETEER_CORE para ele (caminho da pasta do pacote).
+const puppeteer = require(process.env.PUPPETEER_CORE || 'puppeteer-core');
+const path = require('path'), fs = require('fs'), os = require('os');
+
+const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const CASOS = ['01-dre', '02-vendas-metas', '03-estoque', '04-compras', '05-release'];
+const SAIDA = path.join(__dirname, 'img');
+
+(async () => {
+  fs.mkdirSync(SAIDA, {recursive: true});
+  const b = await puppeteer.launch({executablePath: CHROME, headless: 'new', userDataDir: path.join(os.tmpdir(), 'portfolio-miniaturas')});
+  const p = await b.newPage();
+  await p.setViewport({width: 1280, height: 800, deviceScaleFactor: 1});
+  await p.emulateMediaFeatures([{name: 'prefers-color-scheme', value: 'light'}]);
+  for (const c of CASOS) {
+    const arq = path.join(__dirname, '..', 'casos', c, 'index.html');
+    await p.goto('file:///' + arq.replace(/\\/g, '/').split(' ').join('%20'), {waitUntil: 'networkidle0'});
+    await p.evaluate(() => document.fonts.ready);
+    await new Promise(r => setTimeout(r, 300));
+    const destino = path.join(SAIDA, `caso-${c.slice(0, 2)}.jpg`);
+    await p.screenshot({path: destino, type: 'jpeg', quality: 80, clip: {x: 0, y: 0, width: 1280, height: 800}});
+    console.log(destino, Math.round(fs.statSync(destino).size / 1024) + ' KB');
+  }
+  await b.close();
+})().catch(e => { console.error('FALHOU', e.message); process.exit(1); });

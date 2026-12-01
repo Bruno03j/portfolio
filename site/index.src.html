@@ -1,0 +1,273 @@
+<title>Portfólio de BI · Bruno Joaquim</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: portfólio lido por recrutador e gestor de dados, que decide em segundos se abre um caso
+   IDEA o gabarito de uma prova: a base tem 8 problemas plantados, e cada painel é corrigido contra ele
+   PICTURE a matriz problema × caso na faixa cobalto, com ● onde o caso acha o problema
+   COLOUR branco, tinta preta, faixa cobalto #1240e0 igual à dos casos; verde só com ✔
+   TYPE Space Grotesk nos títulos e números + Inter no texto
+   LAYOUT laptop: título à esquerda e matriz à direita na faixa; casos em linhas com miniatura; celular: título, matriz, casos */
+:root{color-scheme:light dark;--bg:var(--color-bg,light-dark(#ffffff,#0a0d18));--ink:var(--color-fg,light-dark(#0b0f1a,#f2f4fa));--panel:var(--color-panel,light-dark(#eef2ff,#141a2e));--line:var(--color-border-line,light-dark(#b9c4e8,#34406a));--acc:light-dark(#1240e0,#8aa6ff);--ok:var(--color-ok,light-dark(#08703a,#4cc77a));--strip:#1240e0;--sans:var(--font-anthropic-sans,"Inter",system-ui,sans-serif)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",var(--sans);letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,4vw,50px);line-height:1.06;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(25px,2.6vw,32px);line-height:1.15;font-weight:600;margin-bottom:6px}
+h3{font-size:clamp(22px,2vw,26px);line-height:1.2;font-weight:600}
+p{margin:0 0 12px}
+a{color:inherit}
+.band{padding-block:clamp(26px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.strip{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 34px)}
+.topo{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:28px 44px;align-items:center}
+.quem{font-size:17px;font-weight:600;margin-bottom:14px}
+.sub{font-size:18px;margin:16px 0 22px;max-width:34em}
+.acoes{display:flex;flex-wrap:wrap;gap:10px}
+.bt{display:inline-flex;align-items:center;min-height:50px;padding:10px 18px;border-radius:8px;font-weight:700;font-size:17px;text-decoration:none}
+.bt.cheio{background:#fff;color:#0b1a66}
+.bt.cheio:hover{background:#dfe6ff}
+.bt.vazado{border:2px solid #fff;color:#fff}
+.bt.vazado:hover{background:rgba(255,255,255,.12)}
+.matriz{background:#0d33b8;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:14px 14px 12px}
+.matriz table{border-collapse:collapse;width:100%;font-size:15px}
+.matriz th,.matriz td{padding:6px 4px;text-align:center;border-bottom:1px solid rgba(255,255,255,.25)}
+.matriz th:first-child,.matriz td:first-child{text-align:left;padding-left:2px}
+.matriz thead th{font-weight:700;vertical-align:bottom;line-height:1.2}
+.matriz thead a{text-decoration:none;display:block}
+.matriz thead a:hover span{text-decoration:underline}
+.matriz thead b{display:block;font-family:"Space Grotesk",var(--sans);font-size:20px}
+.matriz thead span{font-size:13px;font-weight:600}
+.matriz .ev b{font-family:"Space Grotesk",var(--sans);margin-right:6px}
+.matriz td.c a{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;text-decoration:none;font-size:30px;line-height:1}
+.matriz td.c a:hover,.matriz td.c a:focus-visible{background:#fff;color:#0b1a66;outline:none}
+.matriz td.vazio{font-size:15px}
+.matriz tfoot td{border-bottom:0;font-weight:700;font-family:"Space Grotesk",var(--sans);font-size:17px;padding-top:8px}
+.matriz .apagado{opacity:.3}
+.matriz .leg{font-size:14px;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 18px}
+.filtros{background:var(--panel);border-bottom:1px solid var(--line);padding-block:14px}
+.filtros .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.rotf{font-size:16px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.strip a:focus-visible{outline-color:#fff}
+.mostrando{font-size:16px;font-weight:600;margin:2px 0 18px}
+.legenda,.fonte{font-size:15px;margin:14px 0 0}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 20px}
+.fonte{border-top:1px solid var(--line);padding-top:8px}
+.sec{border-bottom:1px solid var(--line)}
+.caso{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,13fr);gap:20px 36px;align-items:start;padding:26px 0;border-top:1px solid var(--line)}
+.caso:first-of-type{border-top:0;padding-top:4px}
+.mini{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;aspect-ratio:16/10;background:var(--panel)}
+.mini img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .3s}
+.mini:hover img{transform:scale(1.02)}
+.caso .rot{font-size:16px;font-weight:700;color:var(--acc);margin-bottom:2px}
+.caso h3{margin-bottom:10px}
+.caso p{max-width:40em}
+.conf{color:var(--ok);font-weight:700}
+.conf span{color:var(--ink);font-weight:400}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px;padding:0;list-style:none}
+.tags li{font-size:15px;border:1.5px solid var(--line);border-radius:999px;padding:2px 10px}
+.tags li.ev{border-color:var(--acc);font-weight:600;cursor:help}
+.abrir{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:8px;background:var(--acc);color:var(--bg);font-weight:700;text-decoration:none}
+.abrir:hover{filter:brightness(1.1)}
+.rota{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:p}
+.est{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px}
+.est:not(:last-child)::after{content:"→";position:absolute;right:16px;top:14px;font-size:28px;text-align:center;font-weight:700;color:var(--acc)}
+.est .num{font-family:"Space Grotesk",var(--sans);font-size:36px;font-weight:700;line-height:1;color:var(--acc)}
+.est h3{font-size:20px;margin:8px 0 6px}
+.est p{font-size:16px;margin:0}
+.base{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 40px;align-items:start}
+.base ul{margin:0;padding-left:22px}
+.base li{margin-bottom:6px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.t{border-collapse:collapse;width:100%;font-size:16px}
+table.t th,table.t td{padding:6px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t th{background:var(--panel)}
+table.t code{font-size:15px}
+code{font-family:Consolas,"Cascadia Mono",monospace}
+.ferr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ferr div{border-top:4px solid var(--acc);background:var(--panel);border-radius:0 0 10px 10px;padding:14px 16px}
+.ferr h3{font-size:21px;margin-bottom:6px}
+.ferr p{font-size:16px;margin:0}
+footer{font-size:16px}
+footer b{font-family:"Space Grotesk",var(--sans);font-size:20px}
+/*DICA_CSS*/
+@media(max-width:1000px){.topo{grid-template-columns:minmax(0,1fr)}.rota,.ferr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.caso{grid-template-columns:minmax(0,1fr)}.base{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}.sub{font-size:17px}.rota,.ferr{grid-template-columns:minmax(0,1fr)}.est::after{content:none!important}.matriz{padding:10px 8px}.matriz table{font-size:14px}.matriz thead span{display:none}.matriz td.c a{width:30px;height:30px;font-size:24px}.matriz th,.matriz td{padding:5px 2px}table.t{font-size:14px}table.t th,table.t td{padding:6px 8px}}
+@media(prefers-reduced-motion:reduce){.mini img{transition:none}}
+</style>
+
+<header class="band strip">
+  <div class="wrap topo">
+    <div>
+      <div class="quem">Bruno Joaquim · portfólio de BI, SQL e automação</div>
+      <h1>8 problemas escondidos numa rede de moda. 5 painéis que acham todos.</h1>
+      <p class="sub">A Arvoredo Moda é fictícia: uma base de dois anos de vendas, estoque, metas e DRE, gerada com seed fixo, com 8 problemas plantados e um gabarito. Cada painel é corrigido contra esse gabarito e confere as próprias contas ao centavo.</p>
+      <div class="acoes"><a class="bt cheio" href="#casos">Ver os 5 casos ↓</a><a class="bt vazado" id="mais-novo" href="casos/05-release/index.html">Abrir o mais recente</a></div>
+    </div>
+    <div class="matriz" id="matriz-box">
+      <div class="scroll" style="border:0"><table id="matriz"></table></div>
+      <p class="leg"><span>● o caso mostra o problema; passe o mouse para ver como</span><span>– não é o foco do caso</span></p>
+      <p class="leg" style="margin-top:4px">Fonte: gabarito da base, <code>dados/eventos_plantados.json</code></p>
+    </div>
+  </div>
+</header>
+
+<nav class="filtros band" aria-label="Filtros">
+  <div class="wrap"><span class="rotf">Área</span><div class="chips" id="chips"></div></div>
+</nav>
+
+<main class="tn-aba">
+  <section class="band sec tn-sec" id="casos">
+    <div class="wrap">
+      <h2>Os casos</h2>
+      <div class="mostrando" id="m-casos"></div>
+      <div id="lista"></div>
+      <p class="legenda"><span class="conf">✔ conferência feita no build, antes de gravar a página</span><span>Etiquetas azuis: problemas do gabarito que o caso acha</span><span>Imagem: primeiro quadro do painel</span></p>
+      <p class="fonte">Fonte: cada caso é uma página única, gerada por <code>build.py</code> a partir da base. Abre no navegador, sem instalar nada.</p>
+    </div>
+  </section>
+
+  <section class="band sec tn-sec" id="metodo">
+    <div class="wrap">
+      <h2>Como cada caso é feito</h2>
+      <div class="mostrando" id="m-metodo"></div>
+      <div class="rota">
+        <div class="est"><div class="num">1</div><h3>Base com gabarito</h3><p>Um gerador em Python sorteia lojas, equipe, produtos, vendas e lançamentos, e planta os problemas em lugares conhecidos.</p></div>
+        <div class="est"><div class="num">2</div><h3>Consultas</h3><p>SQL com CTE e funções de janela, ou Python, monta os números de cada painel a partir das tabelas.</p></div>
+        <div class="est"><div class="num">3</div><h3>Conferência</h3><p>O build cruza fontes diferentes (vendas x DRE, SQL x Python, página x consulta) e para se um centavo não bater.</p></div>
+        <div class="est"><div class="num">4</div><h3>Página testada</h3><p>Uma página só, com filtros, dicas e tour. Antes de publicar: print em 4 larguras, do monitor ao celular, e no tema escuro.</p></div>
+      </div>
+      <p class="legenda"><span>→ ordem das etapas</span><span>Larguras testadas: 1866, 1550, 1180 e 390 px</span></p>
+      <p class="fonte">Fonte: <code>gerador/gerar_base.py</code>, <code>casos/*/build.py</code> e o teste visual usado em todos os casos.</p>
+    </div>
+  </section>
+
+  <section class="band sec tn-sec" id="base">
+    <div class="wrap">
+      <h2>A base</h2>
+      <div class="mostrando" id="m-base"></div>
+      <div class="base">
+        <div>
+          <ul id="base-fatos"></ul>
+          <p style="margin-top:14px">Por que fictícia: os dados do meu trabalho no varejo são sigilosos. Aqui a empresa, as pessoas e os valores são inventados, mas o comportamento segue o de uma rede de verdade: coleções, liquidação, Black Friday, loja nova, troca de gerente.</p>
+        </div>
+        <div class="scroll"><table class="t" id="tabelas"></table></div>
+      </div>
+      <p class="legenda"><span><code>dim_</code>: cadastro (dimensão)</span><span><code>fato_</code>: movimento (fato)</span><span>Linhas: quantidade de registros com o seed padrão</span></p>
+      <p class="fonte">Fonte: <code>dados/eventos_plantados.json</code> e o README da base. O mesmo seed reproduz a base centavo por centavo.</p>
+    </div>
+  </section>
+
+  <section class="band sec tn-sec" id="ferramentas">
+    <div class="wrap">
+      <h2>Ferramentas usadas</h2>
+      <div class="mostrando" id="m-ferr"></div>
+      <div class="ferr" id="ferr"></div>
+      <p class="legenda"><span>Casos: onde cada ferramenta aparece</span></p>
+      <p class="fonte">Fonte: código dos casos e do gerador.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap"><b>Bruno Joaquim</b><br>BI, SQL e automação para varejo. Todos os dados deste portfólio são fictícios; a Arvoredo Moda não existe e nenhum número vem de empresa real.<span id="codigo"></span></div>
+</footer>
+
+<script>
+{
+/*DICA_JS*/
+const D = /*DADOS*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt0 = new Intl.NumberFormat('pt-BR');
+const AREAS = [['todos', 'Todos os casos', () => true], ['fin', 'Financeiro', c => c.area === 'fin'], ['com', 'Comercial', c => c.area === 'com'], ['est', 'Estoque e compras', c => c.area === 'est'], ['sql', 'Com SQL', c => c.ferramentas.includes('SQL')]];
+const NOME_AREA = {fin: 'Financeiro', com: 'Comercial', est: 'Estoque e compras'};
+const CURTO = {'01': 'DRE', '02': 'Vendas', '03': 'Estoque', '04': 'Compras', '05': 'Release'};
+// no site, os casos ficam ao lado da página; no artifact, cada caso é um artifact próprio
+const url = c => D.links === 'artifact' ? c.artifact : `casos/${c.pasta}/index.html`;
+const par = (n, ev) => D.pares.find(p => p.caso === n && p.ev === ev);
+const EV = Object.fromEntries(D.eventos.map(e => [e.id, e]));
+const TITULO_CURTO = {E1: 'Loja nova', E2: 'Reforma de loja', E3: 'Loja sem gerente', E4: 'Desconto fora da política', E5: 'Aluguel lançado em dobro', E6: 'Peça campeã comprada de menos', E7: 'Peça parada comprada demais', E8: 'Grade de tamanhos errada'};
+
+let S = {f: 'todos'};
+try { const h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith('{')) S = {...S, ...JSON.parse(h)}; } catch (e) {}
+if (!AREAS.some(a => a[0] === S.f)) S.f = 'todos';
+
+function desenhar() {
+  const filtro = AREAS.find(a => a[0] === S.f), vis = D.casos.filter(filtro[2]), visN = new Set(vis.map(c => c.n));
+  $('chips').innerHTML = AREAS.map(a => `<button type="button" data-f="${a[0]}" aria-pressed="${S.f === a[0]}">${a[1]}</button>`).join('');
+  const most = `Mostrando: ${S.f === 'todos' ? 'todos os 5 casos' : `${filtro[1].toLowerCase()} · ${vis.length} de ${D.casos.length} casos`}`;
+  ['m-casos', 'm-metodo', 'm-base', 'm-ferr'].forEach(id => { $(id).textContent = id === 'm-casos' ? most : `${most} · o que vale para todos eles`; });
+
+  // matriz problema × caso
+  const ap = n => visN.has(n) ? '' : ' apagado';
+  let h = '<thead><tr><th>Problema plantado</th>' + D.casos.map(c => `<th class="${ap(c.n).trim()}"><a href="${url(c)}" title="Abrir o caso ${c.n}"><b>${c.n}</b><span>${CURTO[c.n]}</span></a></th>`).join('') + '</tr></thead><tbody>';
+  for (const e of D.eventos) {
+    const achado = D.casos.some(c => visN.has(c.n) && par(c.n, e.id));
+    h += `<tr class="${achado ? '' : 'apagado'}"><td class="ev"><b>${e.id}</b>${esc(TITULO_CURTO[e.id] || e.titulo)}</td>` + D.casos.map(c => par(c.n, e.id)
+      ? `<td class="c${ap(c.n)}"><a href="${url(c)}" data-dica="par" data-c="${c.n}" data-e="${e.id}" aria-label="Caso ${c.n} mostra ${esc(e.titulo)}">●</a></td>`
+      : `<td class="vazio${ap(c.n)}">–</td>`).join('') + '</tr>';
+  }
+  h += '</tbody><tfoot><tr><td>Achados por caso</td>' + D.casos.map(c => `<td class="${ap(c.n).trim()}">${D.pares.filter(p => p.caso === c.n).length}</td>`).join('') + '</tr></tfoot>';
+  $('matriz').innerHTML = h;
+
+  // casos
+  $('lista').innerHTML = vis.map(c => {
+    const evs = D.pares.filter(p => p.caso === c.n);
+    return `<article class="caso"><a class="mini" href="${url(c)}" aria-label="Abrir o caso ${c.n}"><img src="${(D.miniaturas || {})[c.n] || `img/caso-${c.n}.jpg`}" alt="Primeiro quadro do caso ${c.n}, ${esc(c.titulo)}" loading="lazy" width="1280" height="800"></a>
+      <div><div class="rot">Caso ${c.n} · ${NOME_AREA[c.area]}</div><h3>${esc(c.titulo)}</h3>
+      <p><b>Problema.</b> ${esc(c.problema)}</p><p><b>O que construí.</b> ${esc(c.construi)}</p>
+      <p class="conf">✔ <span>${esc(c.conferencia)}</span></p>
+      <ul class="tags">${evs.map(p => `<li class="ev" tabindex="0" data-dica="par" data-c="${c.n}" data-e="${p.ev}">${p.ev} ${esc(TITULO_CURTO[p.ev])}</li>`).join('')}${c.ferramentas.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      <a class="abrir" href="${url(c)}">Abrir o caso ${c.n} →</a></div></article>`;
+  }).join('');
+
+  // ferramentas
+  const onde = f => D.casos.filter(c => c.ferramentas.includes(f) && visN.has(c.n)).map(c => c.n);
+  const FERR = [
+    ['SQL', 'SQLite com CTE, funções de janela (ROW_NUMBER, SUM OVER) e conferência contra o Python.', onde('SQL')],
+    ['Python', 'Gerador da base só com a biblioteca padrão, 26 testes unitários e os builds que conferem cada número.', onde('Python')],
+    ['JavaScript', 'Páginas sem biblioteca: filtros que valem para todos os blocos, dicas ao passar o mouse, tour e estado no link.', onde('JavaScript')],
+    ['Excel e Power BI', 'A base sai em CSV no padrão brasileiro (separador ;, vírgula decimal) e abre direto nos dois.', null]
+  ];
+  $('ferr').innerHTML = FERR.map(([t, d, cs]) => `<div><h3>${t}</h3><p>${esc(d)}</p><p style="margin-top:8px;font-weight:700">${cs === null ? 'Base inteira' : cs.length ? 'Casos ' + cs.join(', ') : 'Nenhum caso nesta área'}</p></div>`).join('');
+  if (D.links === 'artifact') document.querySelectorAll('a[href^="https://"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+  try { history.replaceState(null, '', S.f === 'todos' ? location.pathname : '#' + encodeURIComponent(JSON.stringify(S))); } catch (e) {}
+}
+
+// base: fatos fixos e tabelas
+const [ini, fim] = D.periodo, dataBR = s => s.split('-').reverse().join('/');
+$('base-fatos').innerHTML = [
+  `<b>${esc(D.empresa)}</b>: 10 lojas no estado de SP, 7 em shopping e 3 de rua; uma delas abre no meio do período.`,
+  `Período de ${dataBR(ini)} a ${dataBR(fim)}, com ${fmt0.format(D.linhas.fato_venda)} itens vendidos.`,
+  'Duas coleções por ano, liquidação no último mês de cada uma e Black Friday; básicos o ano todo.',
+  'Política de desconto de até 10%, fora de liquidação e Black Friday.',
+  `Seed ${D.seed}: a mesma base sai igual em qualquer máquina.`
+].map(x => `<li>${x}</li>`).join('');
+$('tabelas').innerHTML = '<thead><tr><th>Tabela</th><th>Linhas</th></tr></thead><tbody>' +
+  Object.entries(D.linhas).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([t, n]) => `<tr><td><code>${esc(t)}</code></td><td>${fmt0.format(n)}</td></tr>`).join('') + '</tbody>';
+
+Dica.registrar('par', d => {
+  const e = EV[d.e], p = par(d.c, d.e), c = D.casos.find(x => x.n === d.c);
+  if (!e || !p) return '';
+  return `<h4>${e.id} · ${esc(e.titulo)}</h4><div>${esc(e.o_que)}</div><hr><div><b>Como o caso ${c.n} mostra:</b> ${esc(p.txt)}</div>`;
+});
+$('chips').addEventListener('click', ev => { const b = ev.target.closest('button[data-f]'); if (b) { S.f = b.dataset.f; desenhar(); } });
+$('mais-novo').href = url(D.casos[D.casos.length - 1]);
+if (D.repo) $('codigo').innerHTML = ` Código, consultas e testes: <a href="${esc(D.repo)}">${esc(D.repo.replace('https://', ''))}</a>.`;
+window.__tnDesenhar = desenhar;
+desenhar();
+}
+</script>
