@@ -30,18 +30,34 @@ REPO = "https://github.com/Bruno03j/portfolio"
 SITE = "https://bruno03j.github.io/portfolio/"
 
 
-def og(titulo, descricao, imagem, caminho):
+def og(titulo, descricao, imagem, tamanho, caminho):
     """Tags Open Graph: a prévia com imagem quando o link é colado no LinkedIn."""
     def e(s):
         return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
     return ('<meta name="description" content="%s">\n'
             '<meta property="og:type" content="website">\n'
+            '<meta property="og:locale" content="pt_BR">\n'
+            '<meta property="og:site_name" content="Portfólio de BI · Bruno Joaquim">\n'
             '<meta property="og:title" content="%s">\n'
             '<meta property="og:description" content="%s">\n'
             '<meta property="og:image" content="%s">\n'
+            '<meta property="og:image:width" content="%d">\n'
+            '<meta property="og:image:height" content="%d">\n'
+            '<meta property="og:image:alt" content="%s">\n'
             '<meta property="og:url" content="%s">\n'
             '<meta name="twitter:card" content="summary_large_image">\n'
-            % (e(descricao), e(titulo), e(descricao), SITE + imagem, SITE + caminho))
+            % (e(descricao), e(titulo), e(descricao), SITE + imagem, tamanho[0], tamanho[1], e(titulo), SITE + caminho))
+
+
+def documento(meta, html, antes_do_corpo=""):
+    """Página completa com <head> e <body> explícitos (leitores de prévia de link exigem o <head>).
+    Tudo antes do cabeçalho da página (title, meta, fontes, style) vai para o <head>."""
+    i = html.index('<header class="band strip">')
+    # charset e viewport já vão no topo; as cópias da página (e a meta só do claude.ai) saem
+    cabeca = re.sub(r'<meta (charset="utf-8"|name="viewport"[^>]*|name="claude:[^>]*)>\n?', "", html[:i]).strip()
+    return ('<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            + meta + cabeca + '\n</head>\n<body>\n' + antes_do_corpo + html[i:].rstrip() + '\n</body>\n</html>\n')
 
 CASOS = [
     {"n": "01", "pasta": "01-dre", "titulo": "DRE comparativo", "area": "fin",
@@ -127,12 +143,8 @@ def main():
         assert origem.exists(), origem
         assert mini.exists(), (mini, "rode node capturar_miniaturas.js")
         html = origem.read_text(encoding="utf-8")
-        i = html.index('<header class="band strip">')
-        html = ('<!doctype html>\n<html lang="pt-BR">\n<meta charset="utf-8">\n'
-                '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-                + og("Caso %s · %s · Portfólio de BI" % (c["n"], c["titulo"]), c["problema"],
-                     "img/caso-%s.jpg" % c["n"], "casos/%s/" % c["pasta"])
-                + html[:i] + VOLTA + html[i:])
+        html = documento(og("Caso %s · %s · Portfólio de BI" % (c["n"], c["titulo"]), c["problema"],
+                            "img/caso-%s.jpg" % c["n"], (1280, 800), "casos/%s/" % c["pasta"]), html, VOLTA)
         destino = DIST / "casos" / c["pasta"] / "index.html"
         destino.parent.mkdir(parents=True)
         destino.write_text(html, encoding="utf-8")
@@ -149,15 +161,13 @@ def main():
     html = ((AQUI / "index.src.html").read_text(encoding="utf-8").replace("/*DADOS*/null", texto)
             .replace("/*DICA_CSS*/", (comum / "dica.css").read_text(encoding="utf-8"))
             .replace("/*DICA_JS*/", (comum / "dica.js").read_text(encoding="utf-8")))
-    capa = "img/capa.jpg" if (AQUI / "img" / "capa.jpg").exists() else "img/caso-05.jpg"
+    capa, tam = ("img/capa.jpg", (1200, 627)) if (AQUI / "img" / "capa.jpg").exists() else ("img/caso-05.jpg", (1280, 800))
     if capa == "img/capa.jpg":
         shutil.copy(AQUI / "img" / "capa.jpg", DIST / "img" / "capa.jpg")
-    (DIST / "index.html").write_text(
-        '<!doctype html>\n<html lang="pt-BR">\n<meta charset="utf-8">\n'
-        + og("Portfólio de BI · Bruno Joaquim",
-             "8 problemas escondidos numa rede de moda fictícia. 5 painéis de BI, com SQL e Python, que acham todos.",
-             capa, "")
-        + html, encoding="utf-8")
+    (DIST / "index.html").write_text(documento(
+        og("Portfólio de BI · Bruno Joaquim",
+           "8 problemas escondidos numa rede de moda fictícia. 5 painéis de BI, com SQL e Python, que acham todos.",
+           capa, tam, ""), html), encoding="utf-8")
     (DIST / ".nojekyll").write_text("", encoding="utf-8")
     dados["links"] = "artifact"
     dados["casos"] = [dict(c, artifact="https://claude.ai/artifact/" + ARTIFACTS[c["n"]]) for c in CASOS]
