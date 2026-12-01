@@ -28,6 +28,8 @@ DIST = RAIZ / "docs"
 ARTIFACT = AQUI / "artifact" / "index.html"
 REPO = "https://github.com/Bruno03j/portfolio"
 SITE = "https://bruno03j.github.io/portfolio/"
+# contatos mostrados na página (None = não aparece)
+CONTATO = {"linkedin": "https://www.linkedin.com/in/bruno03joaquim/", "email": None, "curriculo": None}
 
 
 def og(titulo, descricao, imagem, tamanho, caminho):
@@ -153,7 +155,7 @@ def main():
     dados = {
         "empresa": gab["empresa"], "seed": gab["seed"], "periodo": gab["periodo"], "linhas": gab["linhas"],
         "eventos": [{"id": e["id"], "titulo": e["titulo"], "o_que": e["o_que_aconteceu"]} for e in gab["eventos"]],
-        "casos": CASOS, "repo": REPO,
+        "casos": CASOS, "repo": REPO, "contato": CONTATO,
         "pares": [{"caso": n, "ev": ev, "txt": preencher(t, eventos)} for (n, ev), t in PARES.items()],
     }
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
