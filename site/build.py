@@ -87,6 +87,11 @@ CASOS = [
      "construi": "O release trimestral gerado da base, no formato de Inditex, H&M, Gap, Uniqlo, Renner e C&A: manchete e mensagem escritas a partir dos números, ponte de margem e EBITDA ajustado.",
      "conferencia": "A receita bate com a DRE em 234 combinações de loja e mês, e a manchete da página bate com a consulta SQL em todos os trimestres.",
      "ferramentas": ["SQL", "Python", "JavaScript", "HTML e CSS"]},
+    {"n": "06", "pasta": "06-powerbi", "titulo": "DRE em Power BI", "area": "fin",
+     "problema": "Vaga de analista financeiro e de controladoria pede Power BI pelo nome. Faltava o mesmo trabalho da DRE na ferramenta do dia a dia.",
+     "construi": "Projeto Power BI em formato PBIP: Power Query lendo os CSVs, modelo estrela, 27 medidas DAX (DRE, ano anterior, EBITDA ajustado, vendas mesmas lojas) e relatório em 3 páginas.",
+     "conferencia": "Os arquivos do relatório passam nos esquemas oficiais da Microsoft, e os números esperados saem de SQL e batem com o release do caso 05.",
+     "ferramentas": ["Power BI", "DAX", "Power Query", "SQL", "Python"]},
 ]
 
 # como cada caso mostra cada evento (o texto usa os dados do gabarito)
@@ -106,10 +111,13 @@ PARES = {
     ("05", "E1"): "As vendas mesmas lojas separam o crescimento da {E1.loja} do crescimento da rede.",
     ("05", "E2"): "A reforma da {E2.loja} sai do EBITDA ajustado do 1T26 como item não recorrente.",
     ("05", "E5"): "O aluguel em dobro da {E5.loja} sai do EBITDA ajustado do 2T26.",
+    ("06", "E1"): "A medida de vendas mesmas lojas só conta a {E1.loja} um ano depois da abertura.",
+    ("06", "E2"): "O Power Query marca a reforma da {E2.loja} como não recorrente, e a medida tira do EBITDA ajustado.",
+    ("06", "E5"): "O Power Query numera as vezes que cada documento aparece: o {E5.documento} da {E5.loja} sai do ajustado.",
 }
 
 # cada caso publicado como artifact próprio (usado em dist/index-artifact.html)
-ARTIFACTS = {'01': 'QRcZLRHwrWU6hfEN7o6wdz', '02': 'Je59CUQAVeshbEyquPictF', '03': 'TLZ443YNFyX1sEdh3LvnR3', '04': 'GcLAZVwcL8khx8Ac9QYsFN', '05': 'KKhmkA8Zg9bQ8sZ9cEuq9M'}
+ARTIFACTS = {'06': '9CbZw4jiZZX547WZqZ9vwi', '01': 'QRcZLRHwrWU6hfEN7o6wdz', '02': 'Je59CUQAVeshbEyquPictF', '03': 'TLZ443YNFyX1sEdh3LvnR3', '04': 'GcLAZVwcL8khx8Ac9QYsFN', '05': 'KKhmkA8Zg9bQ8sZ9cEuq9M'}
 
 VOLTA = ('<a href="../../index.html" style="display:block;background:#0b1a66;color:#fff;font:600 16px/1.4 Inter,system-ui,sans-serif;'
          'padding:10px max(5vw,16px);text-decoration:none">← Portfólio: todos os casos</a>\n')

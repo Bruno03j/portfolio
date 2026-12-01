@@ -1,0 +1,33 @@
+{
+  "name": "Arvoredo",
+  "dataColors": [
+    "#1240E0",
+    "#E0115F",
+    "#08703A",
+    "#B8202A",
+    "#7A5AF8",
+    "#0B8FA8",
+    "#C77700",
+    "#4B5563"
+  ],
+  "foreground": "#0B0F1A",
+  "background": "#FFFFFF",
+  "tableAccent": "#1240E0",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#0B0F1A"
+    },
+    "title": {
+      "fontFace": "Segoe UI",
+      "fontSize": 14,
+      "color": "#0B0F1A"
+    },
+    "callout": {
+      "fontFace": "Segoe UI",
+      "fontSize": 26,
+      "color": "#1240E0"
+    }
+  }
+}

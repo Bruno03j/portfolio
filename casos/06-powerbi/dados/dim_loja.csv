@@ -1,0 +1,11 @@
+﻿id_loja;nome;cidade;uf;tipo;area_m2;data_abertura
+L01;São Paulo Shopping;São Paulo;SP;shopping;120;2014-04-10
+L02;São Paulo Centro;São Paulo;SP;rua;95;2012-09-03
+L03;Campinas Shopping;Campinas;SP;shopping;110;2016-11-18
+L04;Campinas Centro;Campinas;SP;rua;80;2013-05-06
+L05;Ribeirão Preto Shopping;Ribeirão Preto;SP;shopping;100;2018-03-22
+L06;Sorocaba Shopping;Sorocaba;SP;shopping;95;2019-08-15
+L07;Santos Shopping;Santos;SP;shopping;100;2017-10-05
+L08;São José dos Campos Shopping;São José dos Campos;SP;shopping;90;2021-04-29
+L09;Jundiaí Centro;Jundiaí;SP;rua;70;2020-02-10
+L10;Piracicaba Shopping;Piracicaba;SP;shopping;85;2025-07-12

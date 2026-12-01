@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Arvoredo Moda · DRE"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a0d21fce-7344-5414-9dff-b2db56a9af40"
+  }
+}

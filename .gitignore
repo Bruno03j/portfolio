@@ -1,4 +1,4 @@
-dados/
+/dados/
 __pycache__/
 *.pyc
 .venv/
@@ -7,3 +7,6 @@ CLAUDE.md
 site/artifact/
 site/dist/
 casos/*/index.html
+# Power BI Desktop: configurações locais e cache
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

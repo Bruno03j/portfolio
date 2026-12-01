@@ -105,8 +105,9 @@ sobre esse banco.
 
 ## Casos
 
-Cada caso tem `painel.src.html` e `build.py`; `python -I build.py` grava um
-`index.html` autocontido.
+Os casos 01 a 05 têm `painel.src.html` e `build.py`; `python -I build.py` grava um
+`index.html` autocontido. O caso 06 tem `gerar_pbip.py`, que grava o projeto Power BI
+e a página do caso (ver `casos/06-powerbi/README.md`).
 
 | Caso | Pasta | O que mostra |
 |---|---|---|
@@ -115,6 +116,7 @@ Cada caso tem `painel.src.html` e `build.py`; `python -I build.py` grava um
 | 03 | `casos/03-estoque` | Cobertura, ruptura, transferências sugeridas e outlet |
 | 04 | `casos/04-compras` | Plano de compras (OTB) por categoria e grade, em SQL |
 | 05 | `casos/05-release` | Release de resultados trimestral no formato das grandes varejistas |
+| 06 | `casos/06-powerbi` | DRE em Power BI: projeto PBIP com Power Query, modelo estrela, 27 medidas DAX e 3 páginas |
 
 O caso 05 confere no build que a receita de vendas é igual à conta 1.1 da DRE
 em cada loja × mês e que a consulta de manchete (`sql/05_manchete.sql`) bate com

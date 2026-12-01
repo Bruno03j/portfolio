@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Arvoredo Moda · DRE"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a5c25f63-2cd9-5d24-9121-1bbce69703e2"
+  }
+}

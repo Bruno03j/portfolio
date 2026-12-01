@@ -1,0 +1,16 @@
+﻿codigo_conta;conta;grupo;ordem_grupo;ordem_conta
+1.1;Receita bruta de vendas;Receita bruta;1;1
+1.2;Devoluções de vendas;Deduções;2;2
+1.3;Impostos sobre vendas;Deduções;2;3
+2.1;Custo das mercadorias vendidas;CMV;3;4
+3.1;Salários;Pessoal;4;5
+3.2;Comissões;Pessoal;4;6
+3.3;Encargos sociais;Pessoal;4;7
+3.4;Benefícios;Pessoal;4;8
+4.1;Aluguel;Ocupação;5;9
+4.2;Condomínio e fundo de promoção;Ocupação;5;10
+4.3;Energia elétrica;Ocupação;5;11
+5.1;Taxas de cartão;Comerciais;6;12
+5.2;Marketing local;Comerciais;6;13
+6.1;Rateio administrativo da sede;Administrativas;7;14
+6.2;Manutenção e reformas;Administrativas;7;15

@@ -1,0 +1,214 @@
+<title>DRE em Power BI · Arvoredo Moda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: caso de portfólio para vaga de analista financeiro/controladoria/BI
+   IDEA a planta do relatório: as 3 páginas do Power BI desenhadas a partir das posições reais dos visuais no PBIR
+   PICTURE a página DRE em escala, com cada visual no lugar e com o nome que tem no relatório
+   COLOUR branco, tinta preta, faixa cobalto #1240e0 como nos outros casos
+   TYPE Space Grotesk nos títulos + Inter no texto
+   LAYOUT faixa com título e números; planta grande com abas das 3 páginas; modelo, medidas e conferência abaixo */
+:root{color-scheme:light dark;--bg:var(--color-bg,light-dark(#ffffff,#0a0d18));--ink:var(--color-fg,light-dark(#0b0f1a,#f2f4fa));--panel:var(--color-panel,light-dark(#eef2ff,#141a2e));--line:var(--color-border-line,light-dark(#b9c4e8,#34406a));--acc:light-dark(#1240e0,#8aa6ff);--ok:var(--color-ok,light-dark(#08703a,#4cc77a));--strip:#1240e0;--sans:var(--font-anthropic-sans,"Inter",system-ui,sans-serif)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",var(--sans);letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,3.8vw,46px);line-height:1.08;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(24px,2.5vw,30px);line-height:1.15;font-weight:600;margin-bottom:6px}
+h3{font-size:20px;margin:18px 0 6px}
+p{margin:0 0 12px}
+a{color:inherit}
+.band{padding-block:clamp(24px,3.2vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.strip{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
+.strip .meta{font-size:16px;margin-bottom:10px}
+.strip .sub{font-size:18px;margin:14px 0 0;max-width:60em}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;margin-top:22px}
+.nums div{border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:10px 14px}
+.nums b{display:block;font-family:"Space Grotesk",var(--sans);font-size:32px;line-height:1.1}
+.nums span{font-size:15px}
+.filtros{background:var(--panel);border-bottom:1px solid var(--line);padding-block:14px}
+.filtros .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.rotf{font-size:16px;font-weight:700}
+button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tn-sec{border-bottom:1px solid var(--line)}
+.mostrando{font-size:16px;font-weight:600;margin:2px 0 16px}
+.legenda,.fonte{font-size:15px;margin:14px 0 0}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 20px}
+.fonte{border-top:1px solid var(--line);padding-top:8px}
+.planta-rola{overflow-x:auto;border-radius:10px}
+.planta{position:relative;width:100%;min-width:900px;aspect-ratio:16/9;background:#eef2ff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.vis{position:absolute;border:1.5px solid #9fb0e8;background:#fff;border-radius:6px;color:#0b0f1a;font-size:clamp(12px,1.05vw,14px);line-height:1.25;padding:.35em .5em;overflow:hidden}
+.vis b{display:block;font-weight:700}
+.vis i{font-style:normal;color:#1240e0;font-weight:700}
+.vis.textbox{background:transparent;border-style:dashed}
+.vis.slicer{background:#f6f8ff}
+.vis.card{border-color:#1240e0}
+.vis.card i{font-size:1.3em}
+.descr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 32px;margin-top:16px}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 40px;align-items:start}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{background:var(--panel)}
+.modelo{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.4fr) minmax(0,3fr) minmax(0,1.4fr) minmax(0,3fr);gap:10px;align-items:center}
+.modelo .c3{grid-column:3}
+.modelo .apoio{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.vis ul{margin:.3em 0 0;padding-left:1.1em}
+.vis li{margin:0}
+.tb{border:1.5px solid var(--line);border-radius:8px;background:var(--panel);padding:10px 12px;font-size:15px}
+.tb b{display:block;font-family:"Space Grotesk",var(--sans);font-size:18px}
+.tb.fato{border-color:var(--acc);border-width:2.5px}
+.lig{font-size:15px;text-align:center;font-weight:700;color:var(--acc);line-height:1.3}
+details{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-top:10px}
+summary{cursor:pointer;padding:10px 14px;font-weight:700;min-height:44px;display:flex;align-items:center}
+pre{margin:0;overflow-x:auto;padding:12px 14px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.5;background:var(--bg)}
+code{font-family:Consolas,"Cascadia Mono",monospace}
+ol.passos{margin:0;padding-left:22px}
+ol.passos li{margin-bottom:8px}
+.ok{color:var(--ok);font-weight:700}
+footer{font-size:15px}
+@media(max-width:760px){.descr,.duas{grid-template-columns:minmax(0,1fr)}.modelo{grid-template-columns:minmax(0,1fr)}.modelo>div{grid-area:auto!important}.modelo .apoio{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}table{font-size:14px}th,td{padding:6px 6px}.nums b{font-size:26px}}
+</style>
+
+<header class="band strip">
+  <div class="wrap">
+    <div class="meta">Caso 06 do portfólio de BI · Arvoredo Moda, rede fictícia de moda com 10 lojas</div>
+    <h1>A DRE da rede em Power BI: modelo, DAX e relatório em 3 páginas</h1>
+    <p class="sub">O mesmo resultado dos casos 01 e 05, agora no Power BI: modelo estrela, Power Query lendo os CSVs do GitHub, medidas DAX para DRE, ano anterior, EBITDA ajustado e vendas mesmas lojas. O projeto está em formato PBIP: texto versionado no Git, que abre direto no Power BI Desktop.</p>
+    <div class="nums" id="nums"></div>
+  </div>
+</header>
+
+<nav class="filtros band" aria-label="Filtros">
+  <div class="wrap"><span class="rotf">Página do relatório:</span><div id="abas" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
+</nav>
+
+<main class="tn-aba">
+  <section class="band tn-sec" id="s-planta">
+    <div class="wrap">
+      <h2 id="planta-tit"></h2>
+      <div class="mostrando" id="m-planta"></div>
+      <div class="planta-rola"><div class="planta" id="planta" role="img"></div></div>
+      <div class="descr" id="descr"></div>
+      <p class="legenda"><span>Caixa azul: cartão</span><span>Caixa clara: segmentação (filtro da página)</span><span>Tracejado: texto</span><span>Em azul, o campo ou a medida de cada visual</span><span>No celular, arraste a planta para os lados</span></p>
+      <p class="fonte">Fonte: posições e campos lidos dos arquivos <code>visual.json</code> do relatório (formato PBIR), na escala 1280 × 720 do Power BI.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-modelo">
+    <div class="wrap">
+      <h2>Modelo estrela</h2>
+      <div class="mostrando" id="m-modelo"></div>
+      <div class="modelo" id="modelo"></div>
+      <p class="legenda"><span>Borda grossa: tabela fato (lançamentos)</span><span>Seta: relacionamento muitos-para-um, da fato para a dimensão</span><span>Embaixo: tabelas de apoio, sem relacionamento</span></p>
+      <p class="fonte">Fonte: <code>model.bim</code> do projeto. Power Query marca os itens não recorrentes: histórico de reforma ou documento que aparece pela 2ª vez.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-medidas">
+    <div class="wrap">
+      <h2>Medidas DAX</h2>
+      <div class="mostrando" id="m-medidas"></div>
+      <div id="medidas"></div>
+      <p class="fonte">Fonte: arquivo <code>medidas.dax</code>, gerado do mesmo modelo. A variação usa o valor absoluto do ano anterior, então ▲ significa melhor também nas linhas de custo.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-conferencia">
+    <div class="wrap">
+      <h2>Conferência: o que o relatório tem de mostrar</h2>
+      <div class="mostrando" id="m-conf"></div>
+      <div class="scroll"><table id="conf"></table></div>
+      <p class="legenda"><span class="ok">✔ os trimestres batem com o release do caso 05</span><span>Var. %: contra o mesmo período de 2025</span></p>
+      <p class="fonte">Fonte: consulta SQL sobre a mesma base (arquivo <code>numeros_esperados.md</code>), com as mesmas regras das medidas DAX.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="s-abrir">
+    <div class="wrap duas">
+      <div>
+        <h2>Como abrir</h2>
+        <div class="mostrando">Mostrando: passos para quem tem o Power BI Desktop</div>
+        <ol class="passos">
+          <li>Baixe a pasta <a id="link-pasta" href="#">casos/06-powerbi</a> do GitHub.</li>
+          <li>Abra <code>ArvoredoDRE.pbip</code> no Power BI Desktop.</li>
+          <li>Na primeira atualização, escolha acesso <b>Anônimo</b> para o GitHub: os CSVs são públicos.</li>
+          <li>Confira os cartões com a tabela de conferência acima.</li>
+        </ol>
+        <p class="fonte">Fonte: README da pasta do caso.</p>
+      </div>
+      <div>
+        <h2>O caso</h2>
+        <div class="mostrando">Mostrando: problema, solução e validação</div>
+        <p><b>Problema.</b> Vaga de analista financeiro e de controladoria pede Power BI pelo nome. Os outros casos são páginas web; faltava o mesmo trabalho na ferramenta do dia a dia.</p>
+        <p><b>O que construí.</b> O projeto inteiro em texto: Power Query, modelo, 27 medidas e 3 páginas, gerado por um script e versionado no Git.</p>
+        <p><b>Como validei.</b> Os 37 arquivos do relatório passam nos esquemas oficiais da Microsoft, e os números esperados saem de SQL independente.</p>
+        <p class="fonte">Fonte: <code>gerar_pbip.py</code> e o validador de esquemas.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band"><div class="wrap">Dados fictícios, gerados por <code>gerar_base.py</code> (seed 2026). A Arvoredo Moda não existe e nenhum número vem de empresa real.</div></footer>
+
+<script>
+{
+const D = /*DADOS*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S = {p: D.paginas[0].nome};
+try { const h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith('{')) S = {...S, ...JSON.parse(h)}; } catch (e) {}
+if (!D.paginas.some(p => p.nome === S.p)) S.p = D.paginas[0].nome;
+const TIPO = {textbox: 'Texto', slicer: 'Segmentação', card: 'Cartão', pivotTable: 'Matriz', tableEx: 'Tabela', lineChart: 'Gráfico de linhas', clusteredBarChart: 'Gráfico de barras'};
+const ano = D.conf[0];
+
+$('nums').innerHTML = [[D.n_medidas, 'medidas DAX'], [D.n_tabelas, 'tabelas no modelo'], [D.paginas.length, 'páginas'], [D.n_visuais, 'visuais'], [ano.ebitda_aj, 'EBITDA ajustado 2026']]
+  .map(([v, t]) => `<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('');
+
+function desenhar() {
+  const pg = D.paginas.find(p => p.nome === S.p);
+  $('abas').innerHTML = D.paginas.map(p => `<button type="button" data-p="${p.nome}" aria-pressed="${p.nome === S.p}">${esc(p.titulo)}</button>`).join('');
+  $('planta-tit').textContent = `Página “${pg.titulo}”: ${pg.resumo}`;
+  const most = `Mostrando: página ${pg.titulo} do relatório · ${pg.visuais.length} visuais · ano 2026`;
+  $('m-planta').textContent = most;
+  $('m-modelo').textContent = 'Mostrando: o modelo inteiro (vale para as 3 páginas)';
+  $('m-medidas').textContent = `Mostrando: as ${D.n_medidas} medidas, por pasta do modelo`;
+  $('m-conf').textContent = 'Mostrando: rede inteira, ano de 2026 e cada trimestre, contra 2025';
+  $('planta').setAttribute('aria-label', `Planta da página ${pg.titulo} com ${pg.visuais.length} visuais`);
+  $('planta').innerHTML = pg.visuais.map(v => `<div class="vis ${v.tipo}" style="left:${100 * v.x / 1280}%;top:${100 * v.y / 720}%;width:${100 * v.w / 1280}%;height:${100 * v.h / 720}%"><b>${esc(v.titulo || TIPO[v.tipo] || v.tipo)}</b>${v.campos.length ? `<i>${esc(v.campos.join(' · '))}</i>` : ''}${v.linhas ? `<ul>${v.linhas.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</div>`).join('');
+  $('descr').innerHTML = pg.textos.map(t => `<p>${esc(t)}</p>`).join('');
+  try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(S))); } catch (e) {}
+}
+$('abas').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) { S.p = b.dataset.p; desenhar(); } });
+
+// modelo: fato no centro, dimensões ao redor
+const T = Object.fromEntries(D.tabelas.map(t => [t.nome, t]));
+const caixa = (n, cls) => `<div class="tb ${cls || ''}"><b>${esc(n)}</b>${esc(T[n].descr)}<br>${esc(T[n].linhas)} linhas</div>`;
+const em = (area, html) => `<div style="grid-area:${area}">${html}</div>`;
+$('modelo').innerHTML = em('1/3', caixa('dim_calendario')) + em('2/3', '<div class="lig">↑ data da competência = data</div>')
+  + em('3/1', caixa('dim_conta')) + em('3/2', '<div class="lig">← código da conta</div>') + em('3/3', caixa('fato_lancamento', 'fato'))
+  + em('3/4', '<div class="lig">código da loja →</div>') + em('3/5', caixa('dim_loja'))
+  + `<div class="apoio" style="grid-area:4/1/5/6">${caixa('Linhas DRE')}${caixa('Medidas')}</div>`;
+
+$('medidas').innerHTML = [...new Set(D.medidas.map(m => m.pasta))].map(p => {
+  const ms = D.medidas.filter(m => m.pasta === p);
+  return `<details${p.startsWith('5') ? ' open' : ''}><summary>▸ ${esc(p.replace(/^\d /, ''))} · ${ms.length} medidas</summary><pre><code>${ms.map(m => `${esc(m.nome)} =\n${esc(m.expr)}`).join('\n\n')}</code></pre></details>`;
+}).join('');
+
+$('conf').innerHTML = '<thead><tr><th>Período</th><th>Receita líquida</th><th>Var. %</th><th>Margem bruta</th><th>EBITDA reportado</th><th>EBITDA ajustado</th><th>Margem EBITDA aj.</th><th>Mesmas lojas</th></tr></thead><tbody>'
+  + D.conf.map(r => `<tr><td>${esc(r.periodo)}</td><td>${esc(r.rl)}</td><td>${esc(r.var)}</td><td>${esc(r.mb)}</td><td>${esc(r.ebitda)}</td><td><b>${esc(r.ebitda_aj)}</b></td><td>${esc(r.mea)}</td><td>${esc(r.sss)}</td></tr>`).join('') + '</tbody>';
+$('link-pasta').href = D.pasta_github;
+window.__tnDesenhar = desenhar;
+desenhar();
+}
+</script>

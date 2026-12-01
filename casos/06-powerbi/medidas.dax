@@ -1,0 +1,149 @@
+-- 1 Base
+[Valor] =
+SUM ( fato_lancamento[valor] )
+
+-- 1 Base
+[Receita bruta] =
+CALCULATE ( [Valor], dim_conta[grupo] = "Receita bruta" )
+
+-- 1 Base
+[Deduções] =
+CALCULATE ( [Valor], dim_conta[grupo] = "Deduções" )
+
+-- 1 Base
+[CMV] =
+CALCULATE ( [Valor], dim_conta[grupo] = "CMV" )
+
+-- 1 Base
+[Pessoal] =
+CALCULATE ( [Valor], dim_conta[grupo] = "Pessoal" )
+
+-- 1 Base
+[Ocupação] =
+CALCULATE ( [Valor], dim_conta[grupo] = "Ocupação" )
+
+-- 1 Base
+[Comerciais] =
+CALCULATE ( [Valor], dim_conta[grupo] = "Comerciais" )
+
+-- 1 Base
+[Administrativas] =
+CALCULATE ( [Valor], dim_conta[grupo] = "Administrativas" )
+
+-- 2 DRE
+[Receita líquida] =
+[Receita bruta] + [Deduções]
+
+-- 2 DRE
+[Lucro bruto] =
+[Receita líquida] + [CMV]
+
+-- 2 DRE
+[Despesas operacionais] =
+[Pessoal] + [Ocupação] + [Comerciais] + [Administrativas]
+
+-- 2 DRE
+[EBITDA] =
+[Lucro bruto] + [Despesas operacionais]
+
+-- 2 DRE
+[Não recorrentes] =
+CALCULATE ( [Valor], fato_lancamento[nao_recorrente] = TRUE () )
+
+-- 2 DRE
+[EBITDA ajustado] =
+[EBITDA] - [Não recorrentes]
+
+-- 2 DRE
+[Margem bruta %] =
+DIVIDE ( [Lucro bruto], [Receita líquida] )
+
+-- 2 DRE
+[Margem EBITDA ajustada %] =
+DIVIDE ( [EBITDA ajustado], [Receita líquida] )
+
+-- 3 Ano anterior
+[Receita líquida AA] =
+CALCULATE ( [Receita líquida], SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+
+-- 3 Ano anterior
+[Receita líquida Var %] =
+VAR aa = [Receita líquida AA]
+RETURN IF ( NOT ISBLANK ( aa ), DIVIDE ( [Receita líquida] - aa, ABS ( aa ) ) )
+
+-- 3 Ano anterior
+[EBITDA ajustado AA] =
+CALCULATE ( [EBITDA ajustado], SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+
+-- 3 Ano anterior
+[Margem bruta AA %] =
+CALCULATE ( [Margem bruta %], SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+
+-- 4 Mesmas lojas
+[Receita mesmas lojas] =
+-- loja comparável no mês: aberta antes do 1º dia do mesmo mês do ano anterior
+SUMX (
+    VALUES ( dim_calendario[competencia] ),
+    VAR inicio = CALCULATE ( MIN ( dim_calendario[data] ) )
+    VAR corte = EDATE ( inicio, -12 )
+    RETURN
+        CALCULATE (
+            [Receita bruta],
+            FILTER ( ALL ( dim_loja[data_abertura] ), dim_loja[data_abertura] < corte )
+        )
+)
+
+-- 4 Mesmas lojas
+[Receita mesmas lojas AA] =
+-- as mesmas lojas, no mesmo mês do ano anterior
+SUMX (
+    VALUES ( dim_calendario[competencia] ),
+    VAR inicio = CALCULATE ( MIN ( dim_calendario[data] ) )
+    VAR corte = EDATE ( inicio, -12 )
+    VAR fimAA = EOMONTH ( inicio, -12 )
+    RETURN
+        CALCULATE (
+            [Receita bruta],
+            REMOVEFILTERS ( dim_calendario ),
+            FILTER ( ALL ( dim_calendario[data] ), dim_calendario[data] >= corte && dim_calendario[data] <= fimAA ),
+            FILTER ( ALL ( dim_loja[data_abertura] ), dim_loja[data_abertura] < corte )
+        )
+)
+
+-- 4 Mesmas lojas
+[Vendas mesmas lojas %] =
+VAR aa = [Receita mesmas lojas AA]
+RETURN IF ( aa <> 0, DIVIDE ( [Receita mesmas lojas], aa ) - 1 )
+
+-- 5 Linhas da DRE
+[DRE Valor] =
+SWITCH (
+    SELECTEDVALUE ( 'Linhas DRE'[Ordem] ),
+    1, [Receita bruta],
+    2, [Deduções],
+    3, [Receita líquida],
+    4, [CMV],
+    5, [Lucro bruto],
+    6, [Pessoal],
+    7, [Ocupação],
+    8, [Comerciais],
+    9, [Administrativas],
+    10, [EBITDA],
+    11, - [Não recorrentes],
+    12, [EBITDA ajustado]
+)
+
+-- 5 Linhas da DRE
+[DRE Ano anterior] =
+CALCULATE ( [DRE Valor], SAMEPERIODLASTYEAR ( dim_calendario[data] ) )
+
+-- 5 Linhas da DRE
+[DRE Var %] =
+-- sobre o valor absoluto: ▲ é sempre melhor, também nas linhas de custo
+VAR aa = [DRE Ano anterior]
+RETURN IF ( NOT ISBLANK ( aa ) && aa <> 0, DIVIDE ( [DRE Valor] - aa, ABS ( aa ) ) )
+
+-- 5 Linhas da DRE
+[DRE % da receita líquida] =
+DIVIDE ( [DRE Valor], [Receita líquida] )
+

@@ -1,0 +1,770 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "culture": "pt-BR",
+    "sourceQueryCulture": "pt-BR",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "tables": [
+      {
+        "name": "dim_loja",
+        "lineageTag": "8aa1dc58-e73a-5489-875a-56cc56d3ed9a",
+        "columns": [
+          {
+            "name": "id_loja",
+            "dataType": "string",
+            "lineageTag": "a2414e45-1ee8-5dff-8574-53d89f04c8f6",
+            "sourceColumn": "id_loja",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "nome",
+            "dataType": "string",
+            "lineageTag": "deb95bae-85ce-5366-806b-8db66ebc2e41",
+            "sourceColumn": "nome",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cidade",
+            "dataType": "string",
+            "lineageTag": "745ef002-318c-57da-9b41-3a3f667fa746",
+            "sourceColumn": "cidade",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "uf",
+            "dataType": "string",
+            "lineageTag": "76127c24-2c45-5f5f-a2cb-80da02e0e643",
+            "sourceColumn": "uf",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "tipo",
+            "dataType": "string",
+            "lineageTag": "d3d9d41e-5471-50c5-b376-fd58f729fe40",
+            "sourceColumn": "tipo",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "area_m2",
+            "dataType": "int64",
+            "lineageTag": "4687514e-1bca-58c0-8019-fee434e0d543",
+            "sourceColumn": "area_m2",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "data_abertura",
+            "dataType": "dateTime",
+            "lineageTag": "1df6ebc8-bcc4-5a38-bcbb-f248e77350e4",
+            "sourceColumn": "data_abertura",
+            "summarizeBy": "none",
+            "formatString": "dd/mm/yyyy"
+          },
+          {
+            "name": "Loja",
+            "dataType": "string",
+            "lineageTag": "246e8a38-2141-58b4-8067-14055f66ccaf",
+            "sourceColumn": "Loja",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_loja",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/\", [RelativePath = CaminhoDados & \"dim_loja.csv\"]), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+                "    // o arquivo tem BOM: garante o nome da primeira coluna",
+                "    Primeira = Table.RenameColumns(Cabecalho, {{Table.ColumnNames(Cabecalho){0}, \"id_loja\"}}),",
+                "    Tipos = Table.TransformColumnTypes(Primeira, {{\"id_loja\", type text}, {\"nome\", type text}, {\"cidade\", type text}, {\"uf\", type text}, {\"tipo\", type text}, {\"area_m2\", Int64.Type}, {\"data_abertura\", type date}}, \"pt-BR\"),",
+                "    Resultado = Table.AddColumn(Tipos, \"Loja\", each [id_loja] & \" · \" & [nome], type text)",
+                "in",
+                "    Resultado"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "dim_conta",
+        "lineageTag": "6f5b9335-cde3-51b2-a8d3-fb90440ae87d",
+        "columns": [
+          {
+            "name": "codigo_conta",
+            "dataType": "string",
+            "lineageTag": "5ddaf161-8e03-5235-875a-17897b5836ad",
+            "sourceColumn": "codigo_conta",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "conta",
+            "dataType": "string",
+            "lineageTag": "f7c1a6b1-2233-53c7-ac6b-da1b0548d0d6",
+            "sourceColumn": "conta",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "grupo",
+            "dataType": "string",
+            "lineageTag": "df421ae5-1df2-5fc5-9c12-80d1e71c1c3a",
+            "sourceColumn": "grupo",
+            "summarizeBy": "none",
+            "sortByColumn": "ordem_grupo"
+          },
+          {
+            "name": "ordem_grupo",
+            "dataType": "int64",
+            "lineageTag": "c56314fb-49a7-5384-a33c-76d5cf92b571",
+            "sourceColumn": "ordem_grupo",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ordem_conta",
+            "dataType": "int64",
+            "lineageTag": "310a78c3-ff8a-58c3-bc45-5fa48db18fef",
+            "sourceColumn": "ordem_conta",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Conta",
+            "dataType": "string",
+            "lineageTag": "02ebbe3e-ab16-512a-bb64-ea28230e1b50",
+            "sourceColumn": "Conta",
+            "summarizeBy": "none",
+            "sortByColumn": "ordem_conta"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_conta",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/\", [RelativePath = CaminhoDados & \"dim_conta.csv\"]), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+                "    // o arquivo tem BOM: garante o nome da primeira coluna",
+                "    Primeira = Table.RenameColumns(Cabecalho, {{Table.ColumnNames(Cabecalho){0}, \"codigo_conta\"}}),",
+                "    Tipos = Table.TransformColumnTypes(Primeira, {{\"codigo_conta\", type text}, {\"conta\", type text}, {\"grupo\", type text}, {\"ordem_grupo\", Int64.Type}, {\"ordem_conta\", Int64.Type}}, \"pt-BR\"),",
+                "    Resultado = Table.AddColumn(Tipos, \"Conta\", each [codigo_conta] & \" \" & [conta], type text)",
+                "in",
+                "    Resultado"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "dim_calendario",
+        "lineageTag": "386b0477-513e-57d1-8d78-d660c5b32001",
+        "columns": [
+          {
+            "name": "data",
+            "dataType": "dateTime",
+            "lineageTag": "e0c584e1-09cf-54d0-bf3b-60cb33a3b54e",
+            "sourceColumn": "data",
+            "summarizeBy": "none",
+            "isKey": true,
+            "formatString": "dd/mm/yyyy"
+          },
+          {
+            "name": "ano",
+            "dataType": "int64",
+            "lineageTag": "ed37d6f7-78b9-5920-aa02-92730ebbb165",
+            "sourceColumn": "ano",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "mes",
+            "dataType": "int64",
+            "lineageTag": "18b48300-d098-5cdf-b1f9-d8c6058218c6",
+            "sourceColumn": "mes",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "nome_mes",
+            "dataType": "string",
+            "lineageTag": "57804731-f77d-51e1-9dc8-49b6ca503ca0",
+            "sourceColumn": "nome_mes",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "competencia",
+            "dataType": "string",
+            "lineageTag": "085df4e0-2188-530a-9ef3-9119945c98f6",
+            "sourceColumn": "competencia",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "trimestre",
+            "dataType": "int64",
+            "lineageTag": "507d4cd5-e729-5760-bba4-17e46271fbaf",
+            "sourceColumn": "trimestre",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "dia",
+            "dataType": "int64",
+            "lineageTag": "8c9ce831-a61c-5c47-990d-89a00b66711d",
+            "sourceColumn": "dia",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "dia_semana",
+            "dataType": "string",
+            "lineageTag": "72b01229-8e69-575d-8c08-bed27ed271fc",
+            "sourceColumn": "dia_semana",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "semana_inicio",
+            "dataType": "dateTime",
+            "lineageTag": "f2353fb3-71b6-5c83-ac97-788bc0421bce",
+            "sourceColumn": "semana_inicio",
+            "summarizeBy": "none",
+            "formatString": "dd/mm/yyyy"
+          },
+          {
+            "name": "semana_fim",
+            "dataType": "dateTime",
+            "lineageTag": "c165e587-a154-57b1-ae2d-d2edb1601de0",
+            "sourceColumn": "semana_fim",
+            "summarizeBy": "none",
+            "formatString": "dd/mm/yyyy"
+          },
+          {
+            "name": "feriado",
+            "dataType": "string",
+            "lineageTag": "29e5df43-e156-5859-8292-fe9f8935d07c",
+            "sourceColumn": "feriado",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "evento",
+            "dataType": "string",
+            "lineageTag": "b3d38c20-c9ea-5175-ba10-1088b7807ddb",
+            "sourceColumn": "evento",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Mês",
+            "dataType": "string",
+            "lineageTag": "5e841b29-b955-5d9f-94ea-7bc3614b950b",
+            "sourceColumn": "Mês",
+            "summarizeBy": "none",
+            "sortByColumn": "MesNum"
+          },
+          {
+            "name": "MesNum",
+            "dataType": "int64",
+            "lineageTag": "f8bcc9f1-46ca-5614-96bd-a3f5a57e4391",
+            "sourceColumn": "MesNum",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Trimestre",
+            "dataType": "string",
+            "lineageTag": "e83d355d-6439-5d85-97c2-fd60db354b1a",
+            "sourceColumn": "Trimestre",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_calendario",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/\", [RelativePath = CaminhoDados & \"dim_calendario.csv\"]), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+                "    // o arquivo tem BOM: garante o nome da primeira coluna",
+                "    Primeira = Table.RenameColumns(Cabecalho, {{Table.ColumnNames(Cabecalho){0}, \"data\"}}),",
+                "    Tipos = Table.TransformColumnTypes(Primeira, {{\"data\", type date}, {\"ano\", Int64.Type}, {\"mes\", Int64.Type}, {\"nome_mes\", type text}, {\"competencia\", type text}, {\"trimestre\", Int64.Type}, {\"dia\", Int64.Type}, {\"dia_semana\", type text}, {\"semana_inicio\", type date}, {\"semana_fim\", type date}, {\"feriado\", type text}, {\"evento\", type text}}, \"pt-BR\"),",
+                "    Mes = Table.AddColumn(Tipos, \"Mês\", each [nome_mes] & \"/\" & Text.End(Text.From([ano]), 2), type text),\n    MesNum = Table.AddColumn(Mes, \"MesNum\", each [ano] * 100 + [mes], Int64.Type),\n    Resultado = Table.AddColumn(MesNum, \"Trimestre\", each Text.From([trimestre]) & \"º tri\", type text)",
+                "in",
+                "    Resultado"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ],
+        "dataCategory": "Time"
+      },
+      {
+        "name": "fato_lancamento",
+        "lineageTag": "d3c9b043-e67b-5b67-a993-c1304b7ec6e6",
+        "columns": [
+          {
+            "name": "id_lancamento",
+            "dataType": "int64",
+            "lineageTag": "acf56477-e3c0-5ac1-8e59-1e39aca5a82a",
+            "sourceColumn": "id_lancamento",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "data",
+            "dataType": "dateTime",
+            "lineageTag": "e0c584e1-09cf-54d0-bf3b-60cb33a3b54e",
+            "sourceColumn": "data",
+            "summarizeBy": "none",
+            "formatString": "dd/mm/yyyy"
+          },
+          {
+            "name": "competencia",
+            "dataType": "string",
+            "lineageTag": "085df4e0-2188-530a-9ef3-9119945c98f6",
+            "sourceColumn": "competencia",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "id_loja",
+            "dataType": "string",
+            "lineageTag": "a2414e45-1ee8-5dff-8574-53d89f04c8f6",
+            "sourceColumn": "id_loja",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "codigo_conta",
+            "dataType": "string",
+            "lineageTag": "5ddaf161-8e03-5235-875a-17897b5836ad",
+            "sourceColumn": "codigo_conta",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "historico",
+            "dataType": "string",
+            "lineageTag": "dcb47a39-2cb8-552d-bb33-35e0ae0ddf94",
+            "sourceColumn": "historico",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "documento",
+            "dataType": "string",
+            "lineageTag": "f9aaa6bd-4edb-588a-8b75-c1eb4382cf02",
+            "sourceColumn": "documento",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "valor",
+            "dataType": "decimal",
+            "lineageTag": "a67911fb-036c-55a7-a4dc-5d4694991607",
+            "sourceColumn": "valor",
+            "summarizeBy": "sum",
+            "formatString": "\"R$\" #,0"
+          },
+          {
+            "name": "data_competencia",
+            "dataType": "dateTime",
+            "lineageTag": "00462b9c-543a-5a28-a00a-b6e36e59116e",
+            "sourceColumn": "data_competencia",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "formatString": "dd/mm/yyyy"
+          },
+          {
+            "name": "vez",
+            "dataType": "int64",
+            "lineageTag": "d8ad540d-1f34-5012-a6ee-bfa7aebd0991",
+            "sourceColumn": "vez",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "nao_recorrente",
+            "dataType": "boolean",
+            "lineageTag": "76873439-2a06-52c4-8b45-ffd8a03b358d",
+            "sourceColumn": "nao_recorrente",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Tipo",
+            "dataType": "string",
+            "lineageTag": "0a793cf3-b9bf-52d3-b5f5-6f7bb1d13180",
+            "sourceColumn": "Tipo",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fato_lancamento",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/\", [RelativePath = CaminhoDados & \"fato_lancamento.csv\"]), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+                "    // o arquivo tem BOM: garante o nome da primeira coluna",
+                "    Primeira = Table.RenameColumns(Cabecalho, {{Table.ColumnNames(Cabecalho){0}, \"id_lancamento\"}}),",
+                "    Tipos = Table.TransformColumnTypes(Primeira, {{\"id_lancamento\", Int64.Type}, {\"data\", type date}, {\"competencia\", type text}, {\"id_loja\", type text}, {\"codigo_conta\", type text}, {\"historico\", type text}, {\"documento\", type text}, {\"valor\", Currency.Type}}, \"pt-BR\"),",
+                "    Competencia = Table.AddColumn(Tipos, \"data_competencia\", each Date.FromText([competencia] & \"-01\"), type date),\n    // vez = quantas vezes o mesmo documento já apareceu (por data e id): da 2ª em diante é lançamento em dobro\n    Ordem = Table.Sort(Competencia, {{\"documento\", Order.Ascending}, {\"data\", Order.Ascending}, {\"id_lancamento\", Order.Ascending}}),\n    Grupos = Table.Group(Ordem, {\"documento\"}, {{\"linhas\", each Table.AddIndexColumn(_, \"vez\", 1, 1, Int64.Type), type table}}),\n    Linhas = Table.ExpandTableColumn(Grupos, \"linhas\", {\"id_lancamento\", \"data\", \"competencia\", \"id_loja\", \"codigo_conta\", \"historico\", \"valor\", \"data_competencia\", \"vez\"}),\n    Tipos2 = Table.TransformColumnTypes(Linhas, {{\"id_lancamento\", Int64.Type}, {\"data\", type date}, {\"competencia\", type text}, {\"id_loja\", type text}, {\"codigo_conta\", type text}, {\"historico\", type text}, {\"documento\", type text}, {\"valor\", Currency.Type}, {\"data_competencia\", type date}, {\"vez\", Int64.Type}}),\n    Reforma = Table.AddColumn(Tipos2, \"nao_recorrente\", each Text.StartsWith([historico], \"Reforma\") or [vez] > 1, type logical),\n    Resultado = Table.AddColumn(Reforma, \"Tipo\", each if Text.StartsWith([historico], \"Reforma\") then \"Não recorrente: reforma da loja\" else if [vez] > 1 then \"Não recorrente: documento lançado em dobro\" else \"Recorrente\", type text)",
+                "in",
+                "    Resultado"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Linhas DRE",
+        "lineageTag": "0abae09c-361f-5a71-89da-b2eac157f052",
+        "columns": [
+          {
+            "name": "Ordem",
+            "dataType": "int64",
+            "lineageTag": "c121ef43-1a39-5961-be6e-31aa02a5d436",
+            "sourceColumn": "Ordem",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Linha",
+            "dataType": "string",
+            "lineageTag": "2cb55cd8-dc50-56f2-9c06-efe3c4a979aa",
+            "sourceColumn": "Linha",
+            "summarizeBy": "none",
+            "sortByColumn": "Ordem"
+          },
+          {
+            "name": "Tipo",
+            "dataType": "string",
+            "lineageTag": "0a793cf3-b9bf-52d3-b5f5-6f7bb1d13180",
+            "sourceColumn": "Tipo",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Linhas DRE",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = #table(type table [Ordem = Int64.Type, Linha = text, Tipo = text], {",
+                "        {1, \"Receita bruta de vendas\", \"valor\"},\n        {2, \"(−) Deduções\", \"valor\"},\n        {3, \"Receita líquida\", \"subtotal\"},\n        {4, \"(−) CMV\", \"valor\"},\n        {5, \"Lucro bruto\", \"subtotal\"},\n        {6, \"(−) Pessoal\", \"valor\"},\n        {7, \"(−) Ocupação\", \"valor\"},\n        {8, \"(−) Comerciais\", \"valor\"},\n        {9, \"(−) Administrativas\", \"valor\"},\n        {10, \"EBITDA reportado\", \"subtotal\"},\n        {11, \"(+) Itens não recorrentes\", \"ajuste\"},\n        {12, \"EBITDA ajustado\", \"subtotal\"}",
+                "    })",
+                "in",
+                "    Fonte"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "Medidas",
+        "lineageTag": "9491faaa-6f55-5d75-be1b-998ef771d8f1",
+        "columns": [
+          {
+            "name": "Placeholder",
+            "dataType": "string",
+            "isHidden": true,
+            "isNameInferred": false,
+            "lineageTag": "db1c751c-69c6-5dae-8c89-60be749024bf",
+            "sourceColumn": "[Placeholder]",
+            "type": "calculatedTableColumn"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Medidas",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": "DATATABLE(\"Placeholder\",STRING,{{\"\"}})"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Valor",
+            "expression": "SUM ( fato_lancamento[valor] )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Base",
+            "lineageTag": "bd79f96e-69c7-5585-a0b4-b10e5abb56bd"
+          },
+          {
+            "name": "Receita bruta",
+            "expression": "CALCULATE ( [Valor], dim_conta[grupo] = \"Receita bruta\" )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Base",
+            "lineageTag": "76ef60c5-3596-547b-8c7e-70a71e2e0698"
+          },
+          {
+            "name": "Deduções",
+            "expression": "CALCULATE ( [Valor], dim_conta[grupo] = \"Deduções\" )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Base",
+            "lineageTag": "3b2a1100-f999-5a61-b63f-5bc5af2ca531"
+          },
+          {
+            "name": "CMV",
+            "expression": "CALCULATE ( [Valor], dim_conta[grupo] = \"CMV\" )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Base",
+            "lineageTag": "1679690a-a8f9-560b-804c-1ab4f11b46a1"
+          },
+          {
+            "name": "Pessoal",
+            "expression": "CALCULATE ( [Valor], dim_conta[grupo] = \"Pessoal\" )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Base",
+            "lineageTag": "7bd347f6-190b-5a4a-ac8e-4f19475d7e74"
+          },
+          {
+            "name": "Ocupação",
+            "expression": "CALCULATE ( [Valor], dim_conta[grupo] = \"Ocupação\" )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Base",
+            "lineageTag": "351625bb-c765-5011-a26a-134001f80271"
+          },
+          {
+            "name": "Comerciais",
+            "expression": "CALCULATE ( [Valor], dim_conta[grupo] = \"Comerciais\" )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Base",
+            "lineageTag": "78c391a4-2a42-5a6d-8f91-61a788259e1c"
+          },
+          {
+            "name": "Administrativas",
+            "expression": "CALCULATE ( [Valor], dim_conta[grupo] = \"Administrativas\" )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Base",
+            "lineageTag": "a1649d93-4106-53bd-ab23-4ba25aeab4a1"
+          },
+          {
+            "name": "Receita líquida",
+            "expression": "[Receita bruta] + [Deduções]",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "2 DRE",
+            "lineageTag": "b05d63ca-f9bb-5df1-84ab-4bb74280cd41"
+          },
+          {
+            "name": "Lucro bruto",
+            "expression": "[Receita líquida] + [CMV]",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "2 DRE",
+            "lineageTag": "4a6a78cc-2dbf-550c-a938-cac9bc51816f"
+          },
+          {
+            "name": "Despesas operacionais",
+            "expression": "[Pessoal] + [Ocupação] + [Comerciais] + [Administrativas]",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "2 DRE",
+            "lineageTag": "a43e668d-b5a2-513f-96be-e2f2e1b3a995"
+          },
+          {
+            "name": "EBITDA",
+            "expression": "[Lucro bruto] + [Despesas operacionais]",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "2 DRE",
+            "lineageTag": "5f0ef54a-a573-5ec4-901e-2d7ab157a19c"
+          },
+          {
+            "name": "Não recorrentes",
+            "expression": "CALCULATE ( [Valor], fato_lancamento[nao_recorrente] = TRUE () )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "2 DRE",
+            "lineageTag": "c6a45394-b2ff-548b-ad11-1e6d642f729f"
+          },
+          {
+            "name": "EBITDA ajustado",
+            "expression": "[EBITDA] - [Não recorrentes]",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "2 DRE",
+            "lineageTag": "c66f757c-9822-586d-9a3b-ff4a0c4c55d3"
+          },
+          {
+            "name": "Margem bruta %",
+            "expression": "DIVIDE ( [Lucro bruto], [Receita líquida] )",
+            "formatString": "0.0%",
+            "displayFolder": "2 DRE",
+            "lineageTag": "a54efac4-4f31-5213-8ce4-f776373a6bbc"
+          },
+          {
+            "name": "Margem EBITDA ajustada %",
+            "expression": "DIVIDE ( [EBITDA ajustado], [Receita líquida] )",
+            "formatString": "0.0%",
+            "displayFolder": "2 DRE",
+            "lineageTag": "246b9f18-d509-5c8c-aa43-006f370e1c99"
+          },
+          {
+            "name": "Receita líquida AA",
+            "expression": "CALCULATE ( [Receita líquida], SAMEPERIODLASTYEAR ( dim_calendario[data] ) )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "3 Ano anterior",
+            "lineageTag": "916834fc-9725-5f38-80af-24536a773e78"
+          },
+          {
+            "name": "Receita líquida Var %",
+            "expression": "VAR aa = [Receita líquida AA]\nRETURN IF ( NOT ISBLANK ( aa ), DIVIDE ( [Receita líquida] - aa, ABS ( aa ) ) )",
+            "formatString": "\"▲ \"0.0%;\"▼ \"0.0%;0.0%",
+            "displayFolder": "3 Ano anterior",
+            "lineageTag": "37af90d3-e509-5f11-800f-a58f1b7dc83f"
+          },
+          {
+            "name": "EBITDA ajustado AA",
+            "expression": "CALCULATE ( [EBITDA ajustado], SAMEPERIODLASTYEAR ( dim_calendario[data] ) )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "3 Ano anterior",
+            "lineageTag": "4072d25e-0bf1-5d85-8767-4a36b2b0e5a8"
+          },
+          {
+            "name": "Margem bruta AA %",
+            "expression": "CALCULATE ( [Margem bruta %], SAMEPERIODLASTYEAR ( dim_calendario[data] ) )",
+            "formatString": "0.0%",
+            "displayFolder": "3 Ano anterior",
+            "lineageTag": "6c500734-d200-52b7-ad13-4ff0217a7c9e"
+          },
+          {
+            "name": "Receita mesmas lojas",
+            "expression": "-- loja comparável no mês: aberta antes do 1º dia do mesmo mês do ano anterior\nSUMX (\n    VALUES ( dim_calendario[competencia] ),\n    VAR inicio = CALCULATE ( MIN ( dim_calendario[data] ) )\n    VAR corte = EDATE ( inicio, -12 )\n    RETURN\n        CALCULATE (\n            [Receita bruta],\n            FILTER ( ALL ( dim_loja[data_abertura] ), dim_loja[data_abertura] < corte )\n        )\n)",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "4 Mesmas lojas",
+            "lineageTag": "1cc631b2-bf42-5647-9da4-3a841c8de00a"
+          },
+          {
+            "name": "Receita mesmas lojas AA",
+            "expression": "-- as mesmas lojas, no mesmo mês do ano anterior\nSUMX (\n    VALUES ( dim_calendario[competencia] ),\n    VAR inicio = CALCULATE ( MIN ( dim_calendario[data] ) )\n    VAR corte = EDATE ( inicio, -12 )\n    VAR fimAA = EOMONTH ( inicio, -12 )\n    RETURN\n        CALCULATE (\n            [Receita bruta],\n            REMOVEFILTERS ( dim_calendario ),\n            FILTER ( ALL ( dim_calendario[data] ), dim_calendario[data] >= corte && dim_calendario[data] <= fimAA ),\n            FILTER ( ALL ( dim_loja[data_abertura] ), dim_loja[data_abertura] < corte )\n        )\n)",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "4 Mesmas lojas",
+            "lineageTag": "8200ea39-93db-5570-b614-52dbc1ed0d9b"
+          },
+          {
+            "name": "Vendas mesmas lojas %",
+            "expression": "VAR aa = [Receita mesmas lojas AA]\nRETURN IF ( aa <> 0, DIVIDE ( [Receita mesmas lojas], aa ) - 1 )",
+            "formatString": "\"▲ \"0.0%;\"▼ \"0.0%;0.0%",
+            "displayFolder": "4 Mesmas lojas",
+            "lineageTag": "f5342ceb-498a-5bf0-b73f-162db0c93b66"
+          },
+          {
+            "name": "DRE Valor",
+            "expression": "SWITCH (\n    SELECTEDVALUE ( 'Linhas DRE'[Ordem] ),\n    1, [Receita bruta],\n    2, [Deduções],\n    3, [Receita líquida],\n    4, [CMV],\n    5, [Lucro bruto],\n    6, [Pessoal],\n    7, [Ocupação],\n    8, [Comerciais],\n    9, [Administrativas],\n    10, [EBITDA],\n    11, - [Não recorrentes],\n    12, [EBITDA ajustado]\n)",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "5 Linhas da DRE",
+            "lineageTag": "335cdccc-17f3-5f95-9f6a-80e3b03dcb58"
+          },
+          {
+            "name": "DRE Ano anterior",
+            "expression": "CALCULATE ( [DRE Valor], SAMEPERIODLASTYEAR ( dim_calendario[data] ) )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "5 Linhas da DRE",
+            "lineageTag": "569b20a9-177e-531b-b748-debbabd3bd58"
+          },
+          {
+            "name": "DRE Var %",
+            "expression": "-- sobre o valor absoluto: ▲ é sempre melhor, também nas linhas de custo\nVAR aa = [DRE Ano anterior]\nRETURN IF ( NOT ISBLANK ( aa ) && aa <> 0, DIVIDE ( [DRE Valor] - aa, ABS ( aa ) ) )",
+            "formatString": "\"▲ \"0.0%;\"▼ \"0.0%;0.0%",
+            "displayFolder": "5 Linhas da DRE",
+            "lineageTag": "08c16f62-d7e4-5006-a72c-b96154e6014d"
+          },
+          {
+            "name": "DRE % da receita líquida",
+            "expression": "DIVIDE ( [DRE Valor], [Receita líquida] )",
+            "formatString": "0.0%",
+            "displayFolder": "5 Linhas da DRE",
+            "lineageTag": "ee2dccb8-ac6d-529e-be59-63e2836e9d92"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "03f39db2-6a53-58a0-a13f-bc1dd7e3dc84",
+        "fromTable": "fato_lancamento",
+        "fromColumn": "data_competencia",
+        "toTable": "dim_calendario",
+        "toColumn": "data"
+      },
+      {
+        "name": "7165a18f-5c19-5f34-8bb0-3d20ac8d700b",
+        "fromTable": "fato_lancamento",
+        "fromColumn": "id_loja",
+        "toTable": "dim_loja",
+        "toColumn": "id_loja"
+      },
+      {
+        "name": "083419cf-59d8-5f06-845f-36f556d4be97",
+        "fromTable": "fato_lancamento",
+        "fromColumn": "codigo_conta",
+        "toTable": "dim_conta",
+        "toColumn": "codigo_conta"
+      }
+    ],
+    "expressions": [
+      {
+        "name": "CaminhoDados",
+        "kind": "m",
+        "lineageTag": "779aad74-c963-5e1f-9782-10b1ccc817ec",
+        "expression": "\"Bruno03j/portfolio/main/casos/06-powerbi/dados/\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"CaminhoDados\", \"dim_loja\", \"dim_conta\", \"dim_calendario\", \"fato_lancamento\", \"Linhas DRE\"]"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ]
+  }
+}
