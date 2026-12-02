@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Série Do artigo à planilha · Bruno Joaquim</title>
+<meta name="description" content="Um estudo acadêmico por semana, testado em dados públicos, com planilha para conferir.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Portfólio de BI · Bruno Joaquim">
+<meta property="og:title" content="Série Do artigo à planilha · Bruno Joaquim">
+<meta property="og:description" content="Um estudo acadêmico por semana, testado em dados públicos, com planilha para conferir.">
+<meta property="og:image" content="https://bruno03j.github.io/portfolio/serie/01-benford/img/capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
+<meta property="og:image:alt" content="Série Do artigo à planilha · Bruno Joaquim">
+<meta property="og:url" content="https://bruno03j.github.io/portfolio/serie/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#f2f4fa);--panel:light-dark(#eef2ff,#141a2e);--line:light-dark(#b9c4e8,#34406a);--acc:light-dark(#1240e0,#8aa6ff);--ok:light-dark(#08703a,#4cc77a);--alerta:light-dark(#b3261e,#ff8a65);--strip:#1240e0;--sans:"Inter",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",var(--sans);letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,4vw,50px);line-height:1.06;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(25px,2.6vw,32px);line-height:1.15;font-weight:600;margin-bottom:12px}
+h3{font-size:clamp(20px,1.8vw,24px);line-height:1.2;font-weight:600}
+p{margin:0 0 12px}
+a{color:inherit}
+.band{padding-block:clamp(26px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.volta{display:block;background:#0b1a66;color:#fff;font:600 16px/1.4 var(--sans);padding:10px max(5vw,16px);text-decoration:none}
+.volta:hover{text-decoration:underline}
+.strip{background:var(--strip);color:#fff}
+.olho{font:600 16px/1.3 var(--sans);color:#ffc93c;margin-bottom:12px;letter-spacing:.02em}
+.sub{font-size:19px;margin:16px 0 22px;max-width:38em}
+.acoes{display:flex;flex-wrap:wrap;gap:10px}
+.bt{display:inline-flex;flex-direction:column;justify-content:center;min-height:50px;padding:8px 18px;border-radius:8px;font-weight:700;font-size:17px;line-height:1.25;text-decoration:none}
+.bt small{font-weight:400;font-size:14px}
+.bt.cheio{background:#fff;color:#0b1a66}
+.bt.cheio:hover{background:#dfe6ff}
+.bt.vazado{border:2px solid #fff;color:#fff}
+.bt.vazado:hover{background:rgba(255,255,255,.12)}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.strip a:focus-visible{outline-color:#fff}
+.sec{border-bottom:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--acc);border-radius:0 0 10px 10px;padding:16px 18px}
+.card.alerta{border-top-color:var(--alerta)}
+.card.ok{border-top-color:var(--ok)}
+.card .rot{font-size:16px;font-weight:700}
+.card .num{font-family:"Space Grotesk",var(--sans);font-size:clamp(34px,3.4vw,44px);font-weight:700;line-height:1.1;margin:6px 0}
+.card p{font-size:16px;margin:0}
+.legenda,.fonte{font-size:15px;margin:14px 0 0}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 20px}
+.legenda i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.fonte{border-top:1px solid var(--line);padding-top:8px}
+.passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.passos li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.passos b.n{display:block;font-family:"Space Grotesk",var(--sans);font-size:32px;line-height:1;color:var(--acc);margin-bottom:6px}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.95em;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.paginas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.paginas a{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.paginas img{display:block;width:100%;height:auto}
+.paginas a:hover{outline:3px solid var(--acc)}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 40px;align-items:start}
+ul.lista{margin:0;padding-left:22px}
+ul.lista li{margin-bottom:8px}
+.ep{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);gap:20px 36px;align-items:start;padding:22px 0;border-top:1px solid var(--line)}
+.ep:first-of-type{border-top:0;padding-top:4px}
+.ep .capa{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ep .capa img{display:block;width:100%;height:auto}
+.ep .rot{font-size:16px;font-weight:700;color:var(--acc);margin-bottom:2px}
+.ep h3{margin-bottom:10px}
+.abrir{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:8px;background:var(--acc);color:var(--bg);font-weight:700;text-decoration:none}
+.abrir:hover{filter:brightness(1.1)}
+footer{font-size:16px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.paginas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.passos,.duas{grid-template-columns:minmax(0,1fr)}.ep{grid-template-columns:minmax(0,1fr)}.ep .capa{max-width:320px}}
+@media(max-width:600px){body{font-size:16px}.sub{font-size:17px}.cards{grid-template-columns:minmax(0,1fr)}.paginas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<a class="volta" href="../index.html">← Portfólio de BI</a>
+<header class="band strip">
+  <div class="wrap">
+    <div class="olho">SÉRIE DE ESTUDOS</div>
+    <h1>Do artigo à planilha</h1>
+    <p class="sub">Um estudo acadêmico por semana, lido no original e testado em dados públicos. Cada episódio traz a planilha para você conferir a conta sem programar, o código e as fontes.</p>
+  </div>
+</header>
+<main class="tn-aba">
+  <section class="band sec tn-sec" id="episodios">
+    <div class="wrap">
+      <h2>Episódios</h2>
+      <article class="ep"><a class="capa" href="01-benford/index.html" aria-label="Abrir o episódio 1"><img src="01-benford/img/pagina-01.png" alt="Capa do carrossel do episódio 1" width="1080" height="1350" loading="lazy"></a>
+      <div><div class="rot">Episódio 1 · dez/2026</div><h3>Lei de Benford no cartão do governo federal</h3><p>297.517 transações públicas testadas com uma lei de 1881. A lei passou nas compras, reprovou nos saques e mostrou 579 compras logo abaixo do limite, contra 127 logo acima.</p>
+      <a class="abrir" href="01-benford/index.html">Abrir o episódio 1 →</a></div></article>
+      <p class="legenda"><span>Mais recente primeiro</span><span>Imagem: capa do carrossel publicado no LinkedIn</span></p>
+      <p class="fonte">Fonte: dados públicos citados em cada episódio. Nenhum dado de empresa onde trabalho.</p>
+    </div>
+  </section>
+</main>
+<footer class="band"><div class="wrap"><b>Bruno Joaquim</b> · finanças, controladoria e BI. <a href="../index.html">Portfólio de BI</a> · <a href="https://github.com/Bruno03j/portfolio">Código no GitHub</a>.</div></footer>
+</body>
+</html>
