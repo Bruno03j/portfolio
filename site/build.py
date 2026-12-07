@@ -22,6 +22,9 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I não põe a pasta do script no caminho
+import serie  # noqa: E402
+
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent
 DIST = RAIZ / "docs"
@@ -92,6 +95,11 @@ CASOS = [
      "construi": "Projeto Power BI em formato PBIP: Power Query lendo os CSVs, modelo estrela, 27 medidas DAX (DRE, ano anterior, EBITDA ajustado, vendas mesmas lojas) e relatório em 3 páginas.",
      "conferencia": "Os arquivos do relatório passam nos esquemas oficiais da Microsoft, e os números esperados saem de SQL e batem com o release do caso 05.",
      "ferramentas": ["Power BI", "DAX", "Power Query", "SQL", "Python"]},
+    {"n": "07", "pasta": "07-orcamento-pessoal", "titulo": "Orçamento de pessoal", "area": "fin",
+     "problema": "Vaga de orçamento de P&O pede previsto, comprometido, realizado e projetado, com quadro de pessoal. Aqui com dado público e real: o orçamento de pessoal da UFMT, da UFMS e da UFG de 2020 a 2026.",
+     "construi": "Execução mês a mês, projeção do fim do ano testada nos anos que já fecharam, quadro e aposentadorias, custo por servidor nas 66 federais e, na Arvoredo, o mesmo orçamento numa empresa com CLT: turnover, encargos e orçado x realizado.",
+     "conferencia": "A projeção e o custo das 66 universidades foram refeitos só com fórmulas no Excel e batem ao centavo; a DRE da Arvoredo bate com a folha em cada loja e mês.",
+     "ferramentas": ["Power BI", "DAX", "Power Query", "Excel", "Python"]},
 ]
 
 # como cada caso mostra cada evento (o texto usa os dados do gabarito)
@@ -115,6 +123,9 @@ PARES = {
     ("06", "E2"): "O Power Query marca a reforma da {E2.loja} como não recorrente, e a medida tira do EBITDA ajustado.",
     ("06", "E5"): "O Power Query numera as vezes que cada documento aparece: o {E5.documento} da {E5.loja} sai do ajustado.",
 }
+
+# eventos das contas a pagar (E9 a E12): ainda sem caso, ficam fora da página até ganharem um
+SEM_CASO_AINDA = {"E9", "E10", "E11", "E12"}
 
 # cada caso publicado como artifact próprio (usado em dist/index-artifact.html)
 ARTIFACTS = {'06': '9CbZw4jiZZX547WZqZ9vwi', '01': 'QRcZLRHwrWU6hfEN7o6wdz', '02': 'Je59CUQAVeshbEyquPictF', '03': 'TLZ443YNFyX1sEdh3LvnR3', '04': 'GcLAZVwcL8khx8Ac9QYsFN', '05': 'KKhmkA8Zg9bQ8sZ9cEuq9M'}
@@ -142,7 +153,9 @@ def main():
     for (n, ev) in PARES:
         assert ev in eventos and any(c["n"] == n for c in CASOS), (n, ev)
     faltando = set(eventos) - {ev for _, ev in PARES}
-    assert not faltando, ("evento sem caso", faltando)
+    # E9 a E12 só existem quando a base tem as contas a pagar; sem elas, nenhum evento pode ficar sem caso
+    assert faltando <= SEM_CASO_AINDA, ("evento sem caso", faltando - SEM_CASO_AINDA)
+    eventos = {k: v for k, v in eventos.items() if k not in SEM_CASO_AINDA}
 
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -162,8 +175,8 @@ def main():
 
     dados = {
         "empresa": gab["empresa"], "seed": gab["seed"], "periodo": gab["periodo"], "linhas": gab["linhas"],
-        "eventos": [{"id": e["id"], "titulo": e["titulo"], "o_que": e["o_que_aconteceu"]} for e in gab["eventos"]],
-        "casos": CASOS, "repo": REPO, "contato": CONTATO,
+        "eventos": [{"id": e["id"], "titulo": e["titulo"], "o_que": e["o_que_aconteceu"]} for e in gab["eventos"] if e["id"] in eventos],
+        "casos": CASOS, "repo": REPO, "site": SITE, "contato": CONTATO,
         "pares": [{"caso": n, "ev": ev, "txt": preencher(t, eventos)} for (n, ev), t in PARES.items()],
     }
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -179,8 +192,11 @@ def main():
            "8 problemas escondidos numa rede de moda fictícia. 5 painéis de BI, com SQL e Python, que acham todos.",
            capa, tam, ""), html), encoding="utf-8")
     (DIST / ".nojekyll").write_text("", encoding="utf-8")
+    eps = serie.montar(DIST, og, REPO)
     dados["links"] = "artifact"
-    dados["casos"] = [dict(c, artifact="https://claude.ai/artifact/" + ARTIFACTS[c["n"]]) for c in CASOS]
+    # caso ainda sem artifact próprio aponta para a página no GitHub Pages
+    dados["casos"] = [dict(c, artifact=("https://claude.ai/artifact/" + ARTIFACTS[c["n"]]) if c["n"] in ARTIFACTS
+                           else SITE + "casos/%s/" % c["pasta"]) for c in CASOS]
     # no artifact as miniaturas vão dentro da página
     dados["miniaturas"] = {c["n"]: "data:image/jpeg;base64," + base64.b64encode(
         (AQUI / "img" / ("caso-%s.jpg" % c["n"])).read_bytes()).decode("ascii") for c in CASOS}
@@ -188,8 +204,8 @@ def main():
     ARTIFACT.parent.mkdir(exist_ok=True)
     ARTIFACT.write_text(html.replace(texto, texto2, 1), encoding="utf-8")
     total = sum(p.stat().st_size for p in DIST.rglob("*") if p.is_file())
-    print("docs: %d casos, %d eventos, %d pares caso x evento, %.0f KB no total"
-          % (len(CASOS), len(eventos), len(PARES), total / 1024))
+    print("docs: %d casos, %d eventos, %d pares caso x evento, %d episódios da série, %.0f KB no total"
+          % (len(CASOS), len(eventos), len(PARES), len(eps), total / 1024))
 
 
 if __name__ == "__main__":

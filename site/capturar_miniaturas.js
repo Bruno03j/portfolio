@@ -6,7 +6,7 @@ const puppeteer = require(process.env.PUPPETEER_CORE || 'puppeteer-core');
 const path = require('path'), fs = require('fs'), os = require('os');
 
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const CASOS = ['01-dre', '02-vendas-metas', '03-estoque', '04-compras', '05-release', '06-powerbi'];
+const CASOS = ['01-dre', '02-vendas-metas', '03-estoque', '04-compras', '05-release', '06-powerbi', '07-orcamento-pessoal'];
 const SAIDA = path.join(__dirname, 'img');
 
 (async () => {

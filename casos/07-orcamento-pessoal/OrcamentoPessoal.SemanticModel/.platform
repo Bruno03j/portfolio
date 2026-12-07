@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Orçamento de pessoal · UFMT, UFMS e UFG"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "941b6446-d53f-5707-a3fd-5d740d50787d"
+  }
+}

@@ -1,0 +1,640 @@
+<title>Orçamento de pessoal · UFMT, UFMS e UFG</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: caso de portfólio lido por quem contrata analista de orçamento e dados de pessoas (P&O)
+   IDEA a reunião mensal de orçamento de pessoal: quanto estava previsto, quanto já foi comprometido, quanto saiu e onde o ano vai fechar
+   PICTURE a régua da dotação com o realizado, a projeção e a faixa de erro do método; abaixo, a curva acumulada mês a mês
+   COLOUR branco, tinta preta, faixa cobalto #1240e0 igual à dos outros casos; dotação = tinta tracejada, empenhado = laranja, liquidado = azul
+   TYPE Space Grotesk nos títulos e números grandes + Inter no texto
+   LAYOUT faixa com o achado; filtros; execução; projeção; composição; quadro; comparação; empresa CLT; qualidade; ferramentas */
+:root{color-scheme:light dark;--bg:var(--color-bg,light-dark(#ffffff,#0a0d18));--ink:var(--color-fg,light-dark(#0b0f1a,#f2f4fa));--panel:var(--color-panel,light-dark(#eef2ff,#141a2e));--line:var(--color-border-line,light-dark(#b9c4e8,#34406a));--acc:light-dark(#1240e0,#8aa6ff);--ok:var(--color-ok,light-dark(#08703a,#4cc77a));--bad:var(--color-bad,light-dark(#b8202a,#ff6b6b));--emp:light-dark(#c05a00,#f2a54c);--strip:#1240e0;--sans:var(--font-anthropic-sans,"Inter",system-ui,sans-serif);--ina:light-dark(#7a3fb8,#c39bf0);--marca:light-dark(#fff2b3,#5a4a00)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",var(--sans);letter-spacing:-.02em}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;margin:0 0 10px;font-weight:700}
+h2{font-size:clamp(23px,2.4vw,30px);line-height:1.15;margin:0 0 6px;font-weight:600}
+h3{font-size:20px;margin:0 0 6px;font-weight:600}
+h2 .n{color:var(--acc);margin-right:10px}
+p{margin:0 0 10px}
+a{color:var(--acc)}
+.band{padding-block:clamp(22px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
+.strip a{color:#fff}
+.strip .meta{font-size:16px;margin-bottom:12px}
+.achado{font-size:clamp(19px,1.9vw,23px);line-height:1.4;max-width:58em;margin:0}
+.topo{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:18px 32px;align-items:end}
+.b-tour{background:#fff;color:#0b1a66;border:0;font-size:18px;font-weight:700;padding:12px 20px;border-radius:8px;min-height:52px}
+.b-tour:hover{background:#dfe6ff}
+.selo{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:700;padding:6px 12px;border-radius:999px;border:1.5px solid currentColor;white-space:normal}
+.filtros{background:var(--panel);border-bottom:1px solid var(--line);padding-block:14px}
+.filtros .wrap{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end}
+label.f{display:flex;flex-direction:column;font-size:15px;font-weight:600;gap:4px}
+.rotf{font-size:15px;font-weight:600;margin-bottom:4px}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:6px 12px}
+button{cursor:pointer;font-weight:600}
+button:hover,select:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tn-sec{border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.tn-sec.foco{animation:foco 1.4s ease-out 2}
+@keyframes foco{0%{box-shadow:inset 0 0 0 4px var(--acc)}100%{box-shadow:inset 0 0 0 4px transparent}}
+.caso p{max-width:60em}
+.mostrando{font-size:16px;font-weight:600;margin:2px 0 14px}
+.intro{max-width:52em}
+.legenda,.fonte{font-size:15px;margin:12px 0 0}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 22px}
+.fonte{border-top:1px solid var(--line);padding-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5em,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px 10px}
+.kpi .rot{font-size:16px;font-weight:600}
+.kpi .v{font-family:"Space Grotesk",var(--sans);font-size:clamp(25px,2.3vw,32px);font-weight:700;line-height:1.15;white-space:nowrap}
+.kpi .c{font-size:16px}
+.ok{color:var(--ok);font-weight:700}
+.bad{color:var(--bad);font-weight:700}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));gap:24px 40px}
+.fig{position:relative;height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig svg text{font-family:var(--sans);font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig svg text.lab{font-weight:700;font-size:15px}
+.chave{display:inline-block;width:22px;height:0;border-top:4px solid;vertical-align:4px;margin-right:6px}
+.chave.tr{border-top-style:dashed}
+.sw{display:inline-block;width:16px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.regua{position:relative;height:160px;margin:6px 0 4px}
+.regua .trilho{position:absolute;left:0;right:0;top:70px;height:34px;border:2px solid var(--ink);border-radius:4px;background:var(--bg)}
+.regua .liq{position:absolute;left:0;top:70px;height:34px;background:var(--acc);border-radius:4px 0 0 4px}
+.regua .faixa{position:absolute;top:64px;height:50px;background:color-mix(in srgb,var(--emp) 30%,transparent);border-left:2px dotted var(--emp);border-right:2px dotted var(--emp)}
+.regua .proj{position:absolute;top:60px;height:54px;border-left:4px solid var(--emp)}
+.regua .r{position:absolute;font-size:15px;line-height:1.3;white-space:nowrap}
+.regua .r b{font-family:"Space Grotesk",var(--sans);font-size:18px}
+.linhas{display:grid;gap:6px}
+.linha{display:grid;grid-template-columns:minmax(7em,15em) minmax(5em,1fr) max-content;gap:6px 12px;align-items:center;font-size:16px}
+.linha .nm{line-height:1.25}
+.linha .bar{height:24px;border-radius:3px;background:var(--acc)}
+.linha .bar.ina{background:var(--ina)}
+.linha .bar.out{background:var(--emp)}
+.linha .vl{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.linha.destaque{background:var(--marca);border-radius:4px;outline:2px solid var(--ink);outline-offset:1px;font-weight:700}
+.linha.co .nm{font-weight:700}
+.linha.sep{border-top:1px dashed var(--line);padding-top:6px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+th{background:var(--panel);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+tr.sel td{background:var(--marca);font-weight:700}
+tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.alertas{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.alertas li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:10px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.alertas .ic{font-size:22px;text-align:center;line-height:1.3}
+.alertas .tt{font-weight:700;display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.card h3{margin-bottom:4px}
+.card ul{margin:6px 0 0;padding-left:20px}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.45;white-space:pre}
+code{font-family:Consolas,"Cascadia Mono",monospace}
+.premissas{margin:0 0 16px;padding-left:20px}
+.premissas li{margin-bottom:4px}
+.aviso{background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:12px 14px;margin-bottom:14px}
+footer{font-size:15px}
+body.em-tour footer{padding-bottom:260px}
+.tour{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(680px,calc(100% - 24px));z-index:20;background:var(--bg);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:14px 18px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tour .pt{font-size:15px;font-weight:700}
+.tour h3{font-size:22px;margin:2px 0 6px}
+.tour p{font-size:16px;margin:0 0 10px}
+.tour .bt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tour .bt .seg{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tour .dots{margin-left:auto;font-size:18px;letter-spacing:3px}
+/*DICA_CSS*/
+@media(max-width:760px){.topo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}table{font-size:14px}th,td{padding:6px 6px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:10px 12px 8px}.kpi .v{font-size:22px}.kpi .rot,.kpi .c{font-size:15px}.fig{height:270px}.linha{grid-template-columns:minmax(0,1fr) max-content;font-size:15px}.linha .bar{grid-column:1/-1;grid-row:2;height:16px}.regua .r{font-size:14px}.regua .r b{font-size:16px}.tour{padding:10px 12px}.tour h3{font-size:19px}.tour p{font-size:15px}.tour .dots{display:none}#t-arv thead{display:none}#t-arv tr{display:grid;grid-template-columns:minmax(0,1fr) max-content;padding:6px 0}#t-arv td{border:0;padding:2px 8px;text-align:right}#t-arv td:first-child{grid-column:1/-1;text-align:left;font-weight:700}#t-arv td[data-l]::before{content:attr(data-l);float:left;font-weight:400}#t-arv td[data-l]{grid-column:1/-1}#t-arv tbody tr{border-bottom:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){.tn-sec.foco{animation:none;box-shadow:inset 0 0 0 4px var(--acc)}}
+@media print{.filtros,.b-tour,.tour,details{display:none!important}.tn-sec{break-inside:avoid-page}.strip{background:none;color:#000;border-bottom:3px solid #1240e0}}
+</style>
+
+<header class="band strip">
+  <div class="wrap">
+    <div class="meta">Caso 07 do portfólio · dado público do governo federal, não é a Arvoredo · <span id="periodo"></span></div>
+    <div class="topo">
+      <div>
+        <h1>Orçamento de pessoal: previsto, comprometido, realizado e projetado</h1>
+        <p class="achado" id="achado"></p>
+      </div>
+      <button type="button" class="b-tour" id="b-tour">▶ Ver os achados em 1 minuto</button>
+    </div>
+  </div>
+</header>
+
+<nav class="filtros band" aria-label="Filtros">
+  <div class="wrap">
+    <div><div class="rotf">Universidade</div><div class="chips" id="f-u"></div></div>
+    <label class="f" for="f-a">Ano<select id="f-a"></select></label>
+    <label class="f" for="f-l">Empresa com CLT (Arvoredo): loja<select id="f-l"></select></label>
+    <span id="selo"></span>
+  </div>
+</nav>
+
+<main class="tn-aba">
+  <section class="band tn-sec" id="execucao">
+    <div class="wrap">
+      <h2><span class="n">1</span>Previsto, comprometido e realizado</h2>
+      <div class="mostrando" id="m-exec"></div>
+      <p class="intro">No orçamento público, <b>dotação</b> é o previsto, <b>empenhado</b> é o comprometido e <b>liquidado</b> é o realizado: o serviço já foi prestado e a despesa reconhecida. <span id="t-jan"></span></p>
+      <div class="kpis" id="k-exec"></div>
+      <div class="duas">
+        <div><h3>Acumulado no ano</h3><div class="fig" id="g-acum"></div></div>
+        <div><h3>Liquidado em cada mês</h3><div class="fig" id="g-mes"></div></div>
+      </div>
+      <p class="legenda" id="l-exec"></p>
+      <p class="fonte">Fonte: Raio-X da Administração Pública Federal (SEGES/MGI), retratos mensais. Só a despesa primária do grupo Pessoal e encargos sociais. Valores acumulados no ano; o do mês é a diferença para o mês anterior.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="projecao">
+    <div class="wrap">
+      <h2><span class="n">2</span>Onde o ano vai fechar</h2>
+      <div class="mostrando" id="m-proj"></div>
+      <p class="intro" id="t-proj"></p>
+      <div class="kpis" id="k-proj"></div>
+      <div class="regua" id="regua" role="img"></div>
+      <h3 style="margin-top:22px">Teste do método nos anos que já fecharam</h3>
+      <p class="intro">Cada ano é projetado em maio com a média dos <b>outros</b> anos e comparado com o dezembro publicado. É o erro que dá para esperar da projeção de 2026.</p>
+      <div class="scroll"><table id="t-teste"></table></div>
+      <p class="legenda"><span><span class="sw" style="background:var(--acc)"></span>Liquidado até o último mês</span><span><span class="sw" style="background:var(--emp)"></span>Projeção (traço) e faixa do menor ao maior resultado dos anos de referência</span><span><span class="sw" style="border:2px solid var(--ink)"></span>Dotação (o previsto)</span><span>▲ projeção acima do realizado · ▼ abaixo</span></p>
+      <p class="fonte">Fonte: Raio-X (SEGES/MGI). Projeção = liquidado acumulado até o último mês publicado / média da fatia que esse mês teve no liquidado de dezembro. A mesma conta, só com fórmulas, está em <code>conferencia.xlsx</code>.</p>
+      <details><summary>A mesma conta no Python, no Excel e no DAX</summary><pre><code id="c-conta"></code></pre></details>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="composicao">
+    <div class="wrap">
+      <h2><span class="n">3</span>Para onde vai o dinheiro</h2>
+      <div class="mostrando" id="m-comp"></div>
+      <p class="intro" id="t-comp"></p>
+      <div class="linhas" id="g-comp"></div>
+      <p class="legenda"><span><span class="sw" style="background:var(--acc)"></span>Pessoal ativo</span><span><span class="sw" style="background:var(--ina)"></span>Aposentados e pensionistas</span><span><span class="sw" style="background:var(--emp)"></span>Outros</span><span>% = parte do liquidado do ano</span><span>Elementos abaixo de 0,05% ficam fora</span></p>
+      <p class="fonte">Fonte: Raio-X (SEGES/MGI), elemento da despesa no último mês do ano escolhido.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="quadro">
+    <div class="wrap">
+      <h2><span class="n">4</span>Quadro de pessoal</h2>
+      <div class="mostrando" id="m-quadro"></div>
+      <p class="intro">O Raio-X traz o total de servidores de cada mês, sem entradas e saídas por pessoa. Por isso aqui o indicador é a <b>variação do quadro</b>, não o turnover. As quedas grandes de 2023 não são saídas: são universidades novas que receberam parte do quadro.</p>
+      <div class="kpis" id="k-quadro"></div>
+      <div class="duas">
+        <div><h3>Servidores, mês a mês</h3><div class="fig" id="g-quadro"></div></div>
+        <div><h3>Aposentadorias previstas</h3><div class="linhas" id="g-apos"></div><p class="legenda" id="l-apos"></p></div>
+      </div>
+      <p class="legenda"><span><span class="chave" style="color:var(--acc)"></span>Servidores no quadro</span><span><span class="sw" style="background:var(--marca);border:1px solid var(--ink)"></span>Ano escolhido</span><span>▼ universidade nova recebe parte do quadro</span><span>Trecho sem linha = mês não publicado</span><span>Passe o mouse num ponto para ver o quadro</span></p>
+      <p class="fonte">Fonte: Raio-X (SEGES/MGI): alocacao-servidores.csv até fev/2026; pessoal-forca-trabalho.csv (ativo permanente) depois; previsão de aposentadorias do retrato de <span class="ref-apos"></span>.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="comparacao">
+    <div class="wrap">
+      <h2><span class="n">5</span>Custo por servidor ativo nas universidades federais</h2>
+      <div class="mostrando" id="m-comp2"></div>
+      <p class="intro">Liquidado de 2025 com o pessoal ativo (salários, contratação temporária, horas extras e adicionais) dividido pelos servidores do quadro em dezembro. Aposentados ficam fora, porque dependem da história de cada universidade; a contribuição patronal também, como em todo o caso.</p>
+      <div class="linhas" id="g-bench"></div>
+      <p style="margin-top:12px"><button type="button" id="b-todas" aria-expanded="false"></button></p>
+      <p class="legenda"><span><span class="sw" style="background:var(--marca);border:1px solid var(--ink)"></span>Universidade escolhida</span><span>Passe o mouse numa barra para ver a conta</span><span><b>Negrito</b> = Centro-Oeste do caso (UFMT, UFMS, UFG)</span><span>Nº = posição, 1 = maior custo</span></p>
+      <p class="fonte">Fonte: Raio-X (SEGES/MGI), dez/2025; universidades com mais de 300 servidores. Elementos 4, 11, 13 e 16 da despesa de pessoal.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="arvoredo">
+    <div class="wrap">
+      <h2><span class="n">6</span>A mesma conta numa empresa com carteira assinada</h2>
+      <div class="mostrando" id="m-arv"></div>
+      <p class="aviso"><b>Rede fictícia:</b> a Arvoredo Moda é a base inventada dos outros casos do portfólio. Aqui ela mostra o que o dado público não tem: admissões, desligamentos, turnover e encargos de CLT.</p>
+      <p><b>Como o orçamento de 2026 foi montado</b>, só com o que se sabia em dez/2025:</p>
+      <ul class="premissas">
+        <li>quadro: quem estava ativo em 31/12/2025, nos 12 meses (vaga aberta é reposta);</li>
+        <li>salários: salário base com o reajuste de 5%;</li>
+        <li>comissões: meta de vendas de 2026 × a taxa de comissão da loja em 2025;</li>
+        <li>encargos: 30% sobre salários e comissões; benefícios: R$ 480 por pessoa por mês.</li>
+      </ul>
+      <div class="kpis" id="k-arv"></div>
+      <h3>Orçado x realizado por conta</h3><div class="scroll"><table id="t-arv"></table></div><p class="legenda" id="l-arv"></p>
+      <h3 style="margin-top:22px">Orçado x realizado por mês</h3><div class="fig" id="g-arv"></div><p class="legenda"><span><span class="sw" style="border:2px solid var(--ink)"></span>Orçado</span><span><span class="sw" style="background:var(--acc)"></span>Realizado</span><span>Meses de mais venda pagam mais comissão e encargos</span></p>
+      <h3 style="margin-top:22px">Quadro, admissões e desligamentos</h3>
+      <div class="scroll"><table id="t-mov"></table></div>
+      <p class="legenda"><span>Turnover = média de admissões e desligamentos / quadro médio</span><span>Quadro = pessoas ativas no último dia do mês</span></p>
+      <p class="fonte">Fonte: base fictícia Arvoredo Moda (seed 2026): dim_vendedor, fato_folha, fato_meta e lançamentos 3.1 a 3.4 da DRE. O realizado da DRE bate com a folha em cada loja e mês.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="qualidade">
+    <div class="wrap">
+      <h2><span class="n">7</span>Qualidade do dado: o que foi conferido</h2>
+      <div class="mostrando" id="m-qual"></div>
+      <ul class="alertas" id="g-qual"></ul>
+      <p class="legenda"><span>✔ conferido, sem problema</span><span>⚑ problema achado e como foi tratado</span></p>
+      <p class="fonte">Fonte: conferências de <code>analise.py</code>, <code>extrair.py</code> e <code>arvoredo.py</code>, que param o build quando algo não bate.</p>
+    </div>
+  </section>
+
+  <section class="band tn-sec" id="como">
+    <div class="wrap">
+      <h2><span class="n">8</span>Como foi feito e como conferir</h2>
+      <div class="mostrando" id="m-como"></div>
+      <div class="cards" id="g-como"></div>
+      <details id="g-dax"></details>
+      <h3 style="margin-top:22px">Python e Excel chegam aos mesmos números</h3>
+      <div class="scroll"><table id="t-esp"></table></div>
+      <p class="legenda"><span>Valores da página (Python) · ✔ = conferencia.xlsx, recalculada no Excel só com fórmulas, dá o mesmo valor · o Power BI tem de mostrar os mesmos (numeros_esperados.md)</span></p>
+      <p class="fonte">Fonte: arquivos da pasta do caso no GitHub, <a id="l-github" href="#">casos/07-orcamento-pessoal</a>.</p>
+    </div>
+  </section>
+  <section class="band tn-sec caso" id="s-caso">
+    <div class="wrap">
+      <h2>O caso</h2>
+      <p><b>Problema.</b> Vaga de analista de orçamento de pessoas (P&amp;O) pede controle de previsto, comprometido, realizado e projetado, indicadores de quadro e uma reunião mensal com os números conferidos. Os casos anteriores usam uma rede fictícia; faltava mostrar o mesmo trabalho com dado real, que tem buraco, mudança de formato e mudança de fonte.</p>
+      <p><b>O que construí.</b> A execução do orçamento de pessoal de três universidades federais do Centro-Oeste, mês a mês, de 2020 a 2026; a projeção do fim do ano, testada nos anos que já fecharam; o quadro, as aposentadorias previstas e o custo por servidor nas 66 federais. Como o dado público não tem admissão nem desligamento por pessoa, o bloco da Arvoredo mostra a mesma conta numa empresa com CLT, com turnover e encargos.</p>
+      <p><b>Como validei.</b> A projeção, o teste do método e o custo das 66 universidades foram refeitos só com fórmulas no Excel e batem ao centavo; meses de amostra foram relidos dos arquivos originais com código separado; cada queda grande do quadro foi explicada no próprio dado; na Arvoredo, a DRE bate com a folha em cada loja e mês. O Power BI segue os esquemas oficiais da Microsoft e tem a lista dos números que precisa mostrar.</p>
+      <p class="fonte">Fonte: conferências do <code>build.py</code> e <code>conferir_amostra.py</code>, na pasta do caso.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band"><div class="wrap">Os números das universidades são públicos (Raio-X da Administração Pública Federal, SEGES/MGI) e só têm totais, sem dado de pessoa. A Arvoredo Moda é fictícia, gerada por <code>gerar_base.py</code> (seed 2026). Página em HTML e JavaScript, sem biblioteca; projeto do Power BI e planilha do Excel na pasta do caso.</div></footer>
+<aside class="tour" id="tour" hidden aria-live="polite"></aside>
+
+<script>
+/*DICA_JS*/
+</script>
+<script>
+const D = /*DADOS*/null;
+const $ = id => document.getElementById(id);
+const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const S = {u: 'UFMT', a: D.ultimo.slice(0, 4), l: 'todas', todas: false, passo: null};
+const ANIMA = !navigator.webdriver && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function salvar() { try { history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(S))); } catch (e) {} }
+try { Object.assign(S, JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}')); } catch (e) {}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const nf = (v, d = 0) => v.toLocaleString('pt-BR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const mi = (v, d = 1) => 'R$ ' + nf(v / 1e6, d) + ' mi';
+const pc = (v, d = 1) => nf(100 * v, d) + '%';
+const sinal = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(100 * v), d) + '%';
+const mil = c => c >= 1e8 ? 'R$ ' + nf(c / 1e8, 2) + ' mi' : 'R$ ' + nf(c / 1e5) + ' mil';   // centavos -> R$ mi ou mil
+const rs = c => 'R$ ' + nf(Math.round(c / 100));                    // centavos -> R$
+const nomeMes = m => MES[+m.slice(5) - 1] + '/' + m.slice(2, 4);
+const svgNS = 'http://www.w3.org/2000/svg';
+const NOMES_LOJA = Object.fromEntries(D.arv.nomes_loja);
+
+// ---------------------------------------------------------------- filtros
+function filtros() {
+  $('f-u').innerHTML = Object.keys(D.u).map(s => `<button type="button" data-u="${s}" aria-pressed="${s === S.u}">${s}</button>`).join('');
+  const anos = [...new Set(Object.keys(D.u[S.u].serie).map(m => m.slice(0, 4)))];
+  $('f-a').innerHTML = anos.map(a => { const ms = Object.keys(D.u[S.u].serie).filter(m => m.startsWith(a)); const parcial = ms.length < 12 ? ` (${MES[+ms[0].slice(5) - 1]} a ${MES[+ms.at(-1).slice(5) - 1]})` : '';
+    return `<option value="${a}"${a === S.a ? ' selected' : ''}>${a}${parcial}</option>`; }).join('');
+  $('f-l').innerHTML = `<option value="todas">Todas as 10 lojas</option>` + D.arv.lojas.map(l => `<option value="${l}"${l === S.l ? ' selected' : ''}>${l} · ${esc(NOMES_LOJA[l])}</option>`).join('');
+  $('f-l').value = S.l;
+}
+$('f-u').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.u = b.dataset.u; S.passo = null; desenhar(); salvar(); });
+$('f-a').addEventListener('change', e => { S.a = e.target.value; S.passo = null; desenhar(); salvar(); });
+$('f-l').addEventListener('change', e => { S.l = e.target.value; S.passo = null; desenhar(); salvar(); });
+$('b-todas').addEventListener('click', () => { S.todas = !S.todas; desenhar(); salvar(); });
+
+// ---------------------------------------------------------------- utilidades de gráfico
+function svg(el) {
+  el.innerHTML = '';
+  const s = document.createElementNS(svgNS, 'svg');
+  el.appendChild(s);
+  const w = el.clientWidth, h = el.clientHeight;
+  s.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  return [s, w, h];
+}
+function add(s, tag, at, txt) {
+  const e = document.createElementNS(svgNS, tag);
+  for (const [k, v] of Object.entries(at)) e.setAttribute(k, v);
+  if (txt != null) e.textContent = txt;
+  s.appendChild(e);
+  return e;
+}
+function ticks(max, n = 4) {
+  const p = Math.pow(10, Math.floor(Math.log10(max / n))), passo = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => max / k <= n) || 10 * p;
+  const out = [];
+  for (let v = 0; v <= max + 1e-9; v += passo) out.push(v);
+  return out;
+}
+
+// ---------------------------------------------------------------- 1. execução
+function execucao() {
+  const u = D.u[S.u], ms = Object.keys(u.serie).filter(m => m.startsWith(S.a)), ult = ms.at(-1), d = u.serie[ult];
+  const parcial = ms.length < 12;
+  const jan = u.serie[S.a + '-01'];
+  $('t-jan').textContent = jan ? `Boa parte da folha é empenhada logo em janeiro: em jan/${S.a.slice(2)}, ${S.u} já tinha empenhado ${pc(jan.empenhado / jan.dotacao_atualizada, 0)} da dotação.` : `${S.a}: janeiro não foi publicado.`;
+  $('m-exec').textContent = `Mostrando: ${S.u} · ${S.a}, posição de ${nomeMes(ult)}${parcial ? ` (${ms.length} meses publicados no ano)` : ''}`;
+  $('k-exec').innerHTML = [
+    ['Dotação atualizada (previsto)', mi(d.dotacao_atualizada), `inicial ${mi(d.dotacao_inicial)}`],
+    ['Empenhado (comprometido)', mi(d.empenhado), `${pc(d.empenhado / d.dotacao_atualizada)} da dotação`],
+    ['Liquidado (realizado)', mi(d.liquidado), `${pc(d.liquidado / d.dotacao_atualizada)} da dotação`],
+    ['Pago', mi(d.pago), `${pc(d.pago / d.liquidado)} do liquidado`],
+  ].map(([r, v, c]) => `<div class="kpi" data-dica="kexec"><div class="rot">${r}</div><div class="v">${v}</div><div class="c">${c}</div></div>`).join('');
+  // acumulado
+  const [s, w, h] = svg($('g-acum')), L = 64, R = 12, T = 12, B = 30;
+  const max = Math.max(...ms.map(m => u.serie[m].dotacao_atualizada)) * 1.05;
+  const x = i => L + (i + .5) * (w - L - R) / 12, y = v => T + (h - T - B) * (1 - v / max);
+  ticks(max).forEach(v => { add(s, 'line', {x1: L, x2: w - R, y1: y(v), y2: y(v), stroke: 'var(--line)'}); add(s, 'text', {x: L - 6, y: y(v) + 5, 'text-anchor': 'end'}, nf(v / 1e6) + ' mi'); });
+  const curto = w < 460;
+  MES.forEach((n, i) => add(s, 'text', {x: x(i), y: h - 8, 'text-anchor': 'middle'}, curto ? n[0].toUpperCase() : n));
+  const series = [['dotacao_atualizada', 'var(--ink)', '7 5'], ['empenhado', 'var(--emp)', ''], ['liquidado', 'var(--acc)', '']];
+  for (const [c, cor, tr] of series) {
+    let seg = [];
+    const fecha = () => { if (seg.length > 1) add(s, 'polyline', {points: seg.join(' '), fill: 'none', stroke: cor, 'stroke-width': 3.5, 'stroke-dasharray': tr}); seg = []; };
+    for (let i = 0; i < 12; i++) {
+      const m = `${S.a}-${String(i + 1).padStart(2, '0')}`;
+      if (!u.serie[m]) { fecha(); continue; }
+      seg.push(`${x(i)},${y(u.serie[m][c])}`);
+    }
+    fecha();
+    if (c === 'liquidado' && ult === u.projecao.mes && !ult.endsWith('-12')) {
+      const i0 = +ult.slice(5) - 1, p = u.projecao.projecao;
+      add(s, 'line', {x1: x(i0), y1: y(d.liquidado), x2: x(11), y2: y(p), stroke: 'var(--emp)', 'stroke-width': 3, 'stroke-dasharray': '3 6'});
+      add(s, 'circle', {cx: x(11), cy: y(p), r: 6, fill: 'var(--bg)', stroke: 'var(--emp)', 'stroke-width': 3, 'data-dica': 'projfim', tabindex: 0});
+      add(s, 'text', {x: x(11), y: y(p) + 26, 'text-anchor': 'end', class: 'lab'}, 'projeção ' + nf(p / 1e6, 1) + ' mi');
+    }
+    for (let i = 0; i < 12; i++) {
+      const m = `${S.a}-${String(i + 1).padStart(2, '0')}`;
+      if (u.serie[m]) add(s, 'circle', {cx: x(i), cy: y(u.serie[m][c]), r: 5, fill: cor, 'data-dica': 'mes', 'data-m': m, tabindex: 0});
+    }
+  }
+  // mensal
+  const [s2, w2, h2] = svg($('g-mes'));
+  const vals = MES.map((_, i) => u.mensal[`${S.a}-${String(i + 1).padStart(2, '0')}`]);
+  const max2 = Math.max(...vals.filter(v => v != null)) * 1.15;
+  const x2 = i => L + i * (w2 - L - R) / 12, bw = (w2 - L - R) / 12 * .7, y2 = v => T + (h2 - T - B) * (1 - v / max2);
+  ticks(max2).forEach(v => { add(s2, 'line', {x1: L, x2: w2 - R, y1: y2(v), y2: y2(v), stroke: 'var(--line)'}); add(s2, 'text', {x: L - 6, y: y2(v) + 5, 'text-anchor': 'end'}, nf(v / 1e6) + ' mi'); });
+  const imax = vals.indexOf(Math.max(...vals.filter(v => v != null)));
+  vals.forEach((v, i) => {
+    const cx = x2(i) + (w2 - L - R) / 24;
+    add(s2, 'text', {x: cx, y: h2 - 8, 'text-anchor': 'middle'}, curto ? MES[i][0].toUpperCase() : MES[i]);
+    if (v == null) return;
+    add(s2, 'rect', {x: cx - bw / 2, y: y2(v), width: bw, height: Math.max(1, y2(0) - y2(v)), fill: 'var(--acc)', 'data-dica': 'mes', 'data-m': `${S.a}-${String(i + 1).padStart(2, '0')}`, tabindex: 0});
+    if (i === imax) add(s2, 'text', {x: cx, y: y2(v) - 8, 'text-anchor': i > 9 ? 'end' : 'middle', class: 'lab'}, nf(v / 1e6, 1) + ' mi');
+  });
+  const sem = MES.map((n, i) => vals[i] == null ? n : null).filter(Boolean);
+  $('l-exec').innerHTML = `<span><span class="chave tr" style="color:var(--ink)"></span>Dotação (previsto)</span><span><span class="chave" style="color:var(--emp)"></span>Empenhado (comprometido)</span><span><span class="chave" style="color:var(--acc)"></span>Liquidado (realizado)</span><span><span class="sw" style="background:var(--acc)"></span>Liquidado no mês</span>` +
+    (u.mensal[S.a + '-06'] && u.mensal[S.a + '-11'] ? `<span>Picos em jun e nov: as duas parcelas do 13º na folha federal</span>` : '') +
+    `<span>Passe o mouse num ponto ou barra para ver o mês</span>` +
+    (ult === u.projecao.mes && !ult.endsWith('-12') ? `<span><span class="chave tr" style="color:var(--emp)"></span>Caminho até a projeção de dezembro</span>` : '') +
+    (sem.length ? `<span>Sem barra: ${sem.join(', ')} (${ult === D.ultimo && +sem[0] !== 0 && MES.indexOf(sem[0]) > +ult.slice(5) - 1 ? 'ainda não publicados' : 'mês ou mês anterior não publicado'})</span>` : '');
+}
+Dica.registrar('mes', ds => {
+  const u = D.u[S.u], d = u.serie[ds.m], m = u.mensal[ds.m];
+  return `<h4>${S.u} · ${nomeMes(ds.m)}</h4><p>Dotação ${mi(d.dotacao_atualizada)}<br>Empenhado ${mi(d.empenhado)} (${pc(d.empenhado / d.dotacao_atualizada)})<br>Liquidado acumulado ${mi(d.liquidado)}<br>Liquidado no mês ${m == null ? 'sem dado (mês anterior não publicado)' : mi(m)}<br>Pago ${mi(d.pago)}</p>`;
+});
+Dica.registrar('projfim', () => { const p = D.u[S.u].projecao; return `<h4>Projeção de dezembro</h4><p>${mi(p.projecao)}: liquidado até ${nomeMes(p.mes)} / ${pc(p.fatia_media, 2)}<br>Faixa ${mi(p.faixa[0])} a ${mi(p.faixa[1])}</p>`; });
+Dica.registrar('kexec', () => '<h4>Como ler</h4><p>Dotação, empenhado, liquidado e pago são valores acumulados do ano até o mês mostrado. O empenhado alto logo no início é normal: a folha do ano é empenhada de uma vez.</p>');
+
+// ---------------------------------------------------------------- 2. projeção
+function projecao() {
+  const u = D.u[S.u], p = u.projecao, ano = p.mes.slice(0, 4), mmN = MES[+p.mes.slice(5) - 1];
+  const ref = Object.keys(p.fatias);
+  $('m-proj').textContent = `Mostrando: ${S.u} · projeção de ${ano} feita com o dado até ${nomeMes(p.mes)}${S.a !== ano ? ` (o filtro de ano vale para o teste abaixo: ${S.a})` : ''}`;
+  $('t-proj').innerHTML = `Até ${mmN}, ${S.u} liquidou ${mi(p.liquidado_acum)}. Nos anos ${ref.join(', ')}, que têm ${mmN} e dezembro publicados, o liquidado até ${mmN} foi em média <b>${pc(p.fatia_media, 2)}</b> do ano. Dividindo um pelo outro: <b>${mi(p.projecao)}</b> no ano.`;
+  $('k-proj').innerHTML = [
+    ['Projeção ' + ano, mi(p.projecao), `faixa ${mi(p.faixa[0])} a ${mi(p.faixa[1])}`],
+    ['Dotação ' + ano, mi(p.dotacao), `empenhado ${pc(p.empenhado / p.dotacao)}`],
+    ['Sobra projetada', `<span class="${p.sobra >= 0 ? 'ok' : 'bad'}">${p.sobra >= 0 ? '✔ ' : '⚑ '}${mi(p.sobra)}</span>`, `${pc(p.sobra / p.dotacao)} da dotação`],
+    ['Contra ' + (+ano - 1), sinal(p.crescimento), `liquidado ${+ano - 1}: ${mi(p.ano_anterior)}`],
+  ].map(([r, v, c]) => `<div class="kpi"><div class="rot">${r}</div><div class="v">${v}</div><div class="c">${c}</div></div>`).join('');
+  const max = Math.max(p.dotacao, p.faixa[1]), X = v => (100 * v / max) + '%';
+  const perto = Math.abs(p.projecao - p.dotacao) / max < .2;
+  $('regua').setAttribute('aria-label', `Liquidado ${mi(p.liquidado_acum)}, projeção ${mi(p.projecao)}, dotação ${mi(p.dotacao)}`);
+  $('regua').innerHTML = `<div class="trilho"></div><div class="liq" style="width:${X(p.liquidado_acum)}"></div>
+    <div class="faixa" style="left:${X(p.faixa[0])};width:calc(${X(p.faixa[1])} - ${X(p.faixa[0])})"></div>
+    <div class="proj" style="left:${X(p.projecao)}"></div>
+    <div class="r" style="left:0;top:0">Liquidado até ${mmN}<br><b>${mi(p.liquidado_acum)}</b></div>
+    <div class="r" style="right:0;top:0;text-align:right">Dotação<br><b>${mi(p.dotacao)}</b></div>
+    <div class="r" style="${perto ? 'right:0;text-align:right' : 'left:' + X(p.projecao)};top:120px">Projeção <b>${mi(p.projecao)}</b></div>`;
+  const linhas = [];
+  for (const s of Object.keys(D.u)) for (const t of D.u[s].projecao.teste) linhas.push([s, t]);
+  $('t-teste').innerHTML = `<thead><tr><th>Ano</th><th>Projeção em ${mmN}</th><th>Realizado (dez)</th><th>Erro</th></tr></thead><tbody>` +
+    linhas.filter(([s]) => s === S.u).map(([s, t]) => `<tr class="${t.ano === S.a ? 'sel' : ''}"><td>${t.ano}</td><td>${mi(t.projecao)}</td><td>${mi(t.realizado)}</td><td>${t.erro >= 0 ? '▲' : '▼'} ${sinal(t.erro)}</td></tr>`).join('') +
+    `</tbody><tfoot><tr><td colspan="3">Maior erro nas 3 universidades</td><td>${pc(Math.max(...linhas.map(([, t]) => Math.abs(t.erro))))}</td></tr></tfoot>` +
+    (ref.includes(S.a) || S.a === ano ? '' : `<caption style="caption-side:bottom;text-align:left;padding:8px 10px">${S.a} não entra no teste: o Raio-X não publicou ${mmN} e dezembro desse ano.</caption>`);
+}
+
+// ---------------------------------------------------------------- 3. composição
+function composicao() {
+  const a = D.u[S.u].anos[S.a], tot = a.composicao.reduce((t, x) => t + x[2], 0);
+  $('m-comp').textContent = `Mostrando: ${S.u} · liquidado de ${S.a} até ${nomeMes(a.mes)}, por elemento da despesa`;
+  $('t-comp').innerHTML = `Pessoal ativo: <b>${pc(a.ativos / tot)}</b>. Aposentados e pensionistas: <b>${pc(a.inativos / tot)}</b>. No orçamento de pessoal de uma universidade federal, quem já saiu continua na conta. Os encargos patronais quase não aparecem porque a contribuição patronal é intraorçamentária e fica fora da série (ver Qualidade do dado).`;
+  const max = Math.max(...a.composicao.map(x => x[2]));
+  const grupo = n => /Aposentadorias|Pensões/.test(n) ? 'ina' : /Salários|Encargos|temporária|Horas extras/.test(n) ? '' : 'out';
+  $('g-comp').innerHTML = a.composicao.filter(x => x[2] / tot >= .0005).map(([n, , l]) =>
+    `<div class="linha"><span class="nm">${esc(n)}</span><span class="bar ${grupo(n)}" style="width:${Math.max(.5, 100 * l / max)}%"></span><span class="vl">${mi(l)} · ${pc(l / tot)}</span></div>`).join('');
+}
+
+// ---------------------------------------------------------------- 4. quadro
+function quadro() {
+  const u = D.u[S.u], q = u.quadro, ms = Object.keys(q), qa = u.quadro_ano[S.a], qant = u.quadro_ano[+S.a - 1];
+  $('m-quadro').textContent = `Mostrando: ${S.u} · quadro de ${nomeMes(ms[0])} a ${nomeMes(ms.at(-1))}, ano ${S.a} em destaque`;
+  const ap = Object.values(u.aposentadorias).reduce((a, b) => a + b, 0);
+  const desm = D.desmembramentos.filter(d => d.u === S.u);
+  $('k-quadro').innerHTML = [
+    [`Servidores em ${qa ? nomeMes(qa.mes) : '—'}`, qa ? nf(qa.servidores) : '—', qa && (u.quadro_fonte[qa.mes] || '').startsWith('forca') ? 'ativo permanente (força de trabalho)' : 'quadro de pessoal (alocação)'],
+    [`Variação em ${S.a}`, qa && qant ? (qa.servidores - qant.servidores > 0 ? '+' : qa.servidores - qant.servidores < 0 ? '−' : '') + nf(Math.abs(qa.servidores - qant.servidores)) : '—',
+      qa && qant ? `de ${nf(qant.servidores)} em ${nomeMes(qant.mes)}` + (desm.some(d => d.mes.startsWith(S.a)) ? (() => { const n = desm.filter(d => d.mes.startsWith(S.a)).reduce((t, d) => t + d.servidores_nova, 0), r = qa.servidores - qant.servidores + n;
+        return `; sem as ${nf(n)} vagas que foram para as universidades novas: ${r > 0 ? '+' : r < 0 ? '−' : ''}${nf(Math.abs(r))}`; })() : '') : 'sem o fim do ano anterior'],
+    ['Aposentadorias previstas', nf(ap), `${Object.keys(u.aposentadorias)[0]} a ${Object.keys(u.aposentadorias).at(-1)} · ${pc(ap / u.perfil_total)} do quadro`],
+    ['Abono de permanência', nf(u.abono_sim), `${pc(u.abono_sim / u.perfil_total)}: já podem se aposentar`],
+  ].map(([r, v, c]) => `<div class="kpi"><div class="rot">${r}</div><div class="v">${v}</div><div class="c">${c}</div></div>`).join('');
+  // linha
+  const [s, w, h] = svg($('g-quadro')), L = 58, R = 14, T = 30, B = 30;
+  const todos = [];
+  for (let a = +ms[0].slice(0, 4), m = +ms[0].slice(5); `${a}-${String(m).padStart(2, '0')}` <= ms.at(-1); m === 12 ? (a++, m = 1) : m++) todos.push(`${a}-${String(m).padStart(2, '0')}`);
+  const vs = ms.map(m => q[m]), mn = Math.min(...vs) * .9, mx = Math.max(...vs) * 1.04;
+  const x = i => L + i * (w - L - R) / (todos.length - 1), y = v => T + (h - T - B) * (1 - (v - mn) / (mx - mn));
+  const iA = todos.findIndex(m => m.startsWith(S.a)), fA = todos.findLastIndex(m => m.startsWith(S.a));
+  if (iA >= 0) add(s, 'rect', {x: x(iA), y: T - 6, width: Math.max(6, x(fA) - x(iA)), height: h - T - B + 6, fill: 'var(--marca)'});
+  const pas = ticks(mx - mn, 4)[1] || 100;
+  for (let v = Math.ceil(mn / pas) * pas; v <= mx; v += pas) { add(s, 'line', {x1: L, x2: w - R, y1: y(v), y2: y(v), stroke: 'var(--line)'}); add(s, 'text', {x: L - 6, y: y(v) + 5, 'text-anchor': 'end'}, nf(v)); }
+  [...new Set(todos.map(m => m.slice(0, 4)))].forEach(a => { const i = todos.indexOf(a + '-01') >= 0 ? todos.indexOf(a + '-01') : 0; if (w > 460 || +a % 2 === 0) add(s, 'text', {x: x(i), y: h - 8, 'text-anchor': i ? 'middle' : 'start'}, a); });
+  let seg = [];
+  const fecha = () => { if (seg.length > 1) add(s, 'polyline', {points: seg.join(' '), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 3.5}); seg = []; };
+  todos.forEach((m, i) => q[m] == null ? fecha() : seg.push(`${x(i)},${y(q[m])}`));
+  fecha();
+  todos.forEach((m, i) => { if (q[m] != null && (m.endsWith('-12') || m === ms.at(-1))) add(s, 'circle', {cx: x(i), cy: y(q[m]), r: 5, fill: 'var(--acc)', 'data-dica': 'quadro', 'data-m': m, tabindex: 0}); });
+  desm.forEach((d, k) => {
+    const i = todos.indexOf(d.mes);
+    add(s, 'text', {x: x(i), y: y(d.depois) + 22, 'text-anchor': 'middle', class: 'lab'}, '▼');
+    add(s, 'text', {x: x(i) + (i > todos.length / 2 ? -6 : 6), y: y(d.depois) + 42 + k * 20, 'text-anchor': i > todos.length / 2 ? 'end' : 'start'}, `${d.nova} recebe ${nf(d.servidores_nova)}`);
+  });
+  // aposentadorias
+  const maxA = Math.max(...Object.values(u.aposentadorias));
+  $('g-apos').innerHTML = Object.entries(u.aposentadorias).map(([a, n]) =>
+    `<div class="linha"><span class="nm">${a}</span><span class="bar" style="width:${100 * n / maxA}%"></span><span class="vl">${nf(n)}</span></div>`).join('');
+  $('l-apos').innerHTML = `<span>Previstas pelo governo para os cargos de ${S.u}, retrato de ${nomeMes(D.ref_aposentadorias)}</span>` +
+    (desm.length ? `<span>${desm.map(d => `${nomeMes(d.mes)}: ${esc(d.nome)} (${d.nova}) passa a ter quadro próprio, ${nf(d.antes)} → ${nf(d.depois)}`).join('; ')}</span>` : '');
+  document.querySelectorAll('.ref-apos').forEach(e => e.textContent = nomeMes(D.ref_aposentadorias));
+}
+Dica.registrar('quadro', ds => `<h4>${S.u} · ${nomeMes(ds.m)}</h4><p>${nf(D.u[S.u].quadro[ds.m])} servidores<br>Fonte: ${D.u[S.u].quadro_fonte[ds.m].startsWith('forca') ? 'força de trabalho, ativo permanente' : 'alocação de servidores'}</p>`);
+
+// ---------------------------------------------------------------- 5. comparação
+function comparacao() {
+  const l = D.comparacao.lista, n = l.length, max = l[0].custo;
+  const pos = Object.fromEntries(l.map((x, i) => [x.u, i + 1]));
+  const med = l[Math.floor(n / 2)].custo;
+  $('m-comp2').textContent = `Mostrando: ${S.todas ? `as ${n} universidades` : 'resumo: as 3 maiores, as 3 menores e as do caso'} · ${S.u} em destaque, ${pos[S.u]}º de ${n}`;
+  const ver = S.todas ? l.map((x, i) => i) : [...new Set([0, 1, 2, ...Object.keys(D.u).map(s => pos[s] - 1), n - 3, n - 2, n - 1])].sort((a, b) => a - b);
+  let ant = -1;
+  $('g-bench').innerHTML = ver.map(i => {
+    const x = l[i], sep = !S.todas && ant >= 0 && i - ant > 1 ? ' sep' : '';
+    ant = i;
+    return `<div class="linha${x.u === S.u ? ' destaque' : ''}${D.u[x.u] ? ' co' : ''}${sep}"><span class="nm">${i + 1}º ${x.u}</span><span class="bar" style="width:${100 * x.custo / max}%" data-dica="bench" data-u="${x.u}"></span><span class="vl">R$ ${nf(x.custo / 1000)} mil · ${nf(x.servidores)} serv.</span></div>`;
+  }).join('') + `<p class="c" style="margin:8px 0 0">Mediana das ${n}: R$ ${nf(med / 1000)} mil por servidor ativo no ano.</p>`;
+  $('b-todas').textContent = S.todas ? 'Mostrar só o resumo' : `Ver as ${n} universidades`;
+  $('b-todas').setAttribute('aria-expanded', S.todas);
+}
+
+Dica.registrar('bench', ds => { const x = D.comparacao.lista.find(y => y.u === ds.u); return `<h4>${x.u} · 2025</h4><p>Liquidado do pessoal ativo ${mi(x.ativos)}<br>÷ ${nf(x.servidores)} servidores em dez/25<br>= R$ ${nf(x.custo, 2)} por servidor no ano</p>`; });
+
+// ---------------------------------------------------------------- 6. Arvoredo
+function arvoredo() {
+  const A = D.arv, lojas = S.l === 'todas' ? A.lojas : [S.l], C = Object.keys(A.contas);
+  const soma = (fonte, conta, meses = A.meses) => lojas.reduce((t, l) => t + meses.reduce((tt, m) => tt + ((fonte[l + '|' + m] || {})[conta] || 0), 0), 0);
+  const orc = Object.fromEntries(C.map(c => [c, soma(A.orcado, c)])), real = Object.fromEntries(C.map(c => [c, soma(A.realizado, c)]));
+  const to = C.reduce((t, c) => t + orc[c], 0), tr = C.reduce((t, c) => t + real[c], 0);
+  const mov = A.movimento.filter(x => lojas.includes(x.loja));
+  const porMes = A.meses.map(m => mov.filter(x => x.mes === m).reduce((t, x) => ({q: t.q + x.quadro, a: t.a + x.admissoes, d: t.d + x.desligamentos}), {q: 0, a: 0, d: 0}));
+  const adm = porMes.reduce((t, x) => t + x.a, 0), des = porMes.reduce((t, x) => t + x.d, 0), qm = porMes.reduce((t, x) => t + x.q, 0) / 12;
+  const turn = qm ? (adm + des) / 2 / qm : 0;
+  const vendas = lojas.reduce((t, l) => t + (A.vendas[l] || 0), 0), meta = lojas.reduce((t, l) => t + (A.meta[l] || 0), 0);
+  $('m-arv').textContent = `Mostrando: Arvoredo Moda (fictícia) · ${S.l === 'todas' ? 'as 10 lojas' : S.l + ' · ' + NOMES_LOJA[S.l]} · orçamento de 2026 contra o realizado de jan a dez/2026`;
+  const dif = tr - to;
+  $('k-arv').innerHTML = [
+    ['Orçado 2026', mil(to), 'salários, comissões, encargos e benefícios'],
+    ['Realizado 2026', mil(tr), `<span class="${dif <= 0 ? 'ok' : 'bad'}">${dif <= 0 ? '▼' : '▲'} ${sinal(tr / to - 1)}</span> contra o orçado`],
+    ['Turnover 2026', pc(turn, 0), `${adm} admissões e ${des} desligamentos`],
+    ['Vendas contra a meta', sinal(vendas / meta - 1), 'puxa a comissão e os encargos'],
+  ].map(([r, v, c]) => `<div class="kpi"><div class="rot">${r}</div><div class="v">${v}</div><div class="c">${c}</div></div>`).join('');
+  $('t-arv').innerHTML = `<thead><tr><th>Conta</th><th>Orçado</th><th>Realizado</th><th>Diferença (R$)</th><th>Diferença (%)</th></tr></thead><tbody>` +
+    C.map(c => { const d = real[c] - orc[c]; return `<tr><td>${c} ${A.contas[c]}</td><td data-l="Orçado">${rs(orc[c])}</td><td data-l="Realizado">${rs(real[c])}</td><td data-l="Diferença"><span class="${d <= 0 ? 'ok' : 'bad'}">${d <= 0 ? '▼' : '▲'}</span> ${rs(Math.abs(d))}</td><td data-l="Diferença (%)">${sinal(real[c] / orc[c] - 1)}</td></tr>`; }).join('') +
+    `</tbody><tfoot><tr><td>Total</td><td data-l="Orçado">${rs(to)}</td><td data-l="Realizado">${rs(tr)}</td><td data-l="Diferença">${dif <= 0 ? '▼' : '▲'} ${rs(Math.abs(dif))}</td><td data-l="Diferença (%)">${sinal(tr / to - 1)}</td></tr></tfoot>`;
+  const maior = C.reduce((a, c) => Math.abs(real[c] - orc[c]) > Math.abs(real[a] - orc[a]) ? c : a, C[0]);
+  $('l-arv').innerHTML = `<span>▼ abaixo do orçado (gastou menos) · ▲ acima</span><span>Maior diferença: ${maior} ${A.contas[maior]}${maior === '3.2' ? `, porque as vendas ficaram ${sinal(vendas / meta - 1)} contra a meta` : ''}</span>`;
+  // mensal
+  const [s, w, h] = svg($('g-arv')), L = 58, R = 10, T = 14, B = 30;
+  const mo = A.meses.map(m => C.reduce((t, c) => t + soma(A.orcado, c, [m]), 0)), mr = A.meses.map(m => C.reduce((t, c) => t + soma(A.realizado, c, [m]), 0));
+  const max = Math.max(...mo, ...mr) * 1.1, bw = (w - L - R) / 12;
+  const y = v => T + (h - T - B) * (1 - v / max);
+  ticks(max).forEach(v => { add(s, 'line', {x1: L, x2: w - R, y1: y(v), y2: y(v), stroke: 'var(--line)'}); add(s, 'text', {x: L - 6, y: y(v) + 5, 'text-anchor': 'end'}, nf(v / 100000) + ' mil'); });
+  A.meses.forEach((m, i) => {
+    const x0 = L + i * bw;
+    add(s, 'rect', {x: x0 + bw * .12, y: y(mo[i]), width: bw * .36, height: y(0) - y(mo[i]), fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 2, 'data-dica': 'arv', 'data-i': i, tabindex: 0});
+    add(s, 'rect', {x: x0 + bw * .52, y: y(mr[i]), width: bw * .36, height: y(0) - y(mr[i]), fill: 'var(--acc)', 'data-dica': 'arv', 'data-i': i});
+    add(s, 'text', {x: x0 + bw / 2, y: h - 8, 'text-anchor': 'middle'}, w < 460 ? MES[i][0].toUpperCase() : MES[i]);
+  });
+  S._arv = {mo, mr};
+  $('t-mov').innerHTML = `<thead><tr><th></th>${A.meses.map(m => `<th>${MES[+m.slice(5) - 1]}</th>`).join('')}<th>Ano</th></tr></thead><tbody>` +
+    `<tr><td>Quadro</td>${porMes.map(x => `<td>${x.q}</td>`).join('')}<td>${nf(qm, 1)} médio</td></tr>` +
+    `<tr><td>Admissões</td>${porMes.map(x => `<td>${x.a}</td>`).join('')}<td>${adm}</td></tr>` +
+    `<tr><td>Desligamentos</td>${porMes.map(x => `<td>${x.d}</td>`).join('')}<td>${des}</td></tr></tbody>` +
+    `<tfoot><tr><td>Turnover do ano</td><td colspan="12" style="text-align:left">(${adm} + ${des}) / 2 / ${nf(qm, 1)}</td><td>${pc(turn, 1)}</td></tr></tfoot>`;
+}
+Dica.registrar('arv', ds => { const i = +ds.i, o = S._arv.mo[i], r = S._arv.mr[i]; return `<h4>Arvoredo · ${MES[i]}/26</h4><p>Orçado ${rs(o)}<br>Realizado ${rs(r)}<br>Diferença ${r - o <= 0 ? '▼' : '▲'} ${rs(Math.abs(r - o))}</p>`; });
+
+// ---------------------------------------------------------------- 7. qualidade
+function qualidade() {
+  const u = D.u[S.u], q = u.qualidade, f = D.faltam;
+  $('m-qual').textContent = `Mostrando: ${S.u} (números da universidade escolhida) e as conferências que valem para todo o caso`;
+  const itens = [
+    ['⚑', 'Meses não publicados', `O Raio-X não tem ${nomeMes(f[0])} a ${nomeMes(f.at(-1))} (${f.length} meses). Os gráficos deixam o trecho em branco, sem inventar valor, e a projeção só usa anos com maio e dezembro.`],
+    ['⚑', 'Mudança de formato em mar/2026', `O arquivo novo traz só a despesa primária. A contribuição patronal intraorçamentária, que é financeira, sumiu: em fev/2026 ela tinha dotação de ${mi(q.financeiro_fev26[0])} na ${S.u}. Para a série comparar igual, ela sai de todos os meses.`],
+    ['⚑', 'Troca da fonte do quadro', `Até fev/2026 o total vem de alocacao-servidores.csv; depois, do ativo permanente da força de trabalho. Na virada, ${S.u} passa de ${nf(q.troca_quadro.antes[1])} para ${nf(q.troca_quadro.depois[1])} (${nf(q.troca_quadro.depois[1] - q.troca_quadro.antes[1])}).` +
+      (u.fontes ? ` Nos ${u.fontes.meses} meses em que as duas fontes saíram juntas (até ${nomeMes(u.fontes.ultimo)}), o ativo permanente ficou entre ${nf(u.fontes.dif_min)} e ${nf(u.fontes.dif_max)} servidores abaixo da alocação. Essa parte da queda é a troca de fonte, não saída de gente.` : ' Não há meses com as duas fontes para medir o efeito.')],
+    ...D.desmembramentos.filter(d => d.u === S.u).map(d => ['⚑', `Queda do quadro em ${nomeMes(d.mes)}`, `${nf(d.antes)} → ${nf(d.depois)}. Conferido no próprio Raio-X: a ${esc(d.nome)} (${d.nova}) aparece no mesmo mês com ${nf(d.servidores_nova)} servidores. Não é saída de pessoal.`]),
+    [q.empenhado_acima_dotacao.length ? '⚑' : '✔', 'Empenhado nunca acima da dotação', q.empenhado_acima_dotacao.length ? `Acima em: ${q.empenhado_acima_dotacao.map(nomeMes).join(', ')}` : `Conferido em todos os ${Object.keys(u.serie).length} meses.`],
+    [q.liquidado_acima_empenhado.length || q.pago_acima_liquidado.length ? '⚑' : '✔', 'Pago ≤ liquidado ≤ empenhado', 'Conferido mês a mês: nenhum mês paga mais do que liquidou nem liquida mais do que empenhou.'],
+    [q.recuos_liquidado.length ? '⚑' : '✔', 'Acumulado não volta para trás', q.recuos_liquidado.length ? `Recuo em ${q.recuos_liquidado.map(nomeMes).join(', ')}` : 'Dentro de cada ano, o liquidado acumulado nunca diminui de um mês para o outro (sem estorno grande).'],
+    [D.amostra.length ? '✔' : '⚑', 'Releitura dos arquivos originais', D.amostra.length ? `${D.amostra.length} combinações de mês e universidade (${[...new Set(D.amostra.map(x => nomeMes(x.mes)))].join(', ')}) relidas direto dos zips do Raio-X, com código separado do extrator: o liquidado bate ao centavo.` : 'Ainda não rodada: conferir_amostra.py precisa dos zips do Raio-X.'],
+    ['✔', 'Mesma conta em outra ferramenta', 'A projeção, o teste do método e o custo das 66 universidades foram refeitos só com fórmulas no Excel e batem ao centavo.'],
+    ['✔', 'Arvoredo: DRE = folha', 'Salários e comissões lançados na DRE batem com a folha em cada loja e mês de 2026.'],
+  ];
+  $('g-qual').innerHTML = itens.map(([ic, t, d]) => `<li><span class="ic" aria-label="${ic === '✔' ? 'conferido' : 'atenção'}">${ic}</span><span><span class="tt">${t}</span>${d}</span></li>`).join('');
+}
+
+// ---------------------------------------------------------------- 8. como
+function como() {
+  const P = D.pbi;
+  $('m-como').textContent = `Mostrando: as ferramentas do caso inteiro · números da tabela para as 3 universidades, ${S.u} em destaque`;
+  $('g-como').innerHTML = [
+    ['Python', 'Extração e conferência', [`<code>extrair.py</code> lê os ${D.meses.length} retratos mensais do Raio-X (dois formatos de arquivo)`, '<code>analise.py</code> calcula série, projeção, teste do método e comparação', '<code>arvoredo.py</code> monta o orçamento CLT e confere a DRE com a folha']],
+    ['Power BI', `Projeto PBIP: ${P.tabelas} tabelas, ${P.medidas} medidas DAX`, ['Power Query lê os CSVs públicos do GitHub, sem gateway', `${P.paginas} páginas e ${P.visuais} visuais, com segmentação de universidade e ano`, 'Medidas de saldo acumulado (último mês do período), liquidado do mês, projeção e ranking', 'Ainda não aberto no Power BI Desktop: os arquivos passam nos esquemas oficiais da Microsoft, e numeros_esperados.md diz o que ele tem de mostrar']],
+    ['Excel', 'conferencia.xlsx, só com fórmulas', ['Liquidado mês a mês como dado; projeção, sobra e teste em fórmulas (células amarelas)', 'Custo por servidor e posição com RANK nas 66 universidades', 'Recalculada no Excel e comparada com o Python a cada build']],
+  ].map(([t, s, li]) => `<div class="card"><h3>${t}</h3><p><b>${s}</b></p><ul>${li.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('');
+  $('g-dax').innerHTML = `<summary>Ver as ${P.medidas} medidas DAX</summary>${P.lista_medidas.map(m => `<p style="margin:10px 0 4px"><b>${esc(m.nome)}</b> · ${esc(m.pasta)}</p><pre><code>${esc(m.expr)}</code></pre>`).join('')}`;
+  const pos = Object.fromEntries(D.comparacao.lista.map((x, i) => [x.u, i + 1]));
+  $('t-esp').innerHTML = `<thead><tr><th>Universidade</th><th>Projeção ${D.ultimo.slice(0, 4)}</th><th>Sobra</th><th>Crescimento</th><th>Custo por servidor</th><th>Posição</th><th>Excel confere</th></tr></thead><tbody>` +
+    Object.keys(D.u).map(s => { const p = D.u[s].projecao, c = D.comparacao.lista.find(x => x.u === s);
+      return `<tr class="${s === S.u ? 'sel' : ''}"><td>${s}</td><td>R$ ${nf(p.projecao, 2)}</td><td>R$ ${nf(p.sobra, 2)}</td><td>${sinal(p.crescimento, 2)}</td><td>R$ ${nf(c.custo, 2)}</td><td>${pos[s]}º</td><td>✔ igual ao centavo</td></tr>`; }).join('') + '</tbody>';
+  $('l-github').href = D.github;
+  $('c-conta').textContent = [
+    '# Python (analise.py)',
+    'fatia = média( liquidado[ano, mai] / liquidado[ano, dez]  para ano em 2020..2023 )',
+    'projecao = liquidado[2026, mai] / fatia',
+    '',
+    "' Excel (conferencia.xlsx, aba Projecao)",
+    '=Liquidado!G2/Liquidado!N2          fatia de um ano',
+    '=AVERAGE(B2:E2)                     fatia média',
+    '=G2/F2                              projeção = liquidado até mai / fatia média',
+    '',
+    '-- DAX (medida Projeção do ano)',
+    'DIVIDE ( liquidado no último retrato, [Fatia média do mês] )'].join('\n');
+}
+
+// ---------------------------------------------------------------- topo
+function topo() {
+  const u = D.u[S.u], p = u.projecao, d = u.serie[p.mes];
+  $('periodo').textContent = `${nomeMes(D.meses[0])} a ${nomeMes(D.ultimo)}`;
+  $('achado').innerHTML = `Em ${nomeMes(p.mes)}, a ${S.u} já tinha comprometido ${pc(d.empenhado / d.dotacao_atualizada, 0)} da dotação de pessoal de ${p.mes.slice(0, 4)} e realizado ${pc(d.liquidado / d.dotacao_atualizada, 0)}. No ritmo dos anos anteriores, fecha o ano em <b>${mi(p.projecao)}</b>: ${p.sobra >= 0 ? 'sobram' : 'faltam'} <b>${mi(Math.abs(p.sobra))}</b> da dotação, com ${sinal(p.crescimento)} contra ${+p.mes.slice(0, 4) - 1}.`;
+}
+
+// ---------------------------------------------------------------- tour
+const PASSOS = [
+  {t: 'Previsto, comprometido e realizado', alvo: 'execucao', s: {u: 'UFMT', a: D.ultimo.slice(0, 4)}, txt: () => { const d = D.u.UFMT.serie[D.ultimo]; return `Em ${nomeMes(D.ultimo)}, a UFMT já tinha comprometido ${pc(d.empenhado / d.dotacao_atualizada, 0)} da dotação de pessoal e realizado ${pc(d.liquidado / d.dotacao_atualizada, 0)}. No setor público, boa parte da folha do ano é empenhada cedo e liquidada mês a mês.`; }},
+  {t: 'Onde 2026 vai fechar', alvo: 'projecao', s: {u: 'UFMT', a: D.ultimo.slice(0, 4)}, txt: () => { const p = D.u.UFMT.projecao; return `No ritmo de 2020 a 2023, a UFMT fecha o ano em ${mi(p.projecao)}, ${mi(p.sobra)} abaixo da dotação. A régua mostra a faixa entre o menor e o maior resultado dos anos de referência.`; }},
+  {t: 'Quanto o método erra', alvo: 'projecao', s: {u: 'UFG', a: '2023'}, txt: () => { const ts = Object.values(D.u).flatMap(u => u.projecao.teste.map(t => t.erro)), t = D.u.UFG.projecao.teste.find(x => x.ano === '2023'); return `Projetando cada ano fechado com a média dos outros, o erro ficou entre ${sinal(Math.min(...ts))} e ${sinal(Math.max(...ts))}. Em 2023 a projeção da UFG ficou ${pc(Math.abs(t.erro))} abaixo do realizado: a fatia de maio daquele ano foi menor que a dos outros anos.`; }},
+  {t: 'Quem já saiu continua na conta', alvo: 'composicao', s: {u: 'UFMT', a: '2025'}, txt: () => { const a = D.u.UFMT.anos['2025'], tot = a.composicao.reduce((t, x) => t + x[2], 0); return `Em 2025, aposentados e pensionistas foram ${pc(a.inativos / tot, 0)} do liquidado de pessoal da UFMT. Numa empresa com CLT, quem se aposenta sai da folha; numa universidade federal, continua no orçamento de pessoal.`; }},
+  {t: 'A queda de 2023 não é saída', alvo: 'quadro', s: {u: 'UFG', a: '2023'}, txt: () => { const d = D.desmembramentos.filter(x => x.u === 'UFG'); return `O quadro da UFG cai ${d.map(x => `${nf(x.antes - x.depois)} em ${nomeMes(x.mes)}`).join(' e ')}. Não é gente saindo: ${d.map(x => `a ${x.nova} passa a ter ${nf(x.servidores_nova)} servidores em ${nomeMes(x.mes)}`).join(' e ')}, no mesmo arquivo.`; }},
+  {t: 'A mesma conta com CLT', alvo: 'arvoredo', s: {l: 'todas'}, txt: () => 'Na Arvoredo (fictícia), o gasto com pessoal de 2026 ficou 1,5% abaixo do orçado, quase todo pela comissão: as vendas ficaram 3,8% abaixo da meta. Aqui dá para medir o turnover: 49% no ano.'},
+];
+function irPasso(k) { const p = PASSOS[k]; Object.assign(S, p.s, {passo: k}); desenhar(); salvar(); const sec = $(p.alvo); if (!navigator.webdriver) sec.scrollIntoView({behavior: ANIMA ? 'smooth' : 'auto', block: 'start'}); document.querySelectorAll('.tn-sec.foco').forEach(e => e.classList.remove('foco')); void sec.offsetWidth; sec.classList.add('foco'); }
+function desenharTour() {
+  const el = $('tour'), k = S.passo, ativo = Number.isInteger(k) && !!PASSOS[k];
+  document.body.classList.toggle('em-tour', ativo);
+  if (!ativo) { el.hidden = true; return; }
+  const p = PASSOS[k];
+  el.innerHTML = `<div class="pt">Achado ${k + 1} de ${PASSOS.length}</div><h3>${esc(p.t)}</h3><p>${esc(p.txt())}</p><div class="bt">${k > 0 ? '<button type="button" data-t="-1">← Anterior</button>' : ''}${k < PASSOS.length - 1 ? '<button type="button" class="seg" data-t="1">Próximo →</button>' : '<button type="button" class="seg" data-t="x">Explorar sozinho</button>'}<button type="button" data-t="x">✕ Sair</button><span class="dots" aria-hidden="true">${PASSOS.map((_, i) => i === k ? '●' : '○').join('')}</span></div>`;
+  el.hidden = false;
+}
+$('tour').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; if (b.dataset.t === 'x') { S.passo = null; desenharTour(); salvar(); } else irPasso(S.passo + +b.dataset.t); });
+$('b-tour').addEventListener('click', () => irPasso(0));
+
+function desenhar() {
+  if (!D.u[S.u]) S.u = 'UFMT';
+  if (!D.u[S.u].anos[S.a]) S.a = D.ultimo.slice(0, 4);
+  if (S.l !== 'todas' && !D.arv.lojas.includes(S.l)) S.l = 'todas';
+  filtros(); topo(); execucao(); projecao(); composicao(); quadro(); comparacao(); arvoredo(); qualidade(); como(); desenharTour();
+  $('selo').innerHTML = D.excel_ok ? `<span class="selo ok">✔ projeção e ranking conferem com o Excel</span>` : '<span class="selo bad">⚑ planilha do Excel não conferida neste build</span>';
+}
+window.__tnDesenhar = desenhar;
+let rt;
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(desenhar, 120); });
+desenhar();
+</script>

@@ -1,0 +1,744 @@
+{
+  "compatibilityLevel": 1606,
+  "model": {
+    "culture": "pt-BR",
+    "sourceQueryCulture": "pt-BR",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "tables": [
+      {
+        "name": "orcamento_pessoal",
+        "lineageTag": "634a4fb4-bec4-5935-9532-b3cb83c545d8",
+        "columns": [
+          {
+            "name": "mes",
+            "dataType": "string",
+            "lineageTag": "48fb5621-f27d-5905-8b84-4ece7179024d",
+            "sourceColumn": "mes",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "universidade",
+            "dataType": "string",
+            "lineageTag": "149be549-b0ec-55a7-9cef-33eedcdf043a",
+            "sourceColumn": "universidade",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "elemento",
+            "dataType": "string",
+            "lineageTag": "da18a84e-f473-5586-b6bb-d8c50dd8286b",
+            "sourceColumn": "elemento",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "dotacao_inicial",
+            "dataType": "decimal",
+            "lineageTag": "83fb2596-35a7-5ff4-9189-fefdf95cb013",
+            "sourceColumn": "dotacao_inicial",
+            "summarizeBy": "sum",
+            "formatString": "\"R$\" #,0"
+          },
+          {
+            "name": "dotacao_atualizada",
+            "dataType": "decimal",
+            "lineageTag": "10a2fb02-541c-5961-83a1-1737f2a9b84a",
+            "sourceColumn": "dotacao_atualizada",
+            "summarizeBy": "sum",
+            "formatString": "\"R$\" #,0"
+          },
+          {
+            "name": "empenhado",
+            "dataType": "decimal",
+            "lineageTag": "aee119c5-5aca-5889-9fa1-c8be3552a138",
+            "sourceColumn": "empenhado",
+            "summarizeBy": "sum",
+            "formatString": "\"R$\" #,0"
+          },
+          {
+            "name": "liquidado",
+            "dataType": "decimal",
+            "lineageTag": "26567db6-8f3c-5c47-ad42-eb7a38961c55",
+            "sourceColumn": "liquidado",
+            "summarizeBy": "sum",
+            "formatString": "\"R$\" #,0"
+          },
+          {
+            "name": "pago",
+            "dataType": "decimal",
+            "lineageTag": "24658d74-8551-5d8a-8bf7-30029707bf41",
+            "sourceColumn": "pago",
+            "summarizeBy": "sum",
+            "formatString": "\"R$\" #,0"
+          },
+          {
+            "name": "data_mes",
+            "dataType": "dateTime",
+            "lineageTag": "e53cc60d-32c5-56f0-be8b-0c56a9b3a000",
+            "sourceColumn": "data_mes",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "formatString": "dd/mm/yyyy"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "orcamento_pessoal",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/\", [RelativePath = CaminhoDados & \"orcamento_pessoal.csv\"]), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+                "    // o arquivo tem BOM: garante o nome da primeira coluna",
+                "    Primeira = Table.RenameColumns(Cabecalho, {{Table.ColumnNames(Cabecalho){0}, \"mes\"}}),",
+                "    Tipos = Table.TransformColumnTypes(Primeira, {{\"mes\", type text}, {\"universidade\", type text}, {\"elemento\", type text}, {\"dotacao_inicial\", Currency.Type}, {\"dotacao_atualizada\", Currency.Type}, {\"empenhado\", Currency.Type}, {\"liquidado\", Currency.Type}, {\"pago\", Currency.Type}}, \"pt-BR\"),",
+                "    Resultado = Table.AddColumn(Tipos, \"data_mes\", each Date.FromText([mes] & \"-01\"), type date)",
+                "in",
+                "    Resultado"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "quadro",
+        "lineageTag": "9ade0470-c547-5a6e-9f6d-1aa45d1b05ec",
+        "columns": [
+          {
+            "name": "mes",
+            "dataType": "string",
+            "lineageTag": "78121295-693b-5152-ba53-3d6ada41d1b0",
+            "sourceColumn": "mes",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "universidade",
+            "dataType": "string",
+            "lineageTag": "667e53b7-e701-5e27-9efb-995ce33d4fd6",
+            "sourceColumn": "universidade",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "servidores",
+            "dataType": "int64",
+            "lineageTag": "af43598b-cb38-5685-a5d3-60c84f69239c",
+            "sourceColumn": "servidores",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "fonte",
+            "dataType": "string",
+            "lineageTag": "151029db-d875-5861-8888-8b449da44a10",
+            "sourceColumn": "fonte",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "data_mes",
+            "dataType": "dateTime",
+            "lineageTag": "fa90ee11-f97c-5cc2-8942-0201ccb77c9c",
+            "sourceColumn": "data_mes",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "formatString": "dd/mm/yyyy"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "quadro",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/\", [RelativePath = CaminhoDados & \"quadro.csv\"]), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+                "    // o arquivo tem BOM: garante o nome da primeira coluna",
+                "    Primeira = Table.RenameColumns(Cabecalho, {{Table.ColumnNames(Cabecalho){0}, \"mes\"}}),",
+                "    Tipos = Table.TransformColumnTypes(Primeira, {{\"mes\", type text}, {\"universidade\", type text}, {\"servidores\", Int64.Type}, {\"fonte\", type text}}, \"pt-BR\"),",
+                "    Resultado = Table.AddColumn(Tipos, \"data_mes\", each Date.FromText([mes] & \"-01\"), type date)",
+                "in",
+                "    Resultado"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "aposentadorias",
+        "lineageTag": "d8805d69-1b9e-55f7-ad24-814a3241404a",
+        "columns": [
+          {
+            "name": "retrato",
+            "dataType": "string",
+            "lineageTag": "e16d9d51-a8cd-5b81-a810-ef82ea5cc760",
+            "sourceColumn": "retrato",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "universidade",
+            "dataType": "string",
+            "lineageTag": "67ae7445-a5ae-58db-80d3-73ef6e2210a7",
+            "sourceColumn": "universidade",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ano_previsto",
+            "dataType": "int64",
+            "lineageTag": "53f6aeb9-249a-54eb-a77d-38a756e93cbb",
+            "sourceColumn": "ano_previsto",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cargo",
+            "dataType": "string",
+            "lineageTag": "1ae4b572-5dac-50c0-b987-66e2e0140b4e",
+            "sourceColumn": "cargo",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "escolaridade_cargo",
+            "dataType": "string",
+            "lineageTag": "f7c29ffb-c03d-5fc8-ab46-74242e1eba14",
+            "sourceColumn": "escolaridade_cargo",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "aposentadorias",
+            "dataType": "int64",
+            "lineageTag": "0147ea44-d86e-52a8-a790-39cf79e6a80f",
+            "sourceColumn": "aposentadorias",
+            "summarizeBy": "sum"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "aposentadorias",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/\", [RelativePath = CaminhoDados & \"aposentadorias.csv\"]), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+                "    // o arquivo tem BOM: garante o nome da primeira coluna",
+                "    Primeira = Table.RenameColumns(Cabecalho, {{Table.ColumnNames(Cabecalho){0}, \"retrato\"}}),",
+                "    Tipos = Table.TransformColumnTypes(Primeira, {{\"retrato\", type text}, {\"universidade\", type text}, {\"ano_previsto\", Int64.Type}, {\"cargo\", type text}, {\"escolaridade_cargo\", type text}, {\"aposentadorias\", Int64.Type}}, \"pt-BR\"),",
+                "    Resultado = Tipos",
+                "in",
+                "    Resultado"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "universidades",
+        "lineageTag": "0d011f39-8a23-5dec-a661-56a16b654b3f",
+        "columns": [
+          {
+            "name": "mes",
+            "dataType": "string",
+            "lineageTag": "2a802843-e94c-565d-9f93-d96145562276",
+            "sourceColumn": "mes",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "universidade",
+            "dataType": "string",
+            "lineageTag": "ca64afe0-37d7-538a-ae36-e775ca136b46",
+            "sourceColumn": "universidade",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "servidores",
+            "dataType": "int64",
+            "lineageTag": "e51fbe53-7077-5710-bfc1-3ba3578c6424",
+            "sourceColumn": "servidores",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "liquidado_pessoal",
+            "dataType": "decimal",
+            "lineageTag": "cc4500c9-6aa4-510d-a162-1053435c93b2",
+            "sourceColumn": "liquidado_pessoal",
+            "summarizeBy": "sum",
+            "formatString": "\"R$\" #,0"
+          },
+          {
+            "name": "liquidado_pessoal_ativos",
+            "dataType": "decimal",
+            "lineageTag": "a0184325-a5f9-5418-9161-cddc900e7ec3",
+            "sourceColumn": "liquidado_pessoal_ativos",
+            "summarizeBy": "sum",
+            "formatString": "\"R$\" #,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "universidades",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/\", [RelativePath = CaminhoDados & \"universidades.csv\"]), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),",
+                "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+                "    // o arquivo tem BOM: garante o nome da primeira coluna",
+                "    Primeira = Table.RenameColumns(Cabecalho, {{Table.ColumnNames(Cabecalho){0}, \"mes\"}}),",
+                "    Tipos = Table.TransformColumnTypes(Primeira, {{\"mes\", type text}, {\"universidade\", type text}, {\"servidores\", Int64.Type}, {\"liquidado_pessoal\", Currency.Type}, {\"liquidado_pessoal_ativos\", Currency.Type}}, \"pt-BR\"),",
+                "    // comparação: dezembro de 2025, universidades com mais de 300 servidores",
+                "    Resultado = Table.SelectRows(Tipos, each [mes] = \"2025-12\" and [servidores] > 300 and [liquidado_pessoal_ativos] > 0)",
+                "in",
+                "    Resultado"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "dim_elemento",
+        "lineageTag": "0c836699-359b-5d50-ab80-7373d9bd03c1",
+        "columns": [
+          {
+            "name": "elemento",
+            "dataType": "string",
+            "lineageTag": "593fafb7-f76c-5f29-8ada-ced3e83835b2",
+            "sourceColumn": "elemento",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "Elemento",
+            "dataType": "string",
+            "lineageTag": "100a914d-114d-5439-a9be-9055e7731999",
+            "sourceColumn": "Elemento",
+            "summarizeBy": "none",
+            "sortByColumn": "Ordem"
+          },
+          {
+            "name": "Grupo",
+            "dataType": "string",
+            "lineageTag": "56d8948c-08c4-5eaa-9d4c-0b1e830d001c",
+            "sourceColumn": "Grupo",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Ordem",
+            "dataType": "int64",
+            "lineageTag": "35824ec1-ef09-5271-9744-60bc52fd4564",
+            "sourceColumn": "Ordem",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_elemento",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = #table(type table [elemento = text, Elemento = text, Grupo = text, Ordem = Int64.Type], {",
+                "        {\"0\", \"A detalhar (só dotação)\", \"Outros\", 1},\n        {\"1\", \"Aposentadorias\", \"Inativos e pensionistas\", 2},\n        {\"3\", \"Pensões\", \"Inativos e pensionistas\", 3},\n        {\"4\", \"Contratação temporária\", \"Ativos\", 4},\n        {\"7\", \"Previdência complementar\", \"Outros\", 5},\n        {\"11\", \"Salários e vantagens\", \"Ativos\", 6},\n        {\"13\", \"Encargos patronais\", \"Ativos\", 7},\n        {\"16\", \"Horas extras e adicionais\", \"Ativos\", 8},\n        {\"91\", \"Sentenças judiciais\", \"Outros\", 9},\n        {\"92\", \"Despesas de anos anteriores\", \"Outros\", 10},\n        {\"94\", \"Indenizações trabalhistas\", \"Outros\", 11},\n        {\"96\", \"Ressarcimentos\", \"Outros\", 12}",
+                "    }),",
+                "    Resultado = Fonte",
+                "in",
+                "    Resultado"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "dim_universidade",
+        "lineageTag": "00d611d9-62a9-5616-b486-da3341f7027f",
+        "columns": [
+          {
+            "name": "sigla",
+            "dataType": "string",
+            "lineageTag": "b204f446-9727-55a6-8343-d49be7859e37",
+            "sourceColumn": "sigla",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "Universidade",
+            "dataType": "string",
+            "lineageTag": "a3c92868-184d-5701-8f64-00bb278e8ebc",
+            "sourceColumn": "Universidade",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_universidade",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = #table(type table [sigla = text, Universidade = text], {",
+                "        {\"UFMT\", \"UFMT · Universidade Federal de Mato Grosso\"},\n        {\"UFMS\", \"UFMS · Universidade Federal de Mato Grosso do Sul\"},\n        {\"UFG\", \"UFG · Universidade Federal de Goiás\"}",
+                "    }),",
+                "    Resultado = Fonte",
+                "in",
+                "    Resultado"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "dim_calendario",
+        "lineageTag": "1c90855a-95f2-53a1-8704-0d5552de535f",
+        "columns": [
+          {
+            "name": "data",
+            "dataType": "dateTime",
+            "lineageTag": "0558f42b-22cd-5b6b-a815-d9b21dab7eda",
+            "sourceColumn": "data",
+            "summarizeBy": "none",
+            "isKey": true,
+            "formatString": "dd/mm/yyyy"
+          },
+          {
+            "name": "ano",
+            "dataType": "int64",
+            "lineageTag": "fb4cc970-ace9-54d7-9252-0ab6cf2fdde4",
+            "sourceColumn": "ano",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "mes",
+            "dataType": "int64",
+            "lineageTag": "2cce396a-32fa-5b60-a4a7-f28028080dc4",
+            "sourceColumn": "mes",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Mês",
+            "dataType": "string",
+            "lineageTag": "f6812a59-51fc-5f57-b25f-c2f95722b7fb",
+            "sourceColumn": "Mês",
+            "summarizeBy": "none",
+            "sortByColumn": "MesNum"
+          },
+          {
+            "name": "MesNum",
+            "dataType": "int64",
+            "lineageTag": "b0dadc84-b661-51e3-8c1d-28ca7bc3d826",
+            "sourceColumn": "MesNum",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_calendario",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    // um dia por mês (o dia 1), de jan/2020 a dez/2026",
+                "    Datas = List.Generate(() => #date(2020, 1, 1), each _ <= #date(2026, 12, 1), each Date.AddMonths(_, 1)),",
+                "    Tabela = Table.FromList(Datas, Splitter.SplitByNothing(), type table [data = date]),",
+                "    Ano = Table.AddColumn(Tabela, \"ano\", each Date.Year([data]), Int64.Type),",
+                "    Mes = Table.AddColumn(Ano, \"mes\", each Date.Month([data]), Int64.Type),",
+                "    Nome = Table.AddColumn(Mes, \"Mês\", each {\"jan\",\"fev\",\"mar\",\"abr\",\"mai\",\"jun\",\"jul\",\"ago\",\"set\",\"out\",\"nov\",\"dez\"}{[mes] - 1} & \"/\" & Text.End(Text.From([ano]), 2), type text),",
+                "    Resultado = Table.AddColumn(Nome, \"MesNum\", each [ano] * 100 + [mes], Int64.Type)",
+                "in",
+                "    Resultado"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ],
+        "dataCategory": "Time"
+      },
+      {
+        "name": "Medidas",
+        "lineageTag": "71f67fc0-fbc0-5fd4-9111-92184eec03b9",
+        "columns": [
+          {
+            "name": "Placeholder",
+            "dataType": "string",
+            "isHidden": true,
+            "isNameInferred": false,
+            "lineageTag": "4eeaa6eb-bbba-577d-84cc-0beb636b4078",
+            "sourceColumn": "[Placeholder]",
+            "type": "calculatedTableColumn"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Medidas",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": "DATATABLE(\"Placeholder\",STRING,{{\"\"}})"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Dotação inicial",
+            "expression": "-- os valores do Raio-X são acumulados no ano: vale o último mês publicado do período\nCALCULATE (\n    SUM ( orcamento_pessoal[dotacao_inicial] ),\n    LASTNONBLANK ( dim_calendario[data], CALCULATE ( COUNTROWS ( orcamento_pessoal ) ) )\n)",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Execução",
+            "lineageTag": "72d69d2d-8919-5a34-9908-8f5110db0667"
+          },
+          {
+            "name": "Dotação atualizada",
+            "expression": "-- os valores do Raio-X são acumulados no ano: vale o último mês publicado do período\nCALCULATE (\n    SUM ( orcamento_pessoal[dotacao_atualizada] ),\n    LASTNONBLANK ( dim_calendario[data], CALCULATE ( COUNTROWS ( orcamento_pessoal ) ) )\n)",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Execução",
+            "lineageTag": "d35016cb-02ca-5329-9130-aafc86f80585"
+          },
+          {
+            "name": "Empenhado",
+            "expression": "-- os valores do Raio-X são acumulados no ano: vale o último mês publicado do período\nCALCULATE (\n    SUM ( orcamento_pessoal[empenhado] ),\n    LASTNONBLANK ( dim_calendario[data], CALCULATE ( COUNTROWS ( orcamento_pessoal ) ) )\n)",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Execução",
+            "lineageTag": "67ca3b71-c798-579a-876c-e7a5a767a281"
+          },
+          {
+            "name": "Liquidado acumulado",
+            "expression": "-- os valores do Raio-X são acumulados no ano: vale o último mês publicado do período\nCALCULATE (\n    SUM ( orcamento_pessoal[liquidado] ),\n    LASTNONBLANK ( dim_calendario[data], CALCULATE ( COUNTROWS ( orcamento_pessoal ) ) )\n)",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Execução",
+            "lineageTag": "0cdd1bfc-e86c-5ffe-a2c7-71e54f6e18b7"
+          },
+          {
+            "name": "Pago",
+            "expression": "-- os valores do Raio-X são acumulados no ano: vale o último mês publicado do período\nCALCULATE (\n    SUM ( orcamento_pessoal[pago] ),\n    LASTNONBLANK ( dim_calendario[data], CALCULATE ( COUNTROWS ( orcamento_pessoal ) ) )\n)",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Execução",
+            "lineageTag": "b5eab52f-b231-5ba1-8c10-c18e4423eec9"
+          },
+          {
+            "name": "% empenhado",
+            "expression": "DIVIDE ( [Empenhado], [Dotação atualizada] )",
+            "formatString": "0.0%",
+            "displayFolder": "1 Execução",
+            "lineageTag": "9fc1e570-324b-5ad4-92ce-8384e19e824e"
+          },
+          {
+            "name": "% liquidado",
+            "expression": "DIVIDE ( [Liquidado acumulado], [Dotação atualizada] )",
+            "formatString": "0.0%",
+            "displayFolder": "1 Execução",
+            "lineageTag": "49ada7ef-8972-5d5a-98c6-6ee42522070c"
+          },
+          {
+            "name": "Liquidado no mês",
+            "expression": "-- diferença para o mês anterior; vazio quando o mês anterior não foi publicado\nVAR m = MAX ( dim_calendario[data] )\nVAR atual = CALCULATE ( SUM ( orcamento_pessoal[liquidado] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[data] = m )\nVAR temAnt = CALCULATE ( COUNTROWS ( orcamento_pessoal ), REMOVEFILTERS ( dim_calendario ), dim_calendario[data] = EDATE ( m, -1 ) ) > 0\nVAR ant = CALCULATE ( SUM ( orcamento_pessoal[liquidado] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[data] = EDATE ( m, -1 ) )\nRETURN\n    IF ( HASONEVALUE ( dim_calendario[MesNum] ) && NOT ISBLANK ( atual ), IF ( MONTH ( m ) = 1, atual, IF ( temAnt, atual - ant ) ) )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "1 Execução",
+            "lineageTag": "e7ee8a90-950b-54ec-8440-0bcfa8dc4200"
+          },
+          {
+            "name": "Fatia média do mês",
+            "expression": "AVERAGEX ( VALUES ( dim_universidade[sigla] ), CALCULATE ( -- fatia do liquidado acumulado até o mês do último retrato dentro do ano, média dos anos com o mês e dezembro\n    VAR ult = CALCULATE ( MAX ( orcamento_pessoal[data_mes] ), REMOVEFILTERS ( dim_calendario ) )\n    VAR mm = MONTH ( ult )\n    VAR anos =\n        ADDCOLUMNS (\n            CALCULATETABLE ( VALUES ( dim_calendario[ano] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] < YEAR ( ult ) ),\n            \"@mes\", VAR a = dim_calendario[ano] RETURN CALCULATE ( SUM ( orcamento_pessoal[liquidado] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = a, dim_calendario[mes] = mm ),\n            \"@dez\", VAR a = dim_calendario[ano] RETURN CALCULATE ( SUM ( orcamento_pessoal[liquidado] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = a, dim_calendario[mes] = 12 )\n        )\n    RETURN\n        AVERAGEX ( FILTER ( anos, [@mes] > 0 && [@dez] > 0 ), DIVIDE ( [@mes], [@dez] ) ) ) )",
+            "formatString": "0.00%",
+            "displayFolder": "2 Projeção",
+            "lineageTag": "e07c67fd-124b-5d67-bbd8-74517f616b61"
+          },
+          {
+            "name": "Projeção do ano",
+            "expression": "-- liquidado até o último retrato / fatia média, universidade a universidade\nVAR ult = CALCULATE ( MAX ( orcamento_pessoal[data_mes] ), REMOVEFILTERS ( dim_calendario ) )\nRETURN\n    SUMX (\n        VALUES ( dim_universidade[sigla] ),\n        DIVIDE (\n            CALCULATE ( SUM ( orcamento_pessoal[liquidado] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[data] = ult ),\n            [Fatia média do mês]\n        )\n    )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "2 Projeção",
+            "lineageTag": "053534ff-d9c3-51cd-907c-458a0ed03a0c"
+          },
+          {
+            "name": "Dotação do último retrato",
+            "expression": "VAR ult = CALCULATE ( MAX ( orcamento_pessoal[data_mes] ), REMOVEFILTERS ( dim_calendario ) )\nRETURN CALCULATE ( SUM ( orcamento_pessoal[dotacao_atualizada] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[data] = ult )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "2 Projeção",
+            "lineageTag": "f1a8240d-cd96-58f1-a9b4-ea5e496b42d7"
+          },
+          {
+            "name": "Sobra projetada",
+            "expression": "[Dotação do último retrato] - [Projeção do ano]",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "2 Projeção",
+            "lineageTag": "89b214d3-75ee-52c9-ae50-e5baf9397584"
+          },
+          {
+            "name": "Crescimento projetado",
+            "expression": "VAR ult = CALCULATE ( MAX ( orcamento_pessoal[data_mes] ), REMOVEFILTERS ( dim_calendario ) )\nVAR dezAnterior = CALCULATE ( SUM ( orcamento_pessoal[liquidado] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[data] = DATE ( YEAR ( ult ) - 1, 12, 1 ) )\nRETURN DIVIDE ( [Projeção do ano], dezAnterior ) - 1",
+            "formatString": "\"+\"0.0%;\"−\"0.0%;0.0%",
+            "displayFolder": "2 Projeção",
+            "lineageTag": "992c2033-216e-510d-a580-75f579804761"
+          },
+          {
+            "name": "Servidores",
+            "expression": "-- quadro do último mês publicado do período\nCALCULATE ( SUM ( quadro[servidores] ), LASTNONBLANK ( dim_calendario[data], CALCULATE ( COUNTROWS ( quadro ) ) ) )",
+            "formatString": "#,0",
+            "displayFolder": "3 Quadro",
+            "lineageTag": "0f692836-1d6e-5c4a-bc46-cc60f72133e3"
+          },
+          {
+            "name": "Servidores no fim do ano anterior",
+            "expression": "VAR a = MAX ( dim_calendario[ano] ) - 1\nRETURN CALCULATE ( [Servidores], REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = a )",
+            "formatString": "#,0",
+            "displayFolder": "3 Quadro",
+            "lineageTag": "ad1154ec-cc56-5cc9-8c15-68a33c15d333"
+          },
+          {
+            "name": "Variação do quadro",
+            "expression": "[Servidores] - [Servidores no fim do ano anterior]",
+            "formatString": "+#,0;−#,0;0",
+            "displayFolder": "3 Quadro",
+            "lineageTag": "b091024e-91b4-5acf-b366-1ddeb692b40f"
+          },
+          {
+            "name": "Aposentadorias previstas",
+            "expression": "SUM ( aposentadorias[aposentadorias] )",
+            "formatString": "#,0",
+            "displayFolder": "3 Quadro",
+            "lineageTag": "68410374-4ac8-5a5e-9b40-4004deac2c1b"
+          },
+          {
+            "name": "Custo por servidor ativo",
+            "expression": "-- liquidado do pessoal ativo (elementos 4, 11, 13 e 16) em 2025 / servidores em dez/2025\nDIVIDE ( SUM ( universidades[liquidado_pessoal_ativos] ), SUM ( universidades[servidores] ) )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "4 Comparação",
+            "lineageTag": "3adde481-41d6-5b4b-b4ee-71c5f4b54d3c"
+          },
+          {
+            "name": "Posição no custo",
+            "expression": "IF ( HASONEVALUE ( universidades[universidade] ), RANKX ( ALL ( universidades[universidade] ), [Custo por servidor ativo] ) )",
+            "formatString": "#,0",
+            "displayFolder": "4 Comparação",
+            "lineageTag": "ed3ec18f-9f40-57d4-baf0-f9ef822188c5"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "6aeab77c-df66-554c-8c3e-eb2c333c094c",
+        "fromTable": "orcamento_pessoal",
+        "fromColumn": "data_mes",
+        "toTable": "dim_calendario",
+        "toColumn": "data"
+      },
+      {
+        "name": "39ab95e8-524d-5137-afb4-4d37603e8f60",
+        "fromTable": "orcamento_pessoal",
+        "fromColumn": "universidade",
+        "toTable": "dim_universidade",
+        "toColumn": "sigla"
+      },
+      {
+        "name": "f426141a-fdc3-5046-8e51-96541a757f4f",
+        "fromTable": "orcamento_pessoal",
+        "fromColumn": "elemento",
+        "toTable": "dim_elemento",
+        "toColumn": "elemento"
+      },
+      {
+        "name": "666685b2-7422-50f7-973e-5e243e239898",
+        "fromTable": "quadro",
+        "fromColumn": "data_mes",
+        "toTable": "dim_calendario",
+        "toColumn": "data"
+      },
+      {
+        "name": "4c8a779a-37db-5a1e-8772-ba733d8872f7",
+        "fromTable": "quadro",
+        "fromColumn": "universidade",
+        "toTable": "dim_universidade",
+        "toColumn": "sigla"
+      },
+      {
+        "name": "4b3933e9-0862-54b8-ba4d-a5989f0a0f35",
+        "fromTable": "aposentadorias",
+        "fromColumn": "universidade",
+        "toTable": "dim_universidade",
+        "toColumn": "sigla"
+      }
+    ],
+    "expressions": [
+      {
+        "name": "CaminhoDados",
+        "kind": "m",
+        "lineageTag": "95be7311-1955-5731-8497-923b90a51b73",
+        "expression": "\"Bruno03j/portfolio/main/casos/07-orcamento-pessoal/dados/\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"CaminhoDados\", \"orcamento_pessoal\", \"quadro\", \"aposentadorias\", \"universidades\", \"dim_elemento\", \"dim_universidade\", \"dim_calendario\"]"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ]
+  }
+}

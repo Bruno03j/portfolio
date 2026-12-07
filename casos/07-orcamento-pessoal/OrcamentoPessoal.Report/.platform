@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Orçamento de pessoal · UFMT, UFMS e UFG"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1b7a30ca-6fe0-52ac-94d2-1b5bab6a57c7"
+  }
+}

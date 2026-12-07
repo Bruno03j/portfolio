@@ -1,0 +1,127 @@
+-- 1 Execução
+[Dotação inicial] =
+-- os valores do Raio-X são acumulados no ano: vale o último mês publicado do período
+CALCULATE (
+    SUM ( orcamento_pessoal[dotacao_inicial] ),
+    LASTNONBLANK ( dim_calendario[data], CALCULATE ( COUNTROWS ( orcamento_pessoal ) ) )
+)
+
+-- 1 Execução
+[Dotação atualizada] =
+-- os valores do Raio-X são acumulados no ano: vale o último mês publicado do período
+CALCULATE (
+    SUM ( orcamento_pessoal[dotacao_atualizada] ),
+    LASTNONBLANK ( dim_calendario[data], CALCULATE ( COUNTROWS ( orcamento_pessoal ) ) )
+)
+
+-- 1 Execução
+[Empenhado] =
+-- os valores do Raio-X são acumulados no ano: vale o último mês publicado do período
+CALCULATE (
+    SUM ( orcamento_pessoal[empenhado] ),
+    LASTNONBLANK ( dim_calendario[data], CALCULATE ( COUNTROWS ( orcamento_pessoal ) ) )
+)
+
+-- 1 Execução
+[Liquidado acumulado] =
+-- os valores do Raio-X são acumulados no ano: vale o último mês publicado do período
+CALCULATE (
+    SUM ( orcamento_pessoal[liquidado] ),
+    LASTNONBLANK ( dim_calendario[data], CALCULATE ( COUNTROWS ( orcamento_pessoal ) ) )
+)
+
+-- 1 Execução
+[Pago] =
+-- os valores do Raio-X são acumulados no ano: vale o último mês publicado do período
+CALCULATE (
+    SUM ( orcamento_pessoal[pago] ),
+    LASTNONBLANK ( dim_calendario[data], CALCULATE ( COUNTROWS ( orcamento_pessoal ) ) )
+)
+
+-- 1 Execução
+[% empenhado] =
+DIVIDE ( [Empenhado], [Dotação atualizada] )
+
+-- 1 Execução
+[% liquidado] =
+DIVIDE ( [Liquidado acumulado], [Dotação atualizada] )
+
+-- 1 Execução
+[Liquidado no mês] =
+-- diferença para o mês anterior; vazio quando o mês anterior não foi publicado
+VAR m = MAX ( dim_calendario[data] )
+VAR atual = CALCULATE ( SUM ( orcamento_pessoal[liquidado] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[data] = m )
+VAR temAnt = CALCULATE ( COUNTROWS ( orcamento_pessoal ), REMOVEFILTERS ( dim_calendario ), dim_calendario[data] = EDATE ( m, -1 ) ) > 0
+VAR ant = CALCULATE ( SUM ( orcamento_pessoal[liquidado] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[data] = EDATE ( m, -1 ) )
+RETURN
+    IF ( HASONEVALUE ( dim_calendario[MesNum] ) && NOT ISBLANK ( atual ), IF ( MONTH ( m ) = 1, atual, IF ( temAnt, atual - ant ) ) )
+
+-- 2 Projeção
+[Fatia média do mês] =
+AVERAGEX ( VALUES ( dim_universidade[sigla] ), CALCULATE ( -- fatia do liquidado acumulado até o mês do último retrato dentro do ano, média dos anos com o mês e dezembro
+    VAR ult = CALCULATE ( MAX ( orcamento_pessoal[data_mes] ), REMOVEFILTERS ( dim_calendario ) )
+    VAR mm = MONTH ( ult )
+    VAR anos =
+        ADDCOLUMNS (
+            CALCULATETABLE ( VALUES ( dim_calendario[ano] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] < YEAR ( ult ) ),
+            "@mes", VAR a = dim_calendario[ano] RETURN CALCULATE ( SUM ( orcamento_pessoal[liquidado] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = a, dim_calendario[mes] = mm ),
+            "@dez", VAR a = dim_calendario[ano] RETURN CALCULATE ( SUM ( orcamento_pessoal[liquidado] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = a, dim_calendario[mes] = 12 )
+        )
+    RETURN
+        AVERAGEX ( FILTER ( anos, [@mes] > 0 && [@dez] > 0 ), DIVIDE ( [@mes], [@dez] ) ) ) )
+
+-- 2 Projeção
+[Projeção do ano] =
+-- liquidado até o último retrato / fatia média, universidade a universidade
+VAR ult = CALCULATE ( MAX ( orcamento_pessoal[data_mes] ), REMOVEFILTERS ( dim_calendario ) )
+RETURN
+    SUMX (
+        VALUES ( dim_universidade[sigla] ),
+        DIVIDE (
+            CALCULATE ( SUM ( orcamento_pessoal[liquidado] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[data] = ult ),
+            [Fatia média do mês]
+        )
+    )
+
+-- 2 Projeção
+[Dotação do último retrato] =
+VAR ult = CALCULATE ( MAX ( orcamento_pessoal[data_mes] ), REMOVEFILTERS ( dim_calendario ) )
+RETURN CALCULATE ( SUM ( orcamento_pessoal[dotacao_atualizada] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[data] = ult )
+
+-- 2 Projeção
+[Sobra projetada] =
+[Dotação do último retrato] - [Projeção do ano]
+
+-- 2 Projeção
+[Crescimento projetado] =
+VAR ult = CALCULATE ( MAX ( orcamento_pessoal[data_mes] ), REMOVEFILTERS ( dim_calendario ) )
+VAR dezAnterior = CALCULATE ( SUM ( orcamento_pessoal[liquidado] ), REMOVEFILTERS ( dim_calendario ), dim_calendario[data] = DATE ( YEAR ( ult ) - 1, 12, 1 ) )
+RETURN DIVIDE ( [Projeção do ano], dezAnterior ) - 1
+
+-- 3 Quadro
+[Servidores] =
+-- quadro do último mês publicado do período
+CALCULATE ( SUM ( quadro[servidores] ), LASTNONBLANK ( dim_calendario[data], CALCULATE ( COUNTROWS ( quadro ) ) ) )
+
+-- 3 Quadro
+[Servidores no fim do ano anterior] =
+VAR a = MAX ( dim_calendario[ano] ) - 1
+RETURN CALCULATE ( [Servidores], REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = a )
+
+-- 3 Quadro
+[Variação do quadro] =
+[Servidores] - [Servidores no fim do ano anterior]
+
+-- 3 Quadro
+[Aposentadorias previstas] =
+SUM ( aposentadorias[aposentadorias] )
+
+-- 4 Comparação
+[Custo por servidor ativo] =
+-- liquidado do pessoal ativo (elementos 4, 11, 13 e 16) em 2025 / servidores em dez/2025
+DIVIDE ( SUM ( universidades[liquidado_pessoal_ativos] ), SUM ( universidades[servidores] ) )
+
+-- 4 Comparação
+[Posição no custo] =
+IF ( HASONEVALUE ( universidades[universidade] ), RANKX ( ALL ( universidades[universidade] ), [Custo por servidor ativo] ) )
+
