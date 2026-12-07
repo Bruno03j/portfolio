@@ -1,0 +1,174 @@
+<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Do artigo à planilha #1: Lei de Benford no cartão do governo</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;600&display=swap');
+@page { size: 1080px 1350px; margin: 0 }
+* { box-sizing: border-box; margin: 0 }
+body { background: #000 }
+.pg { width: 1080px; height: 1350px; position: relative; overflow: hidden; background: #1240e0; color: #ffffff;
+      font: 400 34px/1.38 Inter, sans-serif; padding: 70px 70px 0; display: flex; flex-direction: column; page-break-after: always }
+.grade { position: absolute; inset: 0; background-image: linear-gradient(#d6e0ff14 2px, transparent 2px), linear-gradient(90deg, #d6e0ff14 2px, transparent 2px);
+         background-size: 108px 54px; pointer-events: none }
+header, footer { position: relative; display: flex; justify-content: space-between; font: 500 24px/1 "IBM Plex Mono", monospace; color: #d6e0ff }
+header .num { color: #ffc93c }
+.corpo { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 30px }
+footer { border-top: 2px solid #d6e0ff55; padding: 22px 0 34px; font-size: 20px; line-height: 1.35; gap: 30px }
+footer .assin { white-space: nowrap; color: #ffffff }
+h1 { font: 700 84px/1.04 "Space Grotesk", sans-serif; letter-spacing: -1.5px }
+h2 { font: 700 62px/1.08 "Space Grotesk", sans-serif; letter-spacing: -1px }
+h3 { font: 700 34px/1 "Space Grotesk", sans-serif; color: #ffc93c; margin-bottom: 6px }
+em { font-style: normal; color: #ffc93c }
+b { font-weight: 600; color: #ffc93c }
+.olho { font: 500 28px/1 "IBM Plex Mono", monospace; color: #ffc93c; text-transform: uppercase; letter-spacing: 2px }
+.lead { font-size: 38px }
+.nota { font: 400 24px/1.4 "IBM Plex Mono", monospace; color: #d6e0ff }
+.destaque { font: 700 40px/1.2 "Space Grotesk", sans-serif; border-left: 10px solid #ffc93c; padding-left: 26px }
+.capa-num { display: flex; gap: 10px; align-items: flex-end; height: 170px }
+.capa-num { padding-bottom: 46px }
+.capa-num b { flex: 1; position: relative; color: #ffffff; background: #ffffff; border-radius: 6px; font: 700 34px/1 "Space Grotesk" }
+.capa-num b::after { content: attr(data-d); position: absolute; left: 0; right: 0; bottom: -44px; text-align: center; color: #ffffff }
+.capa-num b:nth-child(1) { height: 100%; background: #ffc93c } .capa-num b:nth-child(2) { height: 59% } .capa-num b:nth-child(3) { height: 42% }
+.capa-num b:nth-child(4) { height: 32% } .capa-num b:nth-child(5) { height: 26% } .capa-num b:nth-child(6) { height: 22% }
+.capa-num b:nth-child(7) { height: 19% } .capa-num b:nth-child(8) { height: 17% } .capa-num b:nth-child(9) { height: 15% }
+.deslize { font: 500 30px/1 "IBM Plex Mono", monospace; color: #ffc93c; text-align: right }
+.grafico svg { display: block; width: 100% ; height: auto }
+.eixo { font: 400 22px "IBM Plex Mono", monospace; fill: #d6e0ff }
+.dig { font: 700 32px "Space Grotesk", sans-serif; fill: #ffffff }
+.rot { font: 500 30px Inter, sans-serif; fill: #ffffff }
+.valbar { font: 600 28px "IBM Plex Mono", monospace }
+.val { font: 500 22px "IBM Plex Mono", monospace; fill: #ffffff }
+.legenda { display: flex; flex-wrap: wrap; gap: 8px 28px; font: 400 24px/1.2 "IBM Plex Mono", monospace; color: #d6e0ff; margin-bottom: 8px }
+.legenda i { display: inline-block; vertical-align: -3px; margin-right: 10px }
+.legenda .q { width: 24px; height: 24px; border-radius: 4px }
+.legenda .c { width: 24px; height: 24px; border-radius: 50%; background: #ffc93c }
+.duplo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px }
+.duplo .legenda { font-size: 18px; gap: 4px 14px }
+.duplo svg { width: 100%; height: auto }
+.duplo .dig { font-size: 26px }
+.meses { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px }
+.m { height: 62px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font: 700 30px "Space Grotesk"; background: #0b2fa8; border: 2px solid #d6e0ff66 }
+.m.d1 { background: #ffc93c; color: #1240e0; border-color: #ffc93c }
+.m.d2 { background: #ffffff; color: #1240e0; border-color: #ffffff }
+.caso { background: #0b2fa8; border-radius: 14px; padding: 26px 30px; border-left: 8px solid #ffc93c }
+.caso p { font-size: 31px }
+.pg.compacta .caso { padding: 20px 28px } .pg.compacta .caso p { font-size: 29px } .pg.compacta .corpo { gap: 20px } .pg.compacta h2 { font-size: 54px }
+.tag { display: inline-block; font: 500 22px/1 "IBM Plex Mono", monospace; color: #1240e0; background: #ffc93c; padding: 8px 12px; border-radius: 4px; margin-bottom: 14px; text-transform: uppercase }
+.limites { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 22px }
+.limites li { font-size: 34px; padding-left: 40px; position: relative }
+.limites li::before { content: "✕"; position: absolute; left: 0; color: #ff8a65; font-weight: 700 }
+.pergunta { font: 700 50px/1.15 "Space Grotesk", sans-serif }
+.cta { background: #ffffff; color: #1240e0; border-radius: 16px; padding: 34px 36px; display: flex; flex-direction: column; gap: 18px }
+.cta b { color: #1240e0 }
+.cta p { font: 500 34px/1.35 "IBM Plex Mono", monospace }
+.cta .nota { color: #1240e0; font-size: 22px }
+</style></head><body><section class="pg capa">
+  <div class="grade"></div>
+  <header><span class="serie">DO ARTIGO À PLANILHA · #1</span><span class="num">1/10</span></header>
+  <div class="corpo">
+  <p class="olho">Lei de Benford com dado público</p>
+  <h1>R$&nbsp;227 milhões no cartão do governo.<br><em>Testei com uma lei de 1881.</em></h1>
+  <p class="lead">297.517 transações do Cartão de Pagamento do Governo Federal, de jan/2025 a out/2026. A lei passou nas compras, reprovou nos saques e mostrou onde o limite aperta.</p>
+  <div class="capa-num"><b data-d="1"></b><b data-d="2"></b><b data-d="3"></b><b data-d="4"></b><b data-d="5"></b><b data-d="6"></b><b data-d="7"></b><b data-d="8"></b><b data-d="9"></b></div>
+  <p class="deslize">Deslize para o lado →</p></div>
+  <footer><span class="fonte">Fonte: Portal da Transparência, Cartão de Pagamento do Governo Federal, extratos de jan/2025 a out/2026. Cálculo meu.</span><span class="assin">Bruno Joaquim</span></footer>
+</section>
+<section class="pg ">
+  <div class="grade"></div>
+  <header><span class="serie">DO ARTIGO À PLANILHA · #1</span><span class="num">2/10</span></header>
+  <div class="corpo">
+  <h2>Uma curiosidade de 1881</h2>
+  <p>O astrônomo Simon Newcomb notou que as <b>primeiras páginas</b> das tábuas de logaritmo gastavam mais rápido que as últimas. As pessoas procuravam mais números começados por 1.</p>
+  <p>Em 1938, Frank Benford conferiu em <b>mais de 20 mil números</b> de 20 tabelas: área de rios, beisebol, notícias de jornal. O padrão se repetia.</p>
+  <div class="grafico"><div class="legenda"><span><i class="q" style="background:#ffffff"></i>Chance de cada primeiro dígito, pela Lei de Benford</span></div><svg viewBox="0 0 940 430" width="940" height="430" role="img"><line x1="70" x2="930" y1="360.0" y2="360.0" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="368.0" text-anchor="end" class="eixo">0%</text><line x1="70" x2="930" y1="310.9" y2="310.9" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="318.9" text-anchor="end" class="eixo">5%</text><line x1="70" x2="930" y1="261.8" y2="261.8" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="269.8" text-anchor="end" class="eixo">10%</text><line x1="70" x2="930" y1="212.7" y2="212.7" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="220.7" text-anchor="end" class="eixo">15%</text><line x1="70" x2="930" y1="163.6" y2="163.6" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="171.6" text-anchor="end" class="eixo">20%</text><line x1="70" x2="930" y1="114.4" y2="114.4" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="122.4" text-anchor="end" class="eixo">25%</text><line x1="70" x2="930" y1="65.3" y2="65.3" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="73.3" text-anchor="end" class="eixo">30%</text><rect x="85.3" y="64.3" width="65.0" height="295.7" fill="#ffffff" rx="4"/><text x="117.8" y="54.3" text-anchor="middle" class="val">30,1%</text><text x="117.8" y="402" text-anchor="middle" class="dig">1</text><rect x="180.8" y="187.0" width="65.0" height="173.0" fill="#ffffff" rx="4"/><text x="213.3" y="177.0" text-anchor="middle" class="val">17,6%</text><text x="213.3" y="402" text-anchor="middle" class="dig">2</text><rect x="276.4" y="237.3" width="65.0" height="122.7" fill="#ffffff" rx="4"/><text x="308.9" y="227.3" text-anchor="middle" class="val">12,5%</text><text x="308.9" y="402" text-anchor="middle" class="dig">3</text><rect x="372.0" y="264.8" width="65.0" height="95.2" fill="#ffffff" rx="4"/><text x="404.4" y="254.8" text-anchor="middle" class="val">9,7%</text><text x="404.4" y="402" text-anchor="middle" class="dig">4</text><rect x="467.5" y="282.2" width="65.0" height="77.8" fill="#ffffff" rx="4"/><text x="500.0" y="272.2" text-anchor="middle" class="val">7,9%</text><text x="500.0" y="402" text-anchor="middle" class="dig">5</text><rect x="563.1" y="294.3" width="65.0" height="65.7" fill="#ffffff" rx="4"/><text x="595.6" y="284.3" text-anchor="middle" class="val">6,7%</text><text x="595.6" y="402" text-anchor="middle" class="dig">6</text><rect x="658.6" y="303.0" width="65.0" height="57.0" fill="#ffffff" rx="4"/><text x="691.1" y="293.0" text-anchor="middle" class="val">5,8%</text><text x="691.1" y="402" text-anchor="middle" class="dig">7</text><rect x="754.2" y="309.7" width="65.0" height="50.3" fill="#ffffff" rx="4"/><text x="786.7" y="299.7" text-anchor="middle" class="val">5,1%</text><text x="786.7" y="402" text-anchor="middle" class="dig">8</text><rect x="849.7" y="315.0" width="65.0" height="45.0" fill="#ffffff" rx="4"/><text x="882.2" y="305.0" text-anchor="middle" class="val">4,6%</text><text x="882.2" y="402" text-anchor="middle" class="dig">9</text></svg></div>
+  <p class="nota">Primeiro dígito do número. Fórmula: log₁₀(1 + 1/d).</p></div>
+  <footer><span class="fonte">Fontes: Newcomb (1881); Benford (1938); Hill, Statistical Science (1995).</span><span class="assin">Bruno Joaquim</span></footer>
+</section>
+<section class="pg ">
+  <div class="grade"></div>
+  <header><span class="serie">DO ARTIGO À PLANILHA · #1</span><span class="num">3/10</span></header>
+  <div class="corpo">
+  <h2>Por que o 1 ganha?</h2>
+  <p>Imagine <b>R$&nbsp;100</b> rendendo até dobrar todo ano. Anote o saldo no fim de cada mês:</p>
+  <div class="meses"><span class="m d1">1</span><span class="m d1">1</span><span class="m d1">1</span><span class="m d1">1</span><span class="m d1">1</span><span class="m d1">1</span><span class="m d1">1</span><span class="m d1">1</span><span class="m d1">1</span><span class="m d1">1</span><span class="m d1">1</span><span class="m d1">1</span><span class="m d2">2</span><span class="m d2">2</span><span class="m d2">2</span><span class="m d2">2</span><span class="m d2">2</span><span class="m d2">2</span><span class="m d2">2</span><span class="m d2">2</span><span class="m d3">3</span><span class="m d3">3</span><span class="m d3">3</span><span class="m d3">3</span><span class="m d4">4</span><span class="m d4">4</span><span class="m d4">4</span><span class="m d4">4</span><span class="m d5">5</span><span class="m d5">5</span><span class="m d5">5</span><span class="m d5">5</span><span class="m d6">6</span><span class="m d6">6</span><span class="m d7">7</span><span class="m d7">7</span><span class="m d8">8</span><span class="m d8">8</span><span class="m d8">8</span><span class="m d9">9</span></div>
+  <p class="nota">Primeiro dígito do saldo nos 40 meses até passar de R$&nbsp;1.000: 12 começam com 1, 8 com 2, só 1 com 9.</p>
+  <p>Para sair do 1 e chegar ao 2, o valor precisa <b>dobrar</b>. Do 9 para o 10, basta subir <b>11%</b>. O número passa muito mais tempo começando com 1.</p>
+  <p>Quando a base mistura valores de muitas fontes e de vários tamanhos, como compras de centenas de órgãos, o padrão aparece sozinho.</p></div>
+  <footer><span class="fonte">Ideia do exemplo: Deckert, Myagkov e Ordeshook, Political Analysis (2011). Mistura de fontes: Hill (1995).</span><span class="assin">Bruno Joaquim</span></footer>
+</section>
+<section class="pg ">
+  <div class="grade"></div>
+  <header><span class="serie">DO ARTIGO À PLANILHA · #1</span><span class="num">4/10</span></header>
+  <div class="corpo">
+  <h2>Onde a auditoria usa</h2>
+  <div class="caso"><span class="tag">EUA · 1993</span>
+    <p>Um gerente do Tesouro do Arizona emitiu <b>23 cheques</b>, quase todos logo abaixo de <b>US$&nbsp;100 mil</b>. Mais de 90% começavam com 7, 8 ou 9, o contrário da lei. Ele foi condenado.</p></div>
+  <div class="caso"><span class="tag">Brasil · TCU</span>
+    <p>Na reforma do aeroporto de Confins, os itens que a lei apontou somavam <b>70,7%</b> do orçamento de R$&nbsp;294,8 milhões e continham <b>86,7%</b> das reduções de preço feitas depois da auditoria do TCU.</p></div>
+  <p class="destaque">A lei não diz quem errou. Ela diz <b>onde olhar primeiro</b>.</p></div>
+  <footer><span class="fonte">Fontes: Nigrini, Journal of Accountancy (1999); Bugarin e Cunha, Revista do Serviço Público 68(4), 2017.</span><span class="assin">Bruno Joaquim</span></footer>
+</section>
+<section class="pg ">
+  <div class="grade"></div>
+  <header><span class="serie">DO ARTIGO À PLANILHA · #1</span><span class="num">5/10</span></header>
+  <div class="corpo">
+  <h2>Os dados: o cartão do governo federal</h2>
+  <p>Serve para despesas pequenas e urgentes de <b>195 órgãos</b>. Cada transação vai para o Portal da Transparência.</p>
+  <div class="grafico"><svg viewBox="0 0 940 336" width="940" height="336" role="img"><text x="0" y="30" class="rot">Compras</text><rect x="0" y="44" width="920.0" height="46" rx="6" fill="#ffffff"/><text x="904.0" y="77" text-anchor="end" class="valbar" fill="#1240e0">R$&#160;117,9 mi (52%)</text><text x="0" y="142" class="rot">Informações protegidas por sigilo</text><rect x="0" y="156" width="713.9" height="46" rx="6" fill="#ff8a65"/><text x="697.9" y="189" text-anchor="end" class="valbar" fill="#1240e0">R$&#160;91,5 mi (40%)</text><text x="0" y="254" class="rot">Saques em dinheiro</text><rect x="0" y="268" width="134.3" height="46" rx="6" fill="#ffc93c"/><text x="148.3" y="301" text-anchor="start" class="valbar" fill="#ffffff">R$&#160;17,2 mi (8%)</text></svg></div>
+  <p class="destaque"><b>40% do dinheiro</b> aparece só como sigilo. Nenhum teste enxerga o que não está publicado.</p></div>
+  <footer><span class="fonte">Fonte: Portal da Transparência, Cartão de Pagamento do Governo Federal, extratos de jan/2025 a out/2026. Cálculo meu.</span><span class="assin">Bruno Joaquim</span></footer>
+</section>
+<section class="pg ">
+  <div class="grade"></div>
+  <header><span class="serie">DO ARTIGO À PLANILHA · #1</span><span class="num">6/10</span></header>
+  <div class="corpo">
+  <h2>Saques: reprovou.<br><em>E estava certo.</em></h2>
+  <p>25.645 saques. <b>94,5%</b> são valores redondos: o caixa eletrônico só entrega nota inteira, e R$&nbsp;100 e R$&nbsp;1.000 começam com 1.</p>
+  <div class="grafico"><div class="legenda"><span><i class="q" style="background:#ffffff"></i>Saques</span><span><i class="c"></i>Esperado pela Lei de Benford</span><span><i class="q" style="background:#ff8a65"></i>Acima do esperado</span></div><svg viewBox="0 0 940 420" width="940" height="420" role="img"><line x1="70" x2="930" y1="350.0" y2="350.0" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="358.0" text-anchor="end" class="eixo">0%</text><line x1="70" x2="930" y1="292.9" y2="292.9" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="300.9" text-anchor="end" class="eixo">10%</text><line x1="70" x2="930" y1="235.9" y2="235.9" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="243.9" text-anchor="end" class="eixo">20%</text><line x1="70" x2="930" y1="178.8" y2="178.8" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="186.8" text-anchor="end" class="eixo">30%</text><line x1="70" x2="930" y1="121.8" y2="121.8" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="129.8" text-anchor="end" class="eixo">40%</text><line x1="70" x2="930" y1="64.7" y2="64.7" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="72.7" text-anchor="end" class="eixo">50%</text><rect x="85.3" y="63.0" width="65.0" height="287.0" fill="#ff8a65" rx="4"/><text x="117.8" y="53.0" text-anchor="middle" class="val">50%</text><text x="117.8" y="392" text-anchor="middle" class="dig">1</text><rect x="180.8" y="301.6" width="65.0" height="48.4" fill="#ffffff" rx="4"/><text x="213.3" y="291.6" text-anchor="middle" class="val">8,5%</text><text x="213.3" y="392" text-anchor="middle" class="dig">2</text><rect x="276.4" y="305.2" width="65.0" height="44.8" fill="#ffffff" rx="4"/><text x="308.9" y="392" text-anchor="middle" class="dig">3</text><rect x="372.0" y="309.8" width="65.0" height="40.2" fill="#ffffff" rx="4"/><text x="404.4" y="392" text-anchor="middle" class="dig">4</text><rect x="467.5" y="304.2" width="65.0" height="45.8" fill="#ffffff" rx="4"/><text x="500.0" y="392" text-anchor="middle" class="dig">5</text><rect x="563.1" y="315.3" width="65.0" height="34.7" fill="#ffffff" rx="4"/><text x="595.6" y="392" text-anchor="middle" class="dig">6</text><rect x="658.6" y="323.5" width="65.0" height="26.5" fill="#ffffff" rx="4"/><text x="691.1" y="392" text-anchor="middle" class="dig">7</text><rect x="754.2" y="325.5" width="65.0" height="24.5" fill="#ffffff" rx="4"/><text x="786.7" y="392" text-anchor="middle" class="dig">8</text><rect x="849.7" y="331.2" width="65.0" height="18.8" fill="#ffffff" rx="4"/><text x="882.2" y="392" text-anchor="middle" class="dig">9</text><polyline fill="none" stroke="#ffc93c" stroke-width="5" points="117.8,178.2 213.3,249.5 308.9,278.7 404.4,294.7 500.0,304.8 595.6,311.8 691.1,316.9 786.7,320.8 882.2,323.9"/><circle cx="117.8" cy="178.2" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="213.3" cy="249.5" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="308.9" cy="278.7" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="404.4" cy="294.7" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="500.0" cy="304.8" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="595.6" cy="311.8" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="691.1" cy="316.9" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="786.7" cy="320.8" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="882.2" cy="323.9" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/></svg></div>
+  <p>Desvio médio de <b>0,045</b>: fora da lei. Valor escolhido por regra não segue Benford. Antes de testar, é preciso saber se o dado serve.</p></div>
+  <footer><span class="fonte">Fonte: Portal da Transparência, Cartão de Pagamento do Governo Federal, extratos de jan/2025 a out/2026. Cálculo meu. Critério de dados aptos: Durtschi, Hillison e Pacini (2004).</span><span class="assin">Bruno Joaquim</span></footer>
+</section>
+<section class="pg ">
+  <div class="grade"></div>
+  <header><span class="serie">DO ARTIGO À PLANILHA · #1</span><span class="num">7/10</span></header>
+  <div class="corpo">
+  <h2>Compras: passou</h2>
+  <p>194.807 compras de dezenas a milhares de reais, de centenas de unidades do governo.</p>
+  <div class="grafico"><div class="legenda"><span><i class="q" style="background:#ffffff"></i>Compras</span><span><i class="c"></i>Esperado pela Lei de Benford</span></div><svg viewBox="0 0 940 420" width="940" height="420" role="img"><line x1="70" x2="930" y1="350.0" y2="350.0" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="358.0" text-anchor="end" class="eixo">0%</text><line x1="70" x2="930" y1="256.6" y2="256.6" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="264.6" text-anchor="end" class="eixo">10%</text><line x1="70" x2="930" y1="163.2" y2="163.2" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="171.2" text-anchor="end" class="eixo">20%</text><line x1="70" x2="930" y1="69.8" y2="69.8" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="77.8" text-anchor="end" class="eixo">30%</text><rect x="85.3" y="63.0" width="65.0" height="287.0" fill="#ffffff" rx="4"/><text x="117.8" y="392" text-anchor="middle" class="dig">1</text><rect x="180.8" y="168.4" width="65.0" height="181.6" fill="#ffffff" rx="4"/><text x="213.3" y="392" text-anchor="middle" class="dig">2</text><rect x="276.4" y="224.6" width="65.0" height="125.4" fill="#ffffff" rx="4"/><text x="308.9" y="392" text-anchor="middle" class="dig">3</text><rect x="372.0" y="266.4" width="65.0" height="83.6" fill="#ffffff" rx="4"/><text x="404.4" y="392" text-anchor="middle" class="dig">4</text><rect x="467.5" y="282.7" width="65.0" height="67.3" fill="#ffffff" rx="4"/><text x="500.0" y="392" text-anchor="middle" class="dig">5</text><rect x="563.1" y="295.1" width="65.0" height="54.9" fill="#ffffff" rx="4"/><text x="595.6" y="392" text-anchor="middle" class="dig">6</text><rect x="658.6" y="299.5" width="65.0" height="50.5" fill="#ffffff" rx="4"/><text x="691.1" y="392" text-anchor="middle" class="dig">7</text><rect x="754.2" y="305.7" width="65.0" height="44.3" fill="#ffffff" rx="4"/><text x="786.7" y="392" text-anchor="middle" class="dig">8</text><rect x="849.7" y="310.4" width="65.0" height="39.6" fill="#ffffff" rx="4"/><text x="882.2" y="392" text-anchor="middle" class="dig">9</text><polyline fill="none" stroke="#ffc93c" stroke-width="5" points="117.8,68.8 213.3,185.5 308.9,233.3 404.4,259.5 500.0,276.0 595.6,287.5 691.1,295.8 786.7,302.2 882.2,307.2"/><circle cx="117.8" cy="68.8" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="213.3" cy="185.5" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="308.9" cy="233.3" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="404.4" cy="259.5" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="500.0" cy="276.0" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="595.6" cy="287.5" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="691.1" cy="295.8" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="786.7" cy="302.2" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/><circle cx="882.2" cy="307.2" r="9" fill="#ffc93c" stroke="#1240e0" stroke-width="3"/></svg></div>
+  <p>Desvio médio de <b>0,0075</b>: <b>aceitável</b> no critério de Nigrini (até 0,012). Olhando os dois primeiros dígitos, valores redondos aparecem demais: compras começando com <b>80</b> são 2,4 vezes o esperado.</p></div>
+  <footer><span class="fonte">Fonte: Portal da Transparência, Cartão de Pagamento do Governo Federal, extratos de jan/2025 a out/2026. Cálculo meu. Critério do desvio médio: Nigrini (2012).</span><span class="assin">Bruno Joaquim</span></footer>
+</section>
+<section class="pg ">
+  <div class="grade"></div>
+  <header><span class="serie">DO ARTIGO À PLANILHA · #1</span><span class="num">8/10</span></header>
+  <div class="corpo">
+  <h2>O limite aparece nos dados</h2>
+  <p>Em 2026, cada compra de pequeno vulto no cartão vai até <b>R$&nbsp;3.274,61</b>. Compras de 2026 por faixa de R$&nbsp;100:</p>
+  <div class="grafico"><div class="legenda"><span><i class="q" style="background:#ffffff"></i>Compras abaixo do limite</span><span><i class="q" style="background:#ffc93c"></i>Faixa que contém o limite</span><span><i class="q" style="background:#d6e0ff"></i>Acima do limite</span></div><svg viewBox="0 0 940 470" width="940" height="470" role="img"><line x1="70" x2="890" y1="390.0" y2="390.0" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="398.0" text-anchor="end" class="eixo">0</text><line x1="70" x2="890" y1="314.4" y2="314.4" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="322.4" text-anchor="end" class="eixo">100</text><line x1="70" x2="890" y1="238.8" y2="238.8" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="246.8" text-anchor="end" class="eixo">200</text><line x1="70" x2="890" y1="163.2" y2="163.2" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="171.2" text-anchor="end" class="eixo">300</text><line x1="70" x2="890" y1="87.5" y2="87.5" stroke="#d6e0ff" stroke-opacity=".25"/><text x="58" y="95.5" text-anchor="end" class="eixo">400</text><rect x="75.5" y="122.3" width="43.7" height="267.7" fill="#ffffff" rx="3"/><text x="97.3" y="426" text-anchor="middle" class="eixo">2,5 mil</text><rect x="130.1" y="204.0" width="43.7" height="186.0" fill="#ffffff" rx="3"/><rect x="184.8" y="161.6" width="43.7" height="228.4" fill="#ffffff" rx="3"/><text x="206.7" y="426" text-anchor="middle" class="eixo">2,7 mil</text><rect x="239.5" y="175.3" width="43.7" height="214.7" fill="#ffffff" rx="3"/><rect x="294.1" y="126.1" width="43.7" height="263.9" fill="#ffffff" rx="3"/><text x="316.0" y="426" text-anchor="middle" class="eixo">2,9 mil</text><rect x="348.8" y="94.3" width="43.7" height="295.7" fill="#ffffff" rx="3"/><rect x="403.5" y="201.0" width="43.7" height="189.0" fill="#ffffff" rx="3"/><text x="425.3" y="426" text-anchor="middle" class="eixo">3,1 mil</text><rect x="458.1" y="165.4" width="43.7" height="224.6" fill="#ffc93c" rx="3"/><rect x="512.8" y="342.4" width="43.7" height="47.6" fill="#d6e0ff" rx="3"/><text x="534.7" y="426" text-anchor="middle" class="eixo">3,3 mil</text><rect x="567.5" y="344.6" width="43.7" height="45.4" fill="#d6e0ff" rx="3"/><rect x="622.1" y="334.8" width="43.7" height="55.2" fill="#d6e0ff" rx="3"/><text x="644.0" y="426" text-anchor="middle" class="eixo">3,5 mil</text><rect x="676.8" y="348.4" width="43.7" height="41.6" fill="#d6e0ff" rx="3"/><rect x="731.5" y="349.2" width="43.7" height="40.8" fill="#d6e0ff" rx="3"/><text x="753.3" y="426" text-anchor="middle" class="eixo">3,7 mil</text><rect x="786.1" y="345.4" width="43.7" height="44.6" fill="#d6e0ff" rx="3"/><rect x="840.8" y="356.0" width="43.7" height="34.0" fill="#d6e0ff" rx="3"/><text x="862.7" y="426" text-anchor="middle" class="eixo">3,9 mil</text><line x1="493.5" x2="493.5" y1="20" y2="390" stroke="#ff8a65" stroke-width="5" stroke-dasharray="12 8"/><text x="505.5" y="42" class="valbar" fill="#ff8a65">limite R$&#160;3.274,61</text></svg></div>
+  <p><b>579</b> compras nos R$&nbsp;200 logo abaixo do limite, <b>127</b> nos R$&nbsp;200 logo acima. E em <b>589 casos</b> a mesma pessoa comprou do mesmo fornecedor, no mesmo dia, em compras abaixo do limite que somadas passam dele.</p></div>
+  <footer><span class="fonte">Fonte: Portal da Transparência, Cartão de Pagamento do Governo Federal, extratos de jan/2025 a out/2026. Cálculo meu. Limite: Portaria MF 1.344/2023, valores de 2026 na tabela da UFMG.</span><span class="assin">Bruno Joaquim</span></footer>
+</section>
+<section class="pg ">
+  <div class="grade"></div>
+  <header><span class="serie">DO ARTIGO À PLANILHA · #1</span><span class="num">9/10</span></header>
+  <div class="corpo">
+  <h2>O que a lei <em>não</em> faz</h2>
+  <ul class="limites">
+    <li><b>Não prova irregularidade.</b> O limite vale por item comprado: várias compras no mesmo dia podem ser legítimas. É a lista para conferir primeiro.</li>
+    <li><b>Não vê o que está sob sigilo.</b> 40% do valor ficou fora do teste.</li>
+    <li><b>Não explica a causa.</b> Valor redondo pode ser preço tabelado. Só a nota fiscal diz.</li>
+    <li><b>Fora do contexto, erra muito.</b> Em eleições simuladas, acusou fraude em 34% das limpas e deixou passar 60% das fraudadas.</li>
+  </ul></div>
+  <footer><span class="fonte">Fontes: Deckert, Myagkov e Ordeshook (2011); Nigrini (2012); Portaria MF 1.344/2023.</span><span class="assin">Bruno Joaquim</span></footer>
+</section>
+<section class="pg fim">
+  <div class="grade"></div>
+  <header><span class="serie">DO ARTIGO À PLANILHA · #1</span><span class="num">10/10</span></header>
+  <div class="corpo">
+  <h2>Confira você mesmo</h2>
+  <p>Os dados são abertos. Montei uma <b>planilha só com fórmulas do Excel</b>, sem programa meu no meio. Nas compras de 2026, o meu código e o Excel chegam ao mesmo desvio médio: <b>0,0082</b>, e às mesmas 579 compras logo abaixo do limite.</p>
+  <p class="pergunta">E na sua empresa, alguém olha as compras <em>logo abaixo da alçada</em>?</p>
+  <div class="cta">
+    <p><b>Planilha, código e fontes</b><br>no meu perfil, em Destaque</p>
+    <p class="nota">bruno03j.github.io/portfolio/serie</p>
+    <p class="nota">Sem nome nem CPF de portador: só valores, datas e órgãos, como estão no Portal da Transparência.</p>
+  </div></div>
+  <footer><span class="fonte">Série Do artigo à planilha · episódio 1: Lei de Benford.</span><span class="assin">Bruno Joaquim</span></footer>
+</section></body></html>
