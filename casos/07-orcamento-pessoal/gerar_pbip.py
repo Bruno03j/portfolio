@@ -30,6 +30,9 @@ _spec.loader.exec_module(P6)
 lit, cor, campo, proj, M, visual, texto, cartao, segmentacao, tabela_fmt, gravar = (
     P6.lit, P6.cor, P6.campo, P6.proj, P6.M, P6.visual, P6.texto, P6.cartao, P6.segmentacao, P6.tabela_fmt, P6.gravar)
 SCHEMA, V_PAGINA, TEMA_BASE, FONTE, COBALTO, TINTA = P6.SCHEMA, P6.V_PAGINA, P6.TEMA_BASE, P6.FONTE, P6.COBALTO, P6.TINTA
+# design compartilhado com o caso 06 (redesenho de 08/12/2026)
+faixa, rodape, kpi, filtro, eixos, series, cor_coluna, cor_m = P6.faixa, P6.rodape, P6.kpi, P6.filtro, P6.eixos, P6.series, P6.cor_coluna, P6.cor_m
+NAVY, FUNDO, AC, AA, BOM, RUIM, CORPO_Y = P6.NAVY, P6.FUNDO, P6.AC, P6.AA, P6.BOM, P6.RUIM, P6.CORPO_Y
 
 NOME = "OrcamentoPessoal"
 TITULO = "Orçamento de pessoal · UFMT, UFMS e UFG"
@@ -148,6 +151,36 @@ MEDIDAS = [
     ("4 Comparação", "Custo por servidor ativo",
      "-- liquidado do pessoal ativo (elementos 4, 11, 13 e 16) em 2025 / servidores em dez/2025\n"
      "DIVIDE ( SUM ( universidades[liquidado_pessoal_ativos] ), SUM ( universidades[servidores] ) )", REAL),
+    ("4 Comparação", "Custo por servidor da universidade",
+     "-- a universidade escolhida na segmentação (a tabela de comparação não tem relação com dim_universidade)\n"
+     "VAR s = SELECTEDVALUE ( dim_universidade[sigla] )\n"
+     "RETURN IF ( NOT ISBLANK ( s ), CALCULATE ( [Custo por servidor ativo], universidades[universidade] = s ) )", REAL),
+    ("4 Comparação", "Posição da universidade",
+     "VAR c = [Custo por servidor da universidade]\n"
+     "RETURN IF ( NOT ISBLANK ( c ), COUNTROWS ( FILTER ( ALL ( universidades[universidade] ), [Custo por servidor ativo] > c ) ) + 1 )", '0"º"'),
+    ("5 Apresentação", "Dotação comparação",
+     "VAR i = [Dotação inicial]\nRETURN IF ( i > 0, FORMAT ( DIVIDE ( [Dotação atualizada], i ) - 1, \"▲ 0.0%;▼ 0.0%;0.0%\" ) & \" sobre a inicial\" )", None),
+    ("5 Apresentação", "Empenhado comparação", "\"R$ \" & FORMAT ( [Empenhado] / 1000000, \"#,0.0\" ) & \" mi empenhados\"", None),
+    ("5 Apresentação", "Liquidado comparação",
+     "\"R$ \" & FORMAT ( [Liquidado acumulado] / 1000000, \"#,0.0\" ) & \" mi até \" & FORMAT ( MAX ( orcamento_pessoal[data_mes] ), \"mmm/yy\" )", None),
+    ("5 Apresentação", "Projeção comparação",
+     "VAR c = [Crescimento projetado]\nRETURN IF ( NOT ISBLANK ( c ), FORMAT ( c, \"▲ 0.0%;▼ 0.0%\" ) & \" sobre \" & ( MAX ( dim_calendario[ano] ) - 1 ) )", None),
+    ("5 Apresentação", "Sobra comparação",
+     "FORMAT ( DIVIDE ( [Sobra projetada], [Dotação do último retrato] ), \"0.0%\" ) & \" da dotação\" & IF ( [Sobra projetada] < 0, \" (falta)\" )", None),
+    ("5 Apresentação", "Sobra cor", "IF ( [Sobra projetada] < 0, \"%s\", \"%s\" )" % (P6.RUIM, P6.BOM), None),
+    ("5 Apresentação", "Servidores comparação",
+     "FORMAT ( [Variação do quadro], \"+#,0;−#,0;0\" ) & \" sobre dez/\" & RIGHT ( MAX ( dim_calendario[ano] ) - 1, 2 )", None),
+    ("5 Apresentação", "Aposentadorias comparação", "FORMAT ( DIVIDE ( [Aposentadorias previstas], [Servidores] ), \"0.0%\" ) & \" do quadro atual\"", None),
+    ("5 Apresentação", "Custo comparação",
+     "\"média das 66: \" & FORMAT ( CALCULATE ( [Custo por servidor ativo], ALL ( universidades ) ), \"R$ #,0\" )", None),
+    ("5 Apresentação", "Posição comparação", "\"de \" & COUNTROWS ( ALL ( universidades[universidade] ) ) & \" · 1º = maior custo\"", None),
+    ("5 Apresentação", "Cor linha universidade",
+     "IF ( SELECTEDVALUE ( universidades[universidade] ) = SELECTEDVALUE ( dim_universidade[sigla] ), \"#DCE4FF\", \"#FFFFFF\" )", None),
+    ("5 Apresentação", "Título acumulado",
+     "\"Acumulado em \" & MAX ( dim_calendario[ano] ) & \": liquidado \" & FORMAT ( [% liquidado], \"0%\" ) & \" da dotação\"", None),
+    ("5 Apresentação", "Título comparação",
+     "VAR s = SELECTEDVALUE ( dim_universidade[sigla] )\nVAR p = [Posição da universidade]\n"
+     "RETURN \"Custo do pessoal ativo por servidor em 2025\" & IF ( NOT ISBLANK ( p ), \": \" & s & \" em \" & p & \"º de \" & COUNTROWS ( ALL ( universidades[universidade] ) ) )", None),
     ("4 Comparação", "Posição no custo",
      "IF ( HASONEVALUE ( universidades[universidade] ), RANKX ( ALL ( universidades[universidade] ), [Custo por servidor ativo] ) )", INT),
 ]
@@ -199,7 +232,7 @@ def modelo():
          "columns": [{"name": "Placeholder", "dataType": "string", "isHidden": True, "isNameInferred": False,
                       "lineageTag": guid("col", "Medidas", "Placeholder"), "sourceColumn": "[Placeholder]", "type": "calculatedTableColumn"}],
          "partitions": [{"name": "Medidas", "mode": "import", "source": {"type": "calculated", "expression": 'DATATABLE("Placeholder",STRING,{{""}})'}}],
-         "measures": [{"name": n, "expression": e, "formatString": f, "displayFolder": pasta, "lineageTag": guid("med", n)}
+         "measures": [{"name": n, "expression": e, **({"formatString": f} if f else {}), "displayFolder": pasta, "lineageTag": guid("med", n)}
                       for pasta, n, e, f in MEDIDAS]},
     ]
     rel = [("orcamento_pessoal", "data_mes", "dim_calendario", "data"), ("orcamento_pessoal", "universidade", "dim_universidade", "sigla"),
@@ -226,56 +259,64 @@ def modelo():
 
 # ---------------------------------------------------------------- relatório
 def paginas():
-    cab = lambda p, t, s: [texto(p + "_titulo", 24, 12, 1000, 44, [(t, 22, True, TINTA)]),
-                           texto(p + "_sub", 24, 54, 1232, 30, [(s, 12, False, TINTA)])]
-    fonte = lambda p, s: texto(p + "_fonte", 24, 688, 1232, 26, [(s, 10, False, TINTA)])
-    uni = lambda p, x=24, padrao=None: segmentacao(p + "_uni", x, 92, 330, 64, "dim_universidade", "Universidade", "Universidade", False, padrao)
-    ano = lambda p, x: segmentacao(p + "_ano", x, 92, 150, 64, "dim_calendario", "ano", "Ano", True, "2026L")
+    uni = lambda p: filtro(p + "_uni", 16, 224, "dim_universidade", "Universidade", "Universidade", False, "'UFMT · Universidade Federal de Mato Grosso'")
+    ano = lambda p: filtro(p + "_ano", 248, 120, "dim_calendario", "ano", "Ano", True, "2026L")
     mes_ordem = (campo("dim_calendario", "Mês"), "Ascending")
-    eixos = {"legend": [{"properties": {"show": lit("true"), "position": lit("'Top'"), "fontSize": lit("11D")}}],
-             "categoryAxis": [{"properties": {"fontSize": lit("11D")}}], "valueAxis": [{"properties": {"fontSize": lit("11D")}}]}
+    def barras(milhoes=False):
+        o = {**eixos(legenda=False), "dataPoint": [{"properties": {"fill": cor(AC)}}],
+             "labels": [{"properties": {"show": lit("true"), "fontSize": lit("11D"), "color": cor(NAVY), "labelPosition": lit("'OutsideEnd'")}}]}
+        if milhoes:  # em milhões com uma casa: "R$ 1,4 Mi" em vez de "R$ 0,00 Bi"
+            o["labels"][0]["properties"].update({"labelDisplayUnits": lit("1000000D"), "labelPrecision": lit("1L")})
+            o["valueAxis"][0]["properties"]["labelDisplayUnits"] = lit("1000000D")
+        return o
+    nav = 416
     orc = [
-        *cab("orc", "Previsto, comprometido, realizado e projetado", "Dotação (previsto), empenhado (comprometido) e liquidado (realizado), acumulados no ano, e a projeção do fim do ano."),
-        uni("orc", padrao="'UFMT · Universidade Federal de Mato Grosso'"), ano("orc", 366),
-        cartao("orc_dot", 528, 92, 150, 64, "Dotação atualizada", "Dotação (R$)"),
-        cartao("orc_emp", 686, 92, 116, 64, "% empenhado", "Empenhado"),
-        cartao("orc_liq", 810, 92, 116, 64, "% liquidado", "Liquidado"),
-        cartao("orc_proj", 934, 92, 157, 64, "Projeção do ano", "Projeção 2026 (R$)"),
-        cartao("orc_sobra", 1099, 92, 157, 64, "Sobra projetada", "Sobra (R$)"),
-        visual("orc_linhas", "lineChart", 24, 168, 610, 250,
+        *faixa("orc", "Orçamento de pessoal: previsto, comprometido, realizado e projetado",
+               "Universidades federais do Centro-Oeste · valores acumulados no ano · dado público do Raio-X (SEGES/MGI)", nav),
+        uni("orc"), ano("orc"),
+        *kpi("orc_dot", 392, 168, "Dotação atualizada", "Dotação (previsto)", "Dotação comparação"),
+        *kpi("orc_emp", 568, 168, "% empenhado", "Empenhado", "Empenhado comparação"),
+        *kpi("orc_liq", 744, 168, "% liquidado", "Liquidado", "Liquidado comparação"),
+        *kpi("orc_proj", 920, 168, "Projeção do ano", "Projeção do ano", "Projeção comparação"),
+        *kpi("orc_sobra", 1096, 168, "Sobra projetada", "Sobra projetada", "Sobra comparação", "Sobra cor"),
+        visual("orc_linhas", "lineChart", 16, CORPO_Y, 624, 240,
                {"Category": [proj("dim_calendario", "Mês", nome="Mês")],
-                "Y": [M("Dotação atualizada", "Dotação"), M("Empenhado", "Empenhado"), M("Liquidado acumulado", "Liquidado")]},
-               eixos, "Acumulado no ano (R$)", ordem=mes_ordem),
-        visual("orc_mes", "clusteredColumnChart", 646, 168, 610, 250,
+                "Y": [M("Dotação atualizada", "Dotação (previsto)"), M("Empenhado", "Empenhado"), M("Liquidado acumulado", "Liquidado")]},
+               {**eixos(), **series(("Dotação atualizada", NAVY, True), ("Empenhado", AA, False), ("Liquidado acumulado", AC, False))},
+               ("M", "Título acumulado"), ordem=mes_ordem),
+        visual("orc_mes", "clusteredColumnChart", 16, 432, 624, 240,
                {"Category": [proj("dim_calendario", "Mês", nome="Mês")], "Y": [M("Liquidado no mês", "Liquidado no mês")]},
-               {**eixos, "dataPoint": [{"properties": {"fill": cor(COBALTO)}}]}, "Liquidado em cada mês (R$)", ordem=mes_ordem),
-        visual("orc_elem", "clusteredBarChart", 24, 428, 1232, 252,
+               barras(), "Liquidado em cada mês (R$)", ordem=mes_ordem),
+        visual("orc_elem", "clusteredBarChart", 656, CORPO_Y, 608, 488,
                {"Category": [proj("dim_elemento", "Elemento", nome="Elemento da despesa")], "Y": [M("Liquidado acumulado", "Liquidado")]},
-               {**eixos, "labels": [{"properties": {"show": lit("true"), "fontSize": lit("11D")}}], "dataPoint": [{"properties": {"fill": cor(COBALTO)}}]},
-               "Para onde vai o dinheiro: liquidado por elemento da despesa (R$)",
+               barras(True), "Para onde vai o dinheiro: liquidado por elemento da despesa (R$)",
                ordem=(campo("Medidas", "Liquidado acumulado", True), "Descending")),
-        fonte("orc", "Fonte: Raio-X da Administração Pública Federal (SEGES/MGI), retratos mensais jan/2020 a mai/2026; só despesa primária de Pessoal e encargos sociais. Jun/2024 a jun/2025 não publicados."),
+        rodape("orc", "Fonte: Raio-X da Administração Pública Federal (SEGES/MGI), retratos mensais jan/2020 a mai/2026 · só despesa primária de Pessoal e encargos sociais · jun/2024 a jun/2025 não publicados."),
     ]
+    destaque = lambda m: {"properties": {"backColor": cor_m("Cor linha universidade")},
+                          "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "metadata": "Medidas." + m}}
     quadro = [
-        *cab("quadro", "Quadro de pessoal e custo por servidor", "Servidores do quadro (ativo permanente), aposentadorias previstas e o custo do pessoal ativo por servidor nas universidades federais."),
-        uni("quadro", padrao="'UFMT · Universidade Federal de Mato Grosso'"), ano("quadro", 366),
-        cartao("quadro_serv", 528, 92, 230, 64, "Servidores", "Servidores no fim do período"),
-        cartao("quadro_var", 766, 92, 230, 64, "Variação do quadro", "Variação no ano"),
-        cartao("quadro_apos", 1004, 92, 252, 64, "Aposentadorias previstas", "Aposentadorias previstas 2026–2030"),
-        visual("quadro_linha", "lineChart", 24, 168, 610, 230,
+        *faixa("quadro", "Quadro de pessoal e custo por servidor",
+               "Servidores do quadro (ativo permanente), aposentadorias previstas e o custo por servidor nas 66 universidades federais", nav),
+        uni("quadro"), ano("quadro"),
+        *kpi("quadro_serv", 376, 216, "Servidores", "Servidores no quadro", "Servidores comparação"),
+        *kpi("quadro_apos", 600, 216, "Aposentadorias previstas", "Aposentadorias até 2030", "Aposentadorias comparação"),
+        *kpi("quadro_custo_u", 824, 216, "Custo por servidor da universidade", "Custo por servidor ativo", "Custo comparação"),
+        *kpi("quadro_pos", 1048, 216, "Posição da universidade", "Posição no custo", "Posição comparação"),
+        visual("quadro_linha", "lineChart", 16, CORPO_Y, 624, 240,
                {"Category": [proj("dim_calendario", "Mês", nome="Mês")], "Y": [M("Servidores", "Servidores")]},
-               eixos, "Servidores no quadro, mês a mês", ordem=mes_ordem),
-        visual("quadro_apos_ano", "clusteredColumnChart", 646, 168, 610, 230,
+               {**eixos(legenda=False), **series(("Servidores", AC, False))}, "Servidores no quadro, mês a mês", ordem=mes_ordem),
+        visual("quadro_apos_ano", "clusteredColumnChart", 16, 432, 624, 240,
                {"Category": [proj("aposentadorias", "ano_previsto", nome="Ano previsto")], "Y": [M("Aposentadorias previstas", "Aposentadorias previstas")]},
-               {**eixos, "labels": [{"properties": {"show": lit("true"), "fontSize": lit("11D")}}], "dataPoint": [{"properties": {"fill": cor(COBALTO)}}]},
-               "Aposentadorias previstas por ano"),
-        visual("quadro_custo", "pivotTable", 24, 408, 1232, 272,
+               barras(), "Aposentadorias previstas por ano"),
+        visual("quadro_custo", "pivotTable", 656, CORPO_Y, 608, 488,
                {"Rows": [proj("universidades", "universidade", nome="Universidade")],
                 "Values": [M("Servidores ativos (comparação)", "Servidores"),
-                           M("Custo por servidor ativo", "Custo por servidor ativo (R$/ano)"), M("Posição no custo", "Posição (1 = maior)")]},
-               {**tabela_fmt("11D"), "subTotals": [{"properties": {"rowSubtotals": lit("false")}}]}, "Custo do pessoal ativo por servidor em 2025: 66 universidades federais",
-               ordem=(campo("Medidas", "Custo por servidor ativo", True), "Descending")),
-        fonte("quadro", "Fonte: Raio-X (SEGES/MGI): alocacao-servidores.csv até fev/2026 e pessoal-forca-trabalho.csv (ativo permanente) depois; previsão de aposentadorias do retrato de mai/2026."),
+                           M("Custo por servidor ativo", "Custo por servidor (R$/ano)"), M("Posição no custo", "Posição")]},
+               {**tabela_fmt("12D"), "subTotals": [{"properties": {"rowSubtotals": lit("false")}}],
+                "values": tabela_fmt("12D")["values"] + [destaque(m) for m in ("Servidores ativos (comparação)", "Custo por servidor ativo", "Posição no custo")]},
+               ("M", "Título comparação"), ordem=(campo("Medidas", "Custo por servidor ativo", True), "Descending")),
+        rodape("quadro", "Fonte: Raio-X (SEGES/MGI) · quadro: ativo permanente · aposentadorias do retrato de mai/2026 · custo: liquidado de 2025 com pessoal ativo / servidores em dez/2025."),
     ]
     return [("orcamento", "Orçamento", orc), ("quadro", "Quadro e comparação", quadro)]
 
@@ -291,10 +332,11 @@ def relatorio(destino):
                                          "datasetReference": {"byPath": {"path": "../%s.SemanticModel" % NOME}}})
     d = destino / "definition"
     gravar(d / "version.json", {"$schema": SCHEMA + "item/report/definition/versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
-    tema = {"name": "Orcamento", "dataColors": [COBALTO, "#C77700", "#08703A", "#B8202A", "#7A5AF8", "#0B8FA8"],
-            "foreground": TINTA, "background": "#FFFFFF", "tableAccent": COBALTO, "textClasses": {
-                "label": {"fontFace": FONTE, "fontSize": 11, "color": TINTA}, "title": {"fontFace": FONTE, "fontSize": 14, "color": TINTA},
-                "callout": {"fontFace": FONTE, "fontSize": 20, "color": COBALTO}}}
+    tema = {"name": "Orcamento", "dataColors": [AC, AA, NAVY, BOM, RUIM, "#7A5AF8", "#0B8FA8", "#C77700"],
+            "foreground": NAVY, "background": "#FFFFFF", "tableAccent": AC, "good": BOM, "bad": RUIM, "textClasses": {
+                "label": {"fontFace": FONTE, "fontSize": 11, "color": NAVY}, "title": {"fontFace": FONTE, "fontSize": 13, "color": NAVY},
+                "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 20, "color": NAVY}},
+            "visualStyles": {"*": {"*": {"dropShadow": [{"show": False}], "visualHeader": [{"show": False}]}}}}
     gravar(destino / "StaticResources" / "RegisteredResources" / "Orcamento.json", tema)
     base = destino / "StaticResources" / "SharedResources" / "BaseThemes" / (TEMA_BASE + ".json")
     base.parent.mkdir(parents=True, exist_ok=True)
@@ -317,7 +359,7 @@ def relatorio(destino):
     for p, nome, visuais in pags:
         gravar(d / "pages" / p / "page.json", {"$schema": V_PAGINA, "name": p, "displayName": nome, "displayOption": "FitToPage",
                                                 "height": 720, "width": 1280,
-                                                "objects": {"background": [{"properties": {"color": cor("#EEF2FF"), "transparency": lit("0D")}}]}})
+                                                "objects": {"background": [{"properties": {"color": cor(FUNDO), "transparency": lit("0D")}}]}})
         nomes = set()
         for v in visuais:
             assert v["name"] not in nomes, v["name"]

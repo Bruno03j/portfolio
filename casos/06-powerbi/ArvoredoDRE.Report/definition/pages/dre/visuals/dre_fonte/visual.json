@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "dre_fonte",
   "position": {
-    "x": 24,
-    "y": 688,
+    "x": 16,
+    "y": 680,
     "z": 0,
-    "height": 26,
-    "width": 1232,
+    "height": 32,
+    "width": 1248,
     "tabOrder": 0
   },
   "visual": {
@@ -30,10 +30,17 @@
                 }
               }
             },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "13D"
                 }
               }
             },
@@ -49,9 +56,22 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0B0F1A'"
+                      "Value": "'#0B1B4D'"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -83,6 +103,66 @@
             }
           }
         }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "objects": {
@@ -93,14 +173,15 @@
               {
                 "textRuns": [
                   {
-                    "value": "Fonte: lançamentos contábeis da base fictícia (fato_lancamento), por competência. Ajustado = sem reforma de loja e sem documento lançado em dobro.",
+                    "value": "Fonte: lançamentos contábeis da base fictícia (fato_lancamento), por competência · Ajustado = sem reforma de loja e sem documento lançado em dobro · Mesmas lojas: abertas há mais de um ano.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",
-                      "color": "#0B0F1A"
+                      "color": "#0B1B4D"
                     }
                   }
-                ]
+                ],
+                "horizontalTextAlignment": "left"
               }
             ]
           }

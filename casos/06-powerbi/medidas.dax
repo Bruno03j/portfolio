@@ -147,3 +147,119 @@ RETURN IF ( NOT ISBLANK ( aa ) && aa <> 0, DIVIDE ( [DRE Valor] - aa, ABS ( aa )
 [DRE % da receita líquida] =
 DIVIDE ( [DRE Valor], [Receita líquida] )
 
+-- 6 Apresentação
+[Período] =
+-- texto do período filtrado: "2026" ou "1º tri de 2026"
+VAR a = MAX ( dim_calendario[ano] )
+VAR t = IF ( ISFILTERED ( dim_calendario[Trimestre] ) && HASONEVALUE ( dim_calendario[Trimestre] ), SELECTEDVALUE ( dim_calendario[Trimestre] ) & " de " )
+RETURN t & a
+
+-- 6 Apresentação
+[Período AA] =
+VAR a = MAX ( dim_calendario[ano] ) - 1
+VAR t = IF ( ISFILTERED ( dim_calendario[Trimestre] ) && HASONEVALUE ( dim_calendario[Trimestre] ), SELECTEDVALUE ( dim_calendario[Trimestre] ) & " de " )
+RETURN t & a
+
+-- 3 Ano anterior
+[EBITDA ajustado Var %] =
+VAR aa = [EBITDA ajustado AA]
+RETURN IF ( NOT ISBLANK ( aa ) && aa <> 0, DIVIDE ( [EBITDA ajustado] - aa, ABS ( aa ) ) )
+
+-- 3 Ano anterior
+[Margem EBITDA ajustada AA %] =
+DIVIDE ( [EBITDA ajustado AA], [Receita líquida AA] )
+
+-- 2 DRE
+[Não recorrentes somados] =
+-- custo não recorrente, com sinal positivo: é o que volta ao EBITDA ajustado
+- [Não recorrentes]
+
+-- 1 Base
+[Lançamentos (qtd)] =
+COUNTROWS ( fato_lancamento )
+
+-- 6 Apresentação
+[Receita líquida comparação] =
+VAR v = [Receita líquida Var %]
+RETURN IF ( ISBLANK ( v ), "sem ano anterior", FORMAT ( v, "▲ 0.0%;▼ 0.0%" ) & " sobre " & [Período AA] )
+
+-- 6 Apresentação
+[Receita líquida cor] =
+IF ( [Receita líquida Var %] < 0, "#C42B1C", "#127A3A" )
+
+-- 6 Apresentação
+[Margem bruta comparação] =
+VAR aa = [Margem bruta AA %]
+RETURN IF ( ISBLANK ( aa ), "sem ano anterior", FORMAT ( ( [Margem bruta %] - aa ) * 100, "▲ 0.0;▼ 0.0" ) & " p.p. sobre " & [Período AA] )
+
+-- 6 Apresentação
+[Margem bruta cor] =
+IF ( [Margem bruta %] < [Margem bruta AA %], "#C42B1C", "#127A3A" )
+
+-- 6 Apresentação
+[Margem EBITDA comparação] =
+VAR aa = [Margem EBITDA ajustada AA %]
+RETURN IF ( ISBLANK ( aa ), "sem ano anterior", FORMAT ( ( [Margem EBITDA ajustada %] - aa ) * 100, "▲ 0.0;▼ 0.0" ) & " p.p. sobre " & [Período AA] )
+
+-- 6 Apresentação
+[Margem EBITDA cor] =
+IF ( [Margem EBITDA ajustada %] < [Margem EBITDA ajustada AA %], "#C42B1C", "#127A3A" )
+
+-- 6 Apresentação
+[EBITDA ajustado comparação] =
+VAR v = [EBITDA ajustado Var %]
+RETURN IF ( ISBLANK ( v ), "sem ano anterior", FORMAT ( v, "▲ 0.0%;▼ 0.0%" ) & " sobre " & [Período AA] )
+
+-- 6 Apresentação
+[EBITDA ajustado cor] =
+IF ( [EBITDA ajustado Var %] < 0, "#C42B1C", "#127A3A" )
+
+-- 6 Apresentação
+[Mesmas lojas comparação] =
+"lojas com 1 ano ou mais"
+
+-- 6 Apresentação
+[Mesmas lojas cor] =
+IF ( [Vendas mesmas lojas %] < 0, "#C42B1C", "#127A3A" )
+
+-- 6 Apresentação
+[Não recorrentes comparação] =
+FORMAT ( CALCULATE ( COUNTROWS ( fato_lancamento ), fato_lancamento[nao_recorrente] = TRUE () ), "0" ) & " lançamentos somados de volta"
+
+-- 6 Apresentação
+[Lançamentos comparação] =
+"soma do que está filtrado (R$)"
+
+-- 6 Apresentação
+[Lançamentos qtd comparação] =
+"linhas na tabela abaixo"
+
+-- 6 Apresentação
+[DRE Var cor] =
+IF ( [DRE Var %] < 0, "#C42B1C", "#127A3A" )
+
+-- 6 Apresentação
+[Valor cor] =
+IF ( [Valor] < 0, "#C42B1C", "#127A3A" )
+
+-- 6 Apresentação
+[Título DRE] =
+"DRE de " & [Período] & " contra " & [Período AA] & " (R$)"
+
+-- 6 Apresentação
+[Título EBITDA mês] =
+VAR v = [EBITDA ajustado Var %]
+RETURN "EBITDA ajustado por mês" & IF ( NOT ISBLANK ( v ), ": " & FORMAT ( v, "▲ 0.0%;▼ 0.0%" ) & " sobre " & [Período AA] )
+
+-- 6 Apresentação
+[Título lojas] =
+"Resultado de cada loja em " & [Período] & " (R$)"
+
+-- 6 Apresentação
+[Título margem lojas] =
+"Margem EBITDA ajustada por loja · rede: " & FORMAT ( [Margem EBITDA ajustada %], "0.0%" )
+
+-- 6 Apresentação
+[Título lançamentos] =
+FORMAT ( [Lançamentos (qtd)], "#,0" ) & " lançamentos em " & [Período] & ", do maior custo para a maior receita"
+

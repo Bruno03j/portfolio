@@ -126,6 +126,73 @@ SUM ( universidades[servidores] )
 DIVIDE ( SUM ( universidades[liquidado_pessoal_ativos] ), SUM ( universidades[servidores] ) )
 
 -- 4 Comparação
+[Custo por servidor da universidade] =
+-- a universidade escolhida na segmentação (a tabela de comparação não tem relação com dim_universidade)
+VAR s = SELECTEDVALUE ( dim_universidade[sigla] )
+RETURN IF ( NOT ISBLANK ( s ), CALCULATE ( [Custo por servidor ativo], universidades[universidade] = s ) )
+
+-- 4 Comparação
+[Posição da universidade] =
+VAR c = [Custo por servidor da universidade]
+RETURN IF ( NOT ISBLANK ( c ), COUNTROWS ( FILTER ( ALL ( universidades[universidade] ), [Custo por servidor ativo] > c ) ) + 1 )
+
+-- 5 Apresentação
+[Dotação comparação] =
+VAR i = [Dotação inicial]
+RETURN IF ( i > 0, FORMAT ( DIVIDE ( [Dotação atualizada], i ) - 1, "▲ 0.0%;▼ 0.0%;0.0%" ) & " sobre a inicial" )
+
+-- 5 Apresentação
+[Empenhado comparação] =
+"R$ " & FORMAT ( [Empenhado] / 1000000, "#,0.0" ) & " mi empenhados"
+
+-- 5 Apresentação
+[Liquidado comparação] =
+"R$ " & FORMAT ( [Liquidado acumulado] / 1000000, "#,0.0" ) & " mi até " & FORMAT ( MAX ( orcamento_pessoal[data_mes] ), "mmm/yy" )
+
+-- 5 Apresentação
+[Projeção comparação] =
+VAR c = [Crescimento projetado]
+RETURN IF ( NOT ISBLANK ( c ), FORMAT ( c, "▲ 0.0%;▼ 0.0%" ) & " sobre " & ( MAX ( dim_calendario[ano] ) - 1 ) )
+
+-- 5 Apresentação
+[Sobra comparação] =
+FORMAT ( DIVIDE ( [Sobra projetada], [Dotação do último retrato] ), "0.0%" ) & " da dotação" & IF ( [Sobra projetada] < 0, " (falta)" )
+
+-- 5 Apresentação
+[Sobra cor] =
+IF ( [Sobra projetada] < 0, "#C42B1C", "#127A3A" )
+
+-- 5 Apresentação
+[Servidores comparação] =
+FORMAT ( [Variação do quadro], "+#,0;−#,0;0" ) & " sobre dez/" & RIGHT ( MAX ( dim_calendario[ano] ) - 1, 2 )
+
+-- 5 Apresentação
+[Aposentadorias comparação] =
+FORMAT ( DIVIDE ( [Aposentadorias previstas], [Servidores] ), "0.0%" ) & " do quadro atual"
+
+-- 5 Apresentação
+[Custo comparação] =
+"média das 66: " & FORMAT ( CALCULATE ( [Custo por servidor ativo], ALL ( universidades ) ), "R$ #,0" )
+
+-- 5 Apresentação
+[Posição comparação] =
+"de " & COUNTROWS ( ALL ( universidades[universidade] ) ) & " · 1º = maior custo"
+
+-- 5 Apresentação
+[Cor linha universidade] =
+IF ( SELECTEDVALUE ( universidades[universidade] ) = SELECTEDVALUE ( dim_universidade[sigla] ), "#DCE4FF", "#FFFFFF" )
+
+-- 5 Apresentação
+[Título acumulado] =
+"Acumulado em " & MAX ( dim_calendario[ano] ) & ": liquidado " & FORMAT ( [% liquidado], "0%" ) & " da dotação"
+
+-- 5 Apresentação
+[Título comparação] =
+VAR s = SELECTEDVALUE ( dim_universidade[sigla] )
+VAR p = [Posição da universidade]
+RETURN "Custo do pessoal ativo por servidor em 2025" & IF ( NOT ISBLANK ( p ), ": " & s & " em " & p & "º de " & COUNTROWS ( ALL ( universidades[universidade] ) ) )
+
+-- 4 Comparação
 [Posição no custo] =
 IF ( HASONEVALUE ( universidades[universidade] ), RANKX ( ALL ( universidades[universidade] ), [Custo por servidor ativo] ) )
 

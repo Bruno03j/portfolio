@@ -711,6 +711,166 @@
             "formatString": "0.0%",
             "displayFolder": "5 Linhas da DRE",
             "lineageTag": "ee2dccb8-ac6d-529e-be59-63e2836e9d92"
+          },
+          {
+            "name": "Período",
+            "expression": "-- texto do período filtrado: \"2026\" ou \"1º tri de 2026\"\nVAR a = MAX ( dim_calendario[ano] )\nVAR t = IF ( ISFILTERED ( dim_calendario[Trimestre] ) && HASONEVALUE ( dim_calendario[Trimestre] ), SELECTEDVALUE ( dim_calendario[Trimestre] ) & \" de \" )\nRETURN t & a",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "455c3734-b365-57e4-9af6-67acfaef24fd"
+          },
+          {
+            "name": "Período AA",
+            "expression": "VAR a = MAX ( dim_calendario[ano] ) - 1\nVAR t = IF ( ISFILTERED ( dim_calendario[Trimestre] ) && HASONEVALUE ( dim_calendario[Trimestre] ), SELECTEDVALUE ( dim_calendario[Trimestre] ) & \" de \" )\nRETURN t & a",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "ada44bc0-0ba8-5403-90fa-238aba3a9388"
+          },
+          {
+            "name": "EBITDA ajustado Var %",
+            "expression": "VAR aa = [EBITDA ajustado AA]\nRETURN IF ( NOT ISBLANK ( aa ) && aa <> 0, DIVIDE ( [EBITDA ajustado] - aa, ABS ( aa ) ) )",
+            "formatString": "\"▲ \"0.0%;\"▼ \"0.0%;0.0%",
+            "displayFolder": "3 Ano anterior",
+            "lineageTag": "ecb81697-9fdb-5b68-8bad-13b8f9a6c36a"
+          },
+          {
+            "name": "Margem EBITDA ajustada AA %",
+            "expression": "DIVIDE ( [EBITDA ajustado AA], [Receita líquida AA] )",
+            "formatString": "0.0%",
+            "displayFolder": "3 Ano anterior",
+            "lineageTag": "8edd5f57-323d-5d3f-ad14-8c4bd1038917"
+          },
+          {
+            "name": "Não recorrentes somados",
+            "expression": "-- custo não recorrente, com sinal positivo: é o que volta ao EBITDA ajustado\n- [Não recorrentes]",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "2 DRE",
+            "lineageTag": "68dc52ab-2973-5777-856b-6580eff85fb0"
+          },
+          {
+            "name": "Lançamentos (qtd)",
+            "expression": "COUNTROWS ( fato_lancamento )",
+            "formatString": "#,0",
+            "displayFolder": "1 Base",
+            "lineageTag": "cd80b2c6-e406-54d9-a5ec-518f0671fe04"
+          },
+          {
+            "name": "Receita líquida comparação",
+            "expression": "VAR v = [Receita líquida Var %]\nRETURN IF ( ISBLANK ( v ), \"sem ano anterior\", FORMAT ( v, \"▲ 0.0%;▼ 0.0%\" ) & \" sobre \" & [Período AA] )",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "c9a144ac-5080-5ebc-b9bc-0abb1cc084b6"
+          },
+          {
+            "name": "Receita líquida cor",
+            "expression": "IF ( [Receita líquida Var %] < 0, \"#C42B1C\", \"#127A3A\" )",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "09778595-685e-5a91-9910-666fabd1ed99"
+          },
+          {
+            "name": "Margem bruta comparação",
+            "expression": "VAR aa = [Margem bruta AA %]\nRETURN IF ( ISBLANK ( aa ), \"sem ano anterior\", FORMAT ( ( [Margem bruta %] - aa ) * 100, \"▲ 0.0;▼ 0.0\" ) & \" p.p. sobre \" & [Período AA] )",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "8ae5d6f7-c863-5302-9ab4-8d932bdc0b3a"
+          },
+          {
+            "name": "Margem bruta cor",
+            "expression": "IF ( [Margem bruta %] < [Margem bruta AA %], \"#C42B1C\", \"#127A3A\" )",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "5a58c1c7-7e35-56e4-a473-8261763c72bd"
+          },
+          {
+            "name": "Margem EBITDA comparação",
+            "expression": "VAR aa = [Margem EBITDA ajustada AA %]\nRETURN IF ( ISBLANK ( aa ), \"sem ano anterior\", FORMAT ( ( [Margem EBITDA ajustada %] - aa ) * 100, \"▲ 0.0;▼ 0.0\" ) & \" p.p. sobre \" & [Período AA] )",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "7d1d30d1-7768-50f8-81d7-d714bc46a0ac"
+          },
+          {
+            "name": "Margem EBITDA cor",
+            "expression": "IF ( [Margem EBITDA ajustada %] < [Margem EBITDA ajustada AA %], \"#C42B1C\", \"#127A3A\" )",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "ab3dc7aa-f202-5106-8130-339304ca0e26"
+          },
+          {
+            "name": "EBITDA ajustado comparação",
+            "expression": "VAR v = [EBITDA ajustado Var %]\nRETURN IF ( ISBLANK ( v ), \"sem ano anterior\", FORMAT ( v, \"▲ 0.0%;▼ 0.0%\" ) & \" sobre \" & [Período AA] )",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "ff2aa932-3f95-559a-91c9-171b9bba8b39"
+          },
+          {
+            "name": "EBITDA ajustado cor",
+            "expression": "IF ( [EBITDA ajustado Var %] < 0, \"#C42B1C\", \"#127A3A\" )",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "de722016-ac9b-50e6-a7ac-7fcf2951a15b"
+          },
+          {
+            "name": "Mesmas lojas comparação",
+            "expression": "\"lojas com 1 ano ou mais\"",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "5d7b93c1-2dbd-5d06-a8f5-419b99a6a181"
+          },
+          {
+            "name": "Mesmas lojas cor",
+            "expression": "IF ( [Vendas mesmas lojas %] < 0, \"#C42B1C\", \"#127A3A\" )",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "da1c34a5-2c4b-5b42-b3b1-89c1693e2463"
+          },
+          {
+            "name": "Não recorrentes comparação",
+            "expression": "FORMAT ( CALCULATE ( COUNTROWS ( fato_lancamento ), fato_lancamento[nao_recorrente] = TRUE () ), \"0\" ) & \" lançamentos somados de volta\"",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "5a530553-a92e-5565-a899-ca7fcc4eb363"
+          },
+          {
+            "name": "Lançamentos comparação",
+            "expression": "\"soma do que está filtrado (R$)\"",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "05aface6-dd05-577a-b867-3be7be5bad64"
+          },
+          {
+            "name": "Lançamentos qtd comparação",
+            "expression": "\"linhas na tabela abaixo\"",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "d366818c-b887-5e44-9ac5-7c07567d2b98"
+          },
+          {
+            "name": "DRE Var cor",
+            "expression": "IF ( [DRE Var %] < 0, \"#C42B1C\", \"#127A3A\" )",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "e9ee00b3-a2d6-5905-8aae-05493de6d690"
+          },
+          {
+            "name": "Valor cor",
+            "expression": "IF ( [Valor] < 0, \"#C42B1C\", \"#127A3A\" )",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "63703f65-dfd7-5f64-8de0-a99aad9cb877"
+          },
+          {
+            "name": "Título DRE",
+            "expression": "\"DRE de \" & [Período] & \" contra \" & [Período AA] & \" (R$)\"",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "7daead83-2c16-5189-a580-d33690c15555"
+          },
+          {
+            "name": "Título EBITDA mês",
+            "expression": "VAR v = [EBITDA ajustado Var %]\nRETURN \"EBITDA ajustado por mês\" & IF ( NOT ISBLANK ( v ), \": \" & FORMAT ( v, \"▲ 0.0%;▼ 0.0%\" ) & \" sobre \" & [Período AA] )",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "131f389a-18d0-5ac9-9122-297f4508ca29"
+          },
+          {
+            "name": "Título lojas",
+            "expression": "\"Resultado de cada loja em \" & [Período] & \" (R$)\"",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "1b45f063-40c9-5790-87b7-7e6407f11a4e"
+          },
+          {
+            "name": "Título margem lojas",
+            "expression": "\"Margem EBITDA ajustada por loja · rede: \" & FORMAT ( [Margem EBITDA ajustada %], \"0.0%\" )",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "6b66d683-767b-53ae-968a-666e7dd798c8"
+          },
+          {
+            "name": "Título lançamentos",
+            "expression": "FORMAT ( [Lançamentos (qtd)], \"#,0\" ) & \" lançamentos em \" & [Período] & \", do maior custo para a maior receita\"",
+            "displayFolder": "6 Apresentação",
+            "lineageTag": "9245de13-fb1d-5e10-bda8-78c1fc71f1e8"
           }
         ]
       }

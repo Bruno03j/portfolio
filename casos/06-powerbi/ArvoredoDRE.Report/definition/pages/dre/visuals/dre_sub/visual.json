@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "dre_sub",
   "position": {
-    "x": 24,
-    "y": 54,
-    "z": 0,
-    "height": 30,
-    "width": 1232,
-    "tabOrder": 0
+    "x": 16,
+    "y": 40,
+    "z": 2,
+    "height": 24,
+    "width": 800,
+    "tabOrder": 2
   },
   "visual": {
     "visualType": "textbox",
@@ -30,10 +30,17 @@
                 }
               }
             },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "13D"
                 }
               }
             },
@@ -49,9 +56,22 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0B0F1A'"
+                      "Value": "'#0B1B4D'"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -83,6 +103,66 @@
             }
           }
         }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "objects": {
@@ -93,14 +173,15 @@
               {
                 "textRuns": [
                   {
-                    "value": "Período escolhido contra o mesmo período do ano anterior. ▲ melhor, ▼ pior (também nas linhas de custo). Rede fictícia.",
+                    "value": "Período escolhido contra o mesmo período do ano anterior · ▲ melhor e ▼ pior, também nas linhas de custo",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12pt",
-                      "color": "#0B0F1A"
+                      "fontSize": "11pt",
+                      "color": "#C9D4FA"
                     }
                   }
-                ]
+                ],
+                "horizontalTextAlignment": "left"
               }
             ]
           }

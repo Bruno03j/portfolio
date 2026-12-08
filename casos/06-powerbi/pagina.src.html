@@ -45,6 +45,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 .fonte{border-top:1px solid var(--line);padding-top:8px}
 .print{margin:0 0 6px}
 .print img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#eef2ff}
+@media(max-width:600px){.print{overflow-x:auto}.print img{width:820px;max-width:none}}
 .planta-rola{overflow-x:auto;border-radius:10px}
 .planta{position:relative;width:100%;min-width:900px;aspect-ratio:16/9;background:#eef2ff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .vis{position:absolute;border:1.5px solid #9fb0e8;background:#fff;border-radius:6px;color:#0b0f1a;font-size:clamp(12px,1.05vw,14px);line-height:1.25;padding:.35em .5em;overflow:hidden}
@@ -102,7 +103,7 @@ footer{font-size:15px}
       <div class="mostrando" id="m-planta"></div>
       <figure class="print"><a id="print-link" href="#"><img id="print" alt="" width="1920" height="1080"></a></figure>
       <div class="descr" id="descr"></div>
-      <p class="legenda"><span>Print da página aberta no Power BI Desktop, segmentação de ano em 2026</span><span>Clique no print para ver em tamanho real</span></p>
+      <p class="legenda"><span>Print da página aberta no Power BI Desktop, segmentação de ano em 2026</span><span>Clique no print para ver em tamanho real</span><span>No celular, arraste o print para os lados</span></p>
       <p class="fonte">Fonte: Power BI Desktop, arquivo <code>ArvoredoDRE.pbip</code> atualizado com os CSVs públicos do GitHub (dados fictícios).</p>
       <details>
         <summary>Planta da página: posição e campo de cada visual</summary>

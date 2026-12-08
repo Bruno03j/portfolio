@@ -51,9 +51,10 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 .intro{max-width:52em}
 .legenda,.fonte{font-size:15px;margin:12px 0 0}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 22px}
-.prints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.prints{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .prints img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#eef2ff}
 @media(max-width:760px){.prints{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.prints a{display:block;overflow-x:auto}.prints img{width:820px;max-width:none}}
 .fonte{border-top:1px solid var(--line);padding-top:8px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5em,1fr));gap:12px;margin-bottom:22px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px 10px}
@@ -260,7 +261,7 @@ body.em-tour footer{padding-bottom:260px}
         <a href="prints/orcamento.jpg"><img src="prints/orcamento.jpg" width="1920" height="1080" loading="lazy" alt="Página Orçamento no Power BI: UFMT em 2026, dotação de R$ 983,4 milhões, 95,1% empenhado, 36,2% liquidado, projeção de R$ 945,8 milhões e sobra de R$ 37,6 milhões"></a>
         <a href="prints/quadro.jpg"><img src="prints/quadro.jpg" width="1920" height="1080" loading="lazy" alt="Página Quadro no Power BI: UFMT com 2.882 servidores, 389 aposentadorias previstas até 2030 e o ranking de custo por servidor das 66 federais"></a>
       </div>
-      <p class="legenda"><span>Universidade UFMT e ano 2026</span><span>Os cartões mostram os números da tabela abaixo</span><span>Clique num print para ver em tamanho real</span></p>
+      <p class="legenda"><span>Universidade UFMT e ano 2026</span><span>Os cartões mostram os números da tabela abaixo</span><span>Clique num print para ver em tamanho real</span><span>No celular, arraste o print para os lados</span></p>
       <p class="fonte">Fonte: Power BI Desktop, arquivo <code>OrcamentoPessoal.pbip</code> atualizado com os CSVs públicos do GitHub.</p>
       <h3 style="margin-top:22px">Python, Excel e Power BI chegam aos mesmos números</h3>
       <div class="scroll"><table id="t-esp"></table></div>

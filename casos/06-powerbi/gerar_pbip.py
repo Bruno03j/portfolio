@@ -101,6 +101,7 @@ M_LINHAS = ["let",
             "in", "    Fonte"]
 
 # ---------------------------------------------------------------- medidas (DAX)
+BOM, RUIM = "#127A3A", "#C42B1C"  # também no bloco de design
 REAL, PCT, VAR = '"R$" #,0', "0.0%", '"▲ "0.0%;"▼ "0.0%;0.0%'
 GRUPOS = ["Receita bruta", "Deduções", "CMV", "Pessoal", "Ocupação", "Comerciais", "Administrativas"]
 MEDIDAS = [
@@ -142,6 +143,46 @@ MEDIDAS = [
      "-- sobre o valor absoluto: ▲ é sempre melhor, também nas linhas de custo\n"
      "VAR aa = [DRE Ano anterior]\nRETURN IF ( NOT ISBLANK ( aa ) && aa <> 0, DIVIDE ( [DRE Valor] - aa, ABS ( aa ) ) )", VAR),
     ("5 Linhas da DRE", "DRE % da receita líquida", "DIVIDE ( [DRE Valor], [Receita líquida] )", PCT),
+    ("6 Apresentação", "Período",
+     "-- texto do período filtrado: \"2026\" ou \"1º tri de 2026\"\n"
+     "VAR a = MAX ( dim_calendario[ano] )\n"
+     "VAR t = IF ( ISFILTERED ( dim_calendario[Trimestre] ) && HASONEVALUE ( dim_calendario[Trimestre] ), SELECTEDVALUE ( dim_calendario[Trimestre] ) & \" de \" )\n"
+     "RETURN t & a", None),
+    ("6 Apresentação", "Período AA",
+     "VAR a = MAX ( dim_calendario[ano] ) - 1\n"
+     "VAR t = IF ( ISFILTERED ( dim_calendario[Trimestre] ) && HASONEVALUE ( dim_calendario[Trimestre] ), SELECTEDVALUE ( dim_calendario[Trimestre] ) & \" de \" )\n"
+     "RETURN t & a", None),
+    ("3 Ano anterior", "EBITDA ajustado Var %",
+     "VAR aa = [EBITDA ajustado AA]\nRETURN IF ( NOT ISBLANK ( aa ) && aa <> 0, DIVIDE ( [EBITDA ajustado] - aa, ABS ( aa ) ) )", VAR),
+    ("3 Ano anterior", "Margem EBITDA ajustada AA %", "DIVIDE ( [EBITDA ajustado AA], [Receita líquida AA] )", PCT),
+    ("2 DRE", "Não recorrentes somados", "-- custo não recorrente, com sinal positivo: é o que volta ao EBITDA ajustado\n- [Não recorrentes]", REAL),
+    ("1 Base", "Lançamentos (qtd)", "COUNTROWS ( fato_lancamento )", "#,0"),
+    ("6 Apresentação", "Receita líquida comparação",
+     "VAR v = [Receita líquida Var %]\nRETURN IF ( ISBLANK ( v ), \"sem ano anterior\", FORMAT ( v, \"▲ 0.0%;▼ 0.0%\" ) & \" sobre \" & [Período AA] )", None),
+    ("6 Apresentação", "Receita líquida cor", "IF ( [Receita líquida Var %] < 0, \"" + RUIM + "\", \"" + BOM + "\" )", None),
+    ("6 Apresentação", "Margem bruta comparação",
+     "VAR aa = [Margem bruta AA %]\nRETURN IF ( ISBLANK ( aa ), \"sem ano anterior\", FORMAT ( ( [Margem bruta %] - aa ) * 100, \"▲ 0.0;▼ 0.0\" ) & \" p.p. sobre \" & [Período AA] )", None),
+    ("6 Apresentação", "Margem bruta cor", "IF ( [Margem bruta %] < [Margem bruta AA %], \"" + RUIM + "\", \"" + BOM + "\" )", None),
+    ("6 Apresentação", "Margem EBITDA comparação",
+     "VAR aa = [Margem EBITDA ajustada AA %]\nRETURN IF ( ISBLANK ( aa ), \"sem ano anterior\", FORMAT ( ( [Margem EBITDA ajustada %] - aa ) * 100, \"▲ 0.0;▼ 0.0\" ) & \" p.p. sobre \" & [Período AA] )", None),
+    ("6 Apresentação", "Margem EBITDA cor", "IF ( [Margem EBITDA ajustada %] < [Margem EBITDA ajustada AA %], \"" + RUIM + "\", \"" + BOM + "\" )", None),
+    ("6 Apresentação", "EBITDA ajustado comparação",
+     "VAR v = [EBITDA ajustado Var %]\nRETURN IF ( ISBLANK ( v ), \"sem ano anterior\", FORMAT ( v, \"▲ 0.0%;▼ 0.0%\" ) & \" sobre \" & [Período AA] )", None),
+    ("6 Apresentação", "EBITDA ajustado cor", "IF ( [EBITDA ajustado Var %] < 0, \"" + RUIM + "\", \"" + BOM + "\" )", None),
+    ("6 Apresentação", "Mesmas lojas comparação", "\"lojas com 1 ano ou mais\"", None),
+    ("6 Apresentação", "Mesmas lojas cor", "IF ( [Vendas mesmas lojas %] < 0, \"" + RUIM + "\", \"" + BOM + "\" )", None),
+    ("6 Apresentação", "Não recorrentes comparação",
+     "FORMAT ( CALCULATE ( COUNTROWS ( fato_lancamento ), fato_lancamento[nao_recorrente] = TRUE () ), \"0\" ) & \" lançamentos somados de volta\"", None),
+    ("6 Apresentação", "Lançamentos comparação", "\"soma do que está filtrado (R$)\"", None),
+    ("6 Apresentação", "Lançamentos qtd comparação", "\"linhas na tabela abaixo\"", None),
+    ("6 Apresentação", "DRE Var cor", "IF ( [DRE Var %] < 0, \"" + RUIM + "\", \"" + BOM + "\" )", None),
+    ("6 Apresentação", "Valor cor", "IF ( [Valor] < 0, \"" + RUIM + "\", \"" + BOM + "\" )", None),
+    ("6 Apresentação", "Título DRE", "\"DRE de \" & [Período] & \" contra \" & [Período AA] & \" (R$)\"", None),
+    ("6 Apresentação", "Título EBITDA mês",
+     "VAR v = [EBITDA ajustado Var %]\nRETURN \"EBITDA ajustado por mês\" & IF ( NOT ISBLANK ( v ), \": \" & FORMAT ( v, \"▲ 0.0%;▼ 0.0%\" ) & \" sobre \" & [Período AA] )", None),
+    ("6 Apresentação", "Título lojas", "\"Resultado de cada loja em \" & [Período] & \" (R$)\"", None),
+    ("6 Apresentação", "Título margem lojas", "\"Margem EBITDA ajustada por loja · rede: \" & FORMAT ( [Margem EBITDA ajustada %], \"0.0%\" )", None),
+    ("6 Apresentação", "Título lançamentos", "FORMAT ( [Lançamentos (qtd)], \"#,0\" ) & \" lançamentos em \" & [Período] & \", do maior custo para a maior receita\"", None),
 ]
 
 
@@ -195,7 +236,7 @@ def modelo():
          "columns": [{"name": "Placeholder", "dataType": "string", "isHidden": True, "isNameInferred": False,
                       "lineageTag": guid("col", "Medidas.Placeholder"), "sourceColumn": "[Placeholder]", "type": "calculatedTableColumn"}],
          "partitions": [{"name": "Medidas", "mode": "import", "source": {"type": "calculated", "expression": 'DATATABLE("Placeholder",STRING,{{""}})'}}],
-         "measures": [{"name": n, "expression": e, "formatString": f, "displayFolder": pasta, "lineageTag": guid("med", n)}
+         "measures": [{"name": n, "expression": e, **({"formatString": f} if f else {}), "displayFolder": pasta, "lineageTag": guid("med", n)}
                       for pasta, n, e, f in MEDIDAS]},
     ]
     rel = [("fato_lancamento", "data_competencia", "dim_calendario", "data"),
@@ -241,18 +282,50 @@ def proj(entidade, prop, medida=False, nome=None):
 
 
 def M(prop, nome=None):
-    return proj("Medidas", prop, True, nome)
+    p = proj("Medidas", prop, True, nome)
+    p["active"] = True  # sem isto a tabela simples (tableEx) não mostra a coluna da medida
+    return p
 
 
-def moldura(titulo, tam=14):
-    o = {"title": [{"properties": {"show": lit("true" if titulo else "false"), "text": lit("'%s'" % (titulo or "").replace("'", "''")),
-                                    "fontSize": lit("%dD" % tam), "fontFamily": lit("'%s'" % FONTE), "fontColor": cor(TINTA)}}],
-         "background": [{"properties": {"show": lit("true"), "color": cor("#FFFFFF"), "transparency": lit("0D")}}],
-         "border": [{"properties": {"show": lit("true"), "color": cor("#C9D3F2"), "radius": lit("8D")}}]}
-    return o
+# ---------------------------------------------------------------- design (redesenho de 08/12/2026)
+# Skill powerbi-design-framework (variante A, modo IBCS adaptado) + dashboard-design:
+# - faixa azul-marinho no topo com título, período e navegação entre páginas;
+# - grade de 8 px: margem 16, cartões e segmentações numa linha (y 80, altura 88), corpo y 184 a 672, rodapé y 680;
+# - fundo azulado, blocos brancos com contorno fino e canto 8, sem sombra;
+# - cor por significado: realizado azul forte, ano anterior azul claro (regra do usuário: sem cinza),
+#   melhor verde e pior vermelho, sempre com ▲ ▼ junto (não depende só da cor);
+# - todo número grande responde "comparado com o quê?" na linha de baixo do cartão.
+NAVY, FUNDO, BORDA, CLARO = "#0B1B4D", "#F2F5FD", "#D3DCF7", "#C9D4FA"
+AC, AA, BOM, RUIM, FAIXA_TAB = "#1D3AA8", "#9DB0EE", "#127A3A", "#C42B1C", "#E8EDFC"
+X0, LARG = 16, 1248
+LINHA_Y, LINHA_H = 80, 88
+CORPO_Y, CORPO_H = 184, 488
+RODAPE_Y, RODAPE_H = 680, 32
 
 
-def visual(nome, tipo, x, y, w, h, papeis=None, objetos=None, titulo=None, ordem=None, filtro=None, tam_titulo=14):
+def medida_expr(prop):
+    return {"expr": {"Measure": {"Expression": {"SourceRef": {"Entity": "Medidas"}}, "Property": prop}}}
+
+
+def cor_m(prop):
+    """cor vinda de uma medida que devolve '#RRGGBB'"""
+    return {"solid": {"color": medida_expr(prop)}}
+
+
+def moldura(titulo, tam=13):
+    """titulo: texto fixo, ('M', medida) para título que muda com o filtro, ou None"""
+    texto_t = medida_expr(titulo[1]) if isinstance(titulo, tuple) else lit("'%s'" % (titulo or "").replace("'", "''"))
+    return {"title": [{"properties": {"show": lit("true" if titulo else "false"), "text": texto_t, "bold": lit("true"),
+                                      "fontSize": lit("%dD" % tam), "fontFamily": lit("'%s'" % FONTE), "fontColor": cor(NAVY)}}],
+            "subTitle": [{"properties": {"show": lit("false")}}],
+            "background": [{"properties": {"show": lit("true"), "color": cor("#FFFFFF"), "transparency": lit("0D")}}],
+            "border": [{"properties": {"show": lit("true"), "color": cor(BORDA), "radius": lit("8D"), "width": lit("1D")}}],
+            "dropShadow": [{"properties": {"show": lit("false")}}],
+            "padding": [{"properties": {"top": lit("8D"), "bottom": lit("8D"), "left": lit("12D"), "right": lit("12D")}}],
+            "visualHeader": [{"properties": {"show": lit("false")}}]}
+
+
+def visual(nome, tipo, x, y, w, h, papeis=None, objetos=None, titulo=None, ordem=None, filtro=None, tam_titulo=13, z=0):
     v = {"visualType": tipo, "drillFilterOtherVisuals": True, "visualContainerObjects": moldura(titulo, tam_titulo)}
     if papeis:
         v["query"] = {"queryState": {k: {"projections": p} for k, p in papeis.items()}}
@@ -260,111 +333,203 @@ def visual(nome, tipo, x, y, w, h, papeis=None, objetos=None, titulo=None, ordem
             v["query"]["sortDefinition"] = {"sort": [{"field": ordem[0], "direction": ordem[1]}], "isDefaultSort": True}
     if objetos:
         v["objects"] = objetos
-    return {"$schema": V_VISUAL, "name": nome, "position": {"x": x, "y": y, "z": 0, "height": h, "width": w, "tabOrder": 0}, "visual": v}
+    return {"$schema": V_VISUAL, "name": nome, "position": {"x": x, "y": y, "z": z, "height": h, "width": w, "tabOrder": z},
+            "visual": v}
 
 
-def texto(nome, x, y, w, h, linhas):
+def sem_moldura(v):
+    vco = v["visual"]["visualContainerObjects"]
+    vco["background"] = [{"properties": {"show": lit("false")}}]
+    vco["border"] = [{"properties": {"show": lit("false")}}]
+    vco["padding"] = [{"properties": {"top": lit("0D"), "bottom": lit("0D"), "left": lit("0D"), "right": lit("0D")}}]
+    return v
+
+
+def texto(nome, x, y, w, h, linhas, alinhar="left", fundo=None, z=0):
     """linhas: [(texto, tamanho_pt, negrito, cor)]"""
     par = [{"textRuns": [{"value": t, "textStyle": {"fontFamily": FONTE, "fontSize": "%dpt" % s, "color": c,
-                                                     **({"fontWeight": "bold"} if b else {})}}]} for t, s, b, c in linhas]
-    v = visual(nome, "textbox", x, y, w, h)
-    v["visual"]["visualContainerObjects"]["background"] = [{"properties": {"show": lit("false")}}]
-    v["visual"]["visualContainerObjects"]["border"] = [{"properties": {"show": lit("false")}}]
+                                                     **({"fontWeight": "bold"} if b else {})}}],
+            "horizontalTextAlignment": alinhar} for t, s, b, c in linhas]
+    v = sem_moldura(visual(nome, "textbox", x, y, w, h, z=z))
+    if fundo:
+        v["visual"]["visualContainerObjects"]["background"] = [{"properties": {"show": lit("true"), "color": cor(fundo),
+                                                                                "transparency": lit("0D")}}]
+        v["visual"]["visualContainerObjects"]["padding"] = [{"properties": {"top": lit("4D"), "left": lit("16D"),
+                                                                             "right": lit("16D"), "bottom": lit("0D")}}]
     v["visual"]["objects"] = {"general": [{"properties": {"paragraphs": par}}]}
     return v
 
 
-# faixa de cima (segmentações e cartões): 80 de altura, testado no Power BI Desktop em 08/12/2026
-FAIXA_Y, FAIXA_H = 86, 80
+def faixa(p, titulo, sub, largura_nav=0):
+    """faixa azul-marinho de 64 px: título, uma linha de contexto e o navegador de páginas à direita"""
+    # fundo, título e subtítulo em três caixas: numa caixa só o texto passa da altura e o Power BI põe barra de rolagem
+    vs = [texto(p + "_faixa", 0, 0, 1280, 64, [(" ", 8, False, NAVY)], fundo=NAVY),
+          texto(p + "_titulo", 16, 8, 800, 32, [(titulo, 18, True, "#FFFFFF")], z=1),
+          texto(p + "_sub", 16, 40, 800, 24, [(sub, 11, False, CLARO)], z=2)]
+    if largura_nav:
+        cor_txt = lambda c, sel: {"properties": {"fontColor": cor(c), "fontSize": lit("11D"), "fontFamily": lit("'%s'" % FONTE),
+                                                 "bold": lit("true")}, "selector": {"id": sel}}
+        nav = visual(p + "_nav", "pageNavigator", 1248 - largura_nav, 16, largura_nav, 32, z=3,
+                     objetos={"fill": [{"properties": {"show": lit("true"), "fillColor": cor(NAVY), "transparency": lit("0D")},
+                                        "selector": {"id": "default"}},
+                                       {"properties": {"show": lit("true"), "fillColor": cor("#1A2E6E"), "transparency": lit("0D")},
+                                        "selector": {"id": "hover"}},
+                                       {"properties": {"show": lit("true"), "fillColor": cor(COBALTO), "transparency": lit("0D")},
+                                        "selector": {"id": "selected"}}],
+                              "text": [cor_txt(CLARO, "default"), cor_txt("#FFFFFF", "hover"), cor_txt("#FFFFFF", "selected")],
+                              "outline": [{"properties": {"show": lit("false")}}],
+                              "shape": [{"properties": {"tileShape": lit("'rectangleRounded'"), "roundEdge": lit("6L")}}]})
+        vs.append(sem_moldura(nav))
+    return vs
 
 
-def cartao(nome, x, y, w, h, medida, titulo):
-    """Valor em cima e o nome embaixo (rótulo do próprio cartão): título + valor não cabiam na faixa."""
-    if y == 92:
-        y, h = FAIXA_Y, FAIXA_H
-    return visual(nome, "card", x, y, w, h, {"Values": [M(medida, titulo)]},
-                  {"labels": [{"properties": {"fontSize": lit("15D"), "color": cor(COBALTO), "labelDisplayUnits": lit("0D"), "labelPrecision": lit("1L")}}],
-                   "categoryLabels": [{"properties": {"show": lit("true"), "fontSize": lit("9D"), "color": cor(TINTA)}}]})
+def rodape(p, s):
+    return texto(p + "_fonte", X0, RODAPE_Y, LARG, RODAPE_H, [(s, 10, False, NAVY)])
+
+
+def kpi(nome, x, w, medida, rotulo, contexto, cor_contexto=None):
+    """cartão em três linhas: nome, valor grande e a comparação ("comparado com o quê?").
+    Fundo branco num texto (o bloco), valor e comparação em dois cartões transparentes por cima."""
+    bloco = texto(nome + "_bloco", x, LINHA_Y, w, LINHA_H, [(rotulo, 11, True, NAVY)], alinhar="center", z=0)
+    bloco["visual"]["visualContainerObjects"]["background"] = [{"properties": {"show": lit("true"), "color": cor("#FFFFFF"),
+                                                                               "transparency": lit("0D")}}]
+    bloco["visual"]["visualContainerObjects"]["border"] = [{"properties": {"show": lit("true"), "color": cor(BORDA),
+                                                                           "radius": lit("8D"), "width": lit("1D")}}]
+    bloco["visual"]["visualContainerObjects"]["padding"] = [{"properties": {"top": lit("8D"), "left": lit("8D"),
+                                                                            "right": lit("8D"), "bottom": lit("0D")}}]
+    valor = sem_moldura(visual(nome, "card", x + 8, LINHA_Y + 24, w - 16, 40, {"Values": [M(medida, rotulo)]},
+                               {"labels": [{"properties": {"fontSize": lit("20D"), "color": cor(NAVY), "labelDisplayUnits": lit("0D"),
+                                                           "labelPrecision": lit("1L"), "fontFamily": lit("'Segoe UI Semibold'")}}],
+                                "categoryLabels": [{"properties": {"show": lit("false")}}]}, z=1000))
+    comp = sem_moldura(visual(nome + "_comp", "card", x + 8, LINHA_Y + 64, w - 16, 24, {"Values": [M(contexto, rotulo + ": comparação")]},
+                              {"labels": [{"properties": {"fontSize": lit("10D"), "fontFamily": lit("'%s'" % FONTE),
+                                                          "color": cor_m(cor_contexto) if cor_contexto else cor(NAVY)}}],
+                               "categoryLabels": [{"properties": {"show": lit("false")}}]}, z=2000))
+    return [bloco, valor, comp]
 
 
 def segmentacao(nome, x, y, w, h, entidade, prop, titulo, unico=False, padrao=None):
-    if y == 92:
-        y, h = FAIXA_Y, FAIXA_H
     obj = {"data": [{"properties": {"mode": lit("'Dropdown'")}}], "header": [{"properties": {"show": lit("false")}}],
-           "selection": [{"properties": {"singleSelect": lit("true" if unico else "false")}}]}
+           "selection": [{"properties": {"singleSelect": lit("true" if unico else "false")}}],
+           "items": [{"properties": {"fontSize": lit("12D"), "fontColor": cor(NAVY)}}]}
     if padrao is not None:  # seleção inicial gravada na segmentação
         obj["general"] = [{"properties": {"filter": {"filter": {
             "Version": 2, "From": [{"Name": "t", "Entity": entidade, "Type": 0}],
             "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": prop}}],
                                              "Values": [[{"Literal": {"Value": padrao}}]]}}}]}}}}]
-    return visual(nome, "slicer", x, y, w, h, {"Values": [proj(entidade, prop, nome=titulo)]}, obj, titulo, tam_titulo=10)
+    return visual(nome, "slicer", x, y, w, h, {"Values": [proj(entidade, prop, nome=titulo)]}, obj, titulo, tam_titulo=11)
 
 
-def tabela_fmt(tam="11D"):
-    return {"grid": [{"properties": {"textSize": lit(tam)}}], "rowHeaders": [{"properties": {"fontSize": lit(tam)}}],
-            "columnHeaders": [{"properties": {"fontSize": lit(tam), "fontColor": cor(TINTA)}}],
-            "values": [{"properties": {"fontSize": lit(tam)}}]}
+def filtro(nome, x, w, entidade, prop, titulo, unico=False, padrao=None):
+    return segmentacao(nome, x, LINHA_Y, w, LINHA_H, entidade, prop, titulo, unico, padrao)
+
+
+def tabela_fmt(tam="11D", cab=True):
+    o = {"grid": [{"properties": {"textSize": lit(tam), "gridVertical": lit("false"), "gridHorizontal": lit("true"),
+                                  "gridHorizontalColor": cor(FAIXA_TAB), "rowPadding": lit("4D")}}],
+         "rowHeaders": [{"properties": {"fontSize": lit(tam), "fontColor": cor(NAVY)}}],
+         "columnHeaders": [{"properties": {"fontSize": lit(tam), "fontColor": cor(NAVY), "backColor": cor(FAIXA_TAB),
+                                           "bold": lit("true"), "wordWrap": lit("true")}}],
+         "values": [{"properties": {"fontSize": lit(tam), "fontColorPrimary": cor(NAVY), "backColorPrimary": cor("#FFFFFF"),
+                                    "backColorSecondary": cor("#FFFFFF")}}]}
+    return o
+
+
+def cor_coluna(medida_valor, medida_cor):
+    """fonte da coluna medida_valor colorida linha a linha pela medida medida_cor"""
+    return {"properties": {"fontColor": cor_m(medida_cor)},
+            "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "metadata": "Medidas." + medida_valor}}
+
+
+def series(*pares, largura=3):
+    """cor (e traço) de cada série de um gráfico: pares (medida, cor, tracejado)"""
+    o = {"dataPoint": [{"properties": {"fill": cor(c)}, "selector": {"metadata": "Medidas." + m}} for m, c, _ in pares],
+         "lineStyles": [{"properties": {"strokeWidth": lit("%dD" % largura)}}] +
+                       [{"properties": {"lineStyle": lit("'dashed'")}, "selector": {"metadata": "Medidas." + m}} for m, _, t in pares if t]}
+    return o
+
+
+def eixos(tam="11D", legenda=True):
+    o = {"categoryAxis": [{"properties": {"fontSize": lit(tam), "labelColor": cor(NAVY), "showAxisTitle": lit("false")}}],
+         "valueAxis": [{"properties": {"fontSize": lit(tam), "labelColor": cor(NAVY), "showAxisTitle": lit("false"),
+                                       "gridlineColor": cor(FAIXA_TAB)}}]}
+    if legenda:
+        o["legend"] = [{"properties": {"show": lit("true"), "position": lit("'Top'"), "fontSize": lit(tam), "labelColor": cor(NAVY)}}]
+    return o
+
+
+# compatibilidade com o caso 07 (que importa daqui)
+def cartao(nome, x, y, w, h, medida, titulo):
+    return visual(nome, "card", x, y, w, h, {"Values": [M(medida, titulo)]},
+                  {"labels": [{"properties": {"fontSize": lit("20D"), "color": cor(NAVY), "labelDisplayUnits": lit("0D"), "labelPrecision": lit("1L")}}],
+                   "categoryLabels": [{"properties": {"show": lit("true"), "fontSize": lit("10D"), "color": cor(NAVY)}}]})
 
 
 def paginas():
-    cab = lambda p, t, s: [texto(p + "_titulo", 24, 12, 900, 44, [(t, 22, True, TINTA)]),
-                           texto(p + "_sub", 24, 54, 1232, 30, [(s, 12, False, TINTA)])]
-    fonte = lambda p, s: texto(p + "_fonte", 24, 688, 1232, 26, [(s, 10, False, TINTA)])
-    ano = lambda p: segmentacao(p + "_ano", 24, 92, 150, 64, "dim_calendario", "ano", "Ano", True, "2026L")
-    tri = lambda p, x: segmentacao(p + "_tri", x, 92, 170, 64, "dim_calendario", "Trimestre", "Trimestre")
-    loja = lambda p, x: segmentacao(p + "_loja", x, 92, 300, 64, "dim_loja", "Loja", "Loja")
+    ano = lambda p: filtro(p + "_ano", 16, 152, "dim_calendario", "ano", "Ano", True, "2026L")
+    tri = lambda p: filtro(p + "_tri", 176, 152, "dim_calendario", "Trimestre", "Trimestre")
     mes_ordem = (campo("dim_calendario", "Mês"), "Ascending")
+    nav = 432
     dre = [
-        *cab("dre", "DRE comparativo · Arvoredo Moda", "Período escolhido contra o mesmo período do ano anterior. ▲ melhor, ▼ pior (também nas linhas de custo). Rede fictícia."),
-        ano("dre"), tri("dre", 186), loja("dre", 368),
-        cartao("dre_rl", 680, 92, 140, 64, "Receita líquida", "Receita líquida"),
-        cartao("dre_mb", 828, 92, 140, 64, "Margem bruta %", "Margem bruta"),
-        cartao("dre_eb", 976, 92, 140, 64, "Margem EBITDA ajustada %", "Margem EBITDA aj."),
-        cartao("dre_sss", 1124, 92, 132, 64, "Vendas mesmas lojas %", "Mesmas lojas"),
-        visual("dre_matriz", "pivotTable", 24, 168, 700, 512,
+        *faixa("dre", "DRE comparativo · Arvoredo Moda (rede fictícia, 10 lojas)",
+               "Período escolhido contra o mesmo período do ano anterior · ▲ melhor e ▼ pior, também nas linhas de custo", nav),
+        ano("dre"), tri("dre"), filtro("dre_loja", 336, 152, "dim_loja", "Loja", "Loja"),
+        *kpi("dre_rl", 504, 184, "Receita líquida", "Receita líquida", "Receita líquida comparação", "Receita líquida cor"),
+        *kpi("dre_mb", 696, 184, "Margem bruta %", "Margem bruta", "Margem bruta comparação", "Margem bruta cor"),
+        *kpi("dre_eb", 888, 184, "Margem EBITDA ajustada %", "Margem EBITDA aj.", "Margem EBITDA comparação", "Margem EBITDA cor"),
+        *kpi("dre_sss", 1080, 184, "Vendas mesmas lojas %", "Mesmas lojas", "Mesmas lojas comparação", "Mesmas lojas cor"),
+        visual("dre_matriz", "pivotTable", 16, CORPO_Y, 720, CORPO_H,
                {"Rows": [proj("Linhas DRE", "Linha", nome="Linha da DRE")],
                 "Values": [M("DRE Valor", "Período"), M("DRE Ano anterior", "Ano anterior"), M("DRE Var %", "Var. %"),
-                           M("DRE % da receita líquida", "% da receita líquida")]},
-               {**tabela_fmt("12D"), "subTotals": [{"properties": {"rowSubtotals": lit("false"), "columnSubtotals": lit("false")}}]},
-               "DRE do período (R$)"),
-        visual("dre_mensal", "lineChart", 736, 168, 520, 512,
+                           M("DRE % da receita líquida", "% da receita")]},
+               {**tabela_fmt("13D"), "subTotals": [{"properties": {"rowSubtotals": lit("false"), "columnSubtotals": lit("false")}}],
+                "values": tabela_fmt("13D")["values"] + [cor_coluna("DRE Var %", "DRE Var cor")]},
+               ("M", "Título DRE")),
+        visual("dre_mensal", "lineChart", 752, CORPO_Y, 512, CORPO_H,
                {"Category": [proj("dim_calendario", "Mês", nome="Mês")],
-                "Y": [M("EBITDA ajustado", "EBITDA ajustado"), M("EBITDA ajustado AA", "Ano anterior")]},
-               {"legend": [{"properties": {"show": lit("true"), "position": lit("'Top'"), "fontSize": lit("11D")}}],
-                "categoryAxis": [{"properties": {"fontSize": lit("11D")}}], "valueAxis": [{"properties": {"fontSize": lit("11D")}}]},
-               "EBITDA ajustado por mês, contra o ano anterior", ordem=mes_ordem),
-        fonte("dre", "Fonte: lançamentos contábeis da base fictícia (fato_lancamento), por competência. Ajustado = sem reforma de loja e sem documento lançado em dobro."),
+                "Y": [M("EBITDA ajustado", "Período escolhido"), M("EBITDA ajustado AA", "Ano anterior")]},
+               {**eixos(), **series(("EBITDA ajustado", AC, False), ("EBITDA ajustado AA", AA, True))},
+               ("M", "Título EBITDA mês"), ordem=mes_ordem),
+        rodape("dre", "Fonte: lançamentos contábeis da base fictícia (fato_lancamento), por competência · Ajustado = sem reforma de loja e sem documento lançado em dobro · Mesmas lojas: abertas há mais de um ano."),
     ]
     lojas = [
-        *cab("lojas", "Resultado por loja", "Receita, margem e EBITDA ajustado de cada loja no período escolhido. Mesmas lojas: só lojas abertas há mais de um ano."),
-        ano("lojas"), tri("lojas", 186),
-        cartao("lojas_eb", 368, 92, 220, 64, "EBITDA ajustado", "EBITDA ajustado (R$)"),
-        cartao("lojas_nr", 596, 92, 220, 64, "Não recorrentes", "Custos não recorrentes (R$)"),
-        visual("lojas_tabela", "pivotTable", 24, 168, 870, 512,
+        *faixa("lojas", "Resultado por loja · Arvoredo Moda",
+               "Receita, margem e EBITDA ajustado de cada loja no período escolhido, com o total da rede", nav),
+        ano("lojas"), tri("lojas"),
+        *kpi("lojas_rl", 344, 224, "Receita líquida", "Receita líquida da rede", "Receita líquida comparação", "Receita líquida cor"),
+        *kpi("lojas_eb", 576, 224, "EBITDA ajustado", "EBITDA ajustado", "EBITDA ajustado comparação", "EBITDA ajustado cor"),
+        *kpi("lojas_meb", 808, 224, "Margem EBITDA ajustada %", "Margem EBITDA ajustada", "Margem EBITDA comparação", "Margem EBITDA cor"),
+        *kpi("lojas_nr", 1040, 224, "Não recorrentes somados", "Não recorrentes", "Não recorrentes comparação"),
+        visual("lojas_tabela", "pivotTable", 16, CORPO_Y, 808, CORPO_H,
                {"Rows": [proj("dim_loja", "Loja", nome="Loja")],
-                "Values": [M("Receita líquida", "Receita líquida"), M("Receita líquida Var %", "Var. %"), M("Margem bruta %", "Margem bruta"),
+                "Values": [M("Receita líquida", "Receita líquida"), M("Receita líquida Var %", "Var. %"),
                            M("EBITDA ajustado", "EBITDA ajustado"), M("Margem EBITDA ajustada %", "Margem EBITDA aj.")]},
-               {**tabela_fmt("11D"), "subTotals": [{"properties": {"rowSubtotals": lit("true")}}]}, "Lojas (R$)"),
-        visual("lojas_barras", "clusteredBarChart", 906, 168, 350, 512,
+               {**tabela_fmt("12D"), "subTotals": [{"properties": {"rowSubtotals": lit("true")}}],
+                "values": tabela_fmt("12D")["values"] + [cor_coluna("Receita líquida Var %", "Receita líquida cor")]},
+               ("M", "Título lojas")),
+        visual("lojas_barras", "clusteredBarChart", 840, CORPO_Y, 424, CORPO_H,
                {"Category": [proj("dim_loja", "Loja", nome="Loja")], "Y": [M("Margem EBITDA ajustada %", "Margem EBITDA ajustada")]},
-               {"categoryAxis": [{"properties": {"fontSize": lit("10D")}}], "valueAxis": [{"properties": {"fontSize": lit("10D")}}],
-                "labels": [{"properties": {"show": lit("true"), "fontSize": lit("10D")}}],
-                "dataPoint": [{"properties": {"fill": cor(COBALTO)}}]},
-               "Margem EBITDA ajustada por loja", ordem=(campo("Medidas", "Margem EBITDA ajustada %", True), "Descending")),
-        fonte("lojas", "Fonte: lançamentos contábeis da base fictícia, por loja e competência. A L10 abriu em jul/25 e só entra no comparável um ano depois."),
+               {**eixos(legenda=False), "labels": [{"properties": {"show": lit("true"), "fontSize": lit("11D"), "color": cor(NAVY), "labelPosition": lit("'OutsideEnd'")}}],
+                "dataPoint": [{"properties": {"fill": cor(AC)}}]},
+               ("M", "Título margem lojas"), ordem=(campo("Medidas", "Margem EBITDA ajustada %", True), "Descending")),
+        rodape("lojas", "Fonte: lançamentos contábeis da base fictícia, por loja e competência · A L10 abriu em jul/25 e só entra no comparável um ano depois · Var. %: contra o mesmo período do ano anterior."),
     ]
     lanc = [
-        *cab("lanc", "Lançamentos: de onde vem cada número", "Todos os lançamentos do período. Filtre o tipo para ver só os itens não recorrentes que saem do EBITDA ajustado."),
-        ano("lanc"), loja("lanc", 186),
-        segmentacao("lanc_tipo", 498, 92, 420, 64, "fato_lancamento", "Tipo", "Tipo de lançamento"),
-        cartao("lanc_total", 930, 92, 326, 64, "Valor", "Soma dos lançamentos filtrados (R$)"),
-        visual("lanc_tabela", "tableEx", 24, 168, 1232, 512,
-               {"Values": [proj("fato_lancamento", "data", nome="Data"), proj("fato_lancamento", "competencia", nome="Competência"),
+        *faixa("lanc", "Lançamentos: de onde vem cada número",
+               "Todos os lançamentos do período · filtre o tipo para ver só os itens não recorrentes que saem do EBITDA ajustado", nav),
+        ano("lanc"), filtro("lanc_loja", 176, 232, "dim_loja", "Loja", "Loja"),
+        filtro("lanc_tipo", 416, 232, "fato_lancamento", "Tipo", "Tipo de lançamento"),
+        *kpi("lanc_total", 664, 296, "Valor", "Soma dos lançamentos filtrados", "Lançamentos comparação"),
+        *kpi("lanc_qtd", 968, 296, "Lançamentos (qtd)", "Lançamentos na tabela", "Lançamentos qtd comparação"),
+        visual("lanc_tabela", "tableEx", 16, CORPO_Y, LARG, CORPO_H,
+               {"Values": [proj("fato_lancamento", "data", nome="Data"),
                            proj("dim_loja", "Loja", nome="Loja"), proj("dim_conta", "Conta", nome="Conta"),
                            proj("fato_lancamento", "historico", nome="Histórico"), proj("fato_lancamento", "documento", nome="Documento"),
                            proj("fato_lancamento", "Tipo", nome="Tipo"), M("Valor", "Valor (R$)")]},
-               tabela_fmt("11D"), "Lançamentos", ordem=(campo("Medidas", "Valor", True), "Ascending")),
-        fonte("lanc", "Fonte: fato_lancamento da base fictícia. Não recorrente: histórico começa com Reforma, ou o mesmo documento aparece pela 2ª vez."),
+               {**tabela_fmt("11D"), "values": tabela_fmt("11D")["values"] + [cor_coluna("Valor", "Valor cor")],
+                "total": [{"properties": {"totals": lit("false")}}]},
+               ("M", "Título lançamentos"), ordem=(campo("Medidas", "Valor", True), "Ascending")),
+        rodape("lanc", "Fonte: fato_lancamento da base fictícia · Não recorrente: histórico começa com Reforma, ou o mesmo documento aparece pela 2ª vez · Valor negativo = custo ou dedução."),
     ]
     return [("dre", "DRE", dre), ("lojas", "Lojas", lojas), ("lancamentos", "Lançamentos", lanc)]
 
@@ -401,10 +566,11 @@ def relatorio(destino):
                                          "datasetReference": {"byPath": {"path": "../%s.SemanticModel" % NOME}}})
     d = destino / "definition"
     gravar(d / "version.json", {"$schema": SCHEMA + "item/report/definition/versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
-    tema = {"name": "Arvoredo", "dataColors": [COBALTO, "#E0115F", "#08703A", "#B8202A", "#7A5AF8", "#0B8FA8", "#C77700", "#4B5563"],
-            "foreground": TINTA, "background": "#FFFFFF", "tableAccent": COBALTO, "textClasses": {
-                "label": {"fontFace": FONTE, "fontSize": 11, "color": TINTA}, "title": {"fontFace": FONTE, "fontSize": 14, "color": TINTA},
-                "callout": {"fontFace": FONTE, "fontSize": 20, "color": COBALTO}}}
+    tema = {"name": "Arvoredo", "dataColors": [AC, AA, COBALTO, BOM, RUIM, "#7A5AF8", "#0B8FA8", "#C77700"],
+            "foreground": NAVY, "background": "#FFFFFF", "tableAccent": AC, "good": BOM, "bad": RUIM, "textClasses": {
+                "label": {"fontFace": FONTE, "fontSize": 11, "color": NAVY}, "title": {"fontFace": FONTE, "fontSize": 13, "color": NAVY},
+                "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 20, "color": NAVY}},
+            "visualStyles": {"*": {"*": {"dropShadow": [{"show": False}], "visualHeader": [{"show": False}]}}}}
     gravar(destino / "StaticResources" / "RegisteredResources" / "Arvoredo.json", tema)
     base = destino / "StaticResources" / "SharedResources" / "BaseThemes" / (TEMA_BASE + ".json")
     base.parent.mkdir(parents=True, exist_ok=True)
@@ -427,7 +593,7 @@ def relatorio(destino):
     for p, nome, visuais in pags:
         gravar(d / "pages" / p / "page.json", {"$schema": V_PAGINA, "name": p, "displayName": nome, "displayOption": "FitToPage",
                                                 "height": 720, "width": 1280,
-                                                "objects": {"background": [{"properties": {"color": cor("#EEF2FF"), "transparency": lit("0D")}}]}})
+                                                "objects": {"background": [{"properties": {"color": cor(FUNDO), "transparency": lit("0D")}}]}})
         nomes = set()
         for v in visuais:
             assert v["name"] not in nomes, v["name"]
@@ -488,8 +654,11 @@ def pagina(conf, n_vis):
     for p, titulo, visuais in paginas():
         vs = []
         for v in visuais:
+            if v["name"].endswith(("_comp", "_bloco", "_nav", "_faixa", "_sub")):  # partes do cartão e o navegador: a planta mostra o cartão inteiro
+                continue
             vis = v["visual"]
-            tit = vis["visualContainerObjects"]["title"][0]["properties"]["text"]["expr"]["Literal"]["Value"].strip("'")
+            expr = vis["visualContainerObjects"]["title"][0]["properties"]["text"]["expr"]
+            tit = expr["Literal"]["Value"].strip("'") if "Literal" in expr else "Título que muda com o filtro: medida [%s]" % expr["Measure"]["Property"]
             if vis["visualType"] == "textbox":
                 tit = vis["objects"]["general"][0]["properties"]["paragraphs"][0]["textRuns"][0]["value"]
                 tit = tit if len(tit) < 60 else tit[:57] + "…"

@@ -1,33 +1,51 @@
 {
   "name": "Arvoredo",
   "dataColors": [
+    "#1D3AA8",
+    "#9DB0EE",
     "#1240E0",
-    "#E0115F",
-    "#08703A",
-    "#B8202A",
+    "#127A3A",
+    "#C42B1C",
     "#7A5AF8",
     "#0B8FA8",
-    "#C77700",
-    "#4B5563"
+    "#C77700"
   ],
-  "foreground": "#0B0F1A",
+  "foreground": "#0B1B4D",
   "background": "#FFFFFF",
-  "tableAccent": "#1240E0",
+  "tableAccent": "#1D3AA8",
+  "good": "#127A3A",
+  "bad": "#C42B1C",
   "textClasses": {
     "label": {
       "fontFace": "Segoe UI",
       "fontSize": 11,
-      "color": "#0B0F1A"
+      "color": "#0B1B4D"
     },
     "title": {
       "fontFace": "Segoe UI",
-      "fontSize": 14,
-      "color": "#0B0F1A"
+      "fontSize": 13,
+      "color": "#0B1B4D"
     },
     "callout": {
-      "fontFace": "Segoe UI",
+      "fontFace": "Segoe UI Semibold",
       "fontSize": 20,
-      "color": "#1240E0"
+      "color": "#0B1B4D"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ]
+      }
     }
   }
 }

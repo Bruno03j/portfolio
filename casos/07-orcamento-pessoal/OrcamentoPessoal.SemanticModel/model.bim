@@ -666,6 +666,98 @@
             "lineageTag": "3adde481-41d6-5b4b-b4ee-71c5f4b54d3c"
           },
           {
+            "name": "Custo por servidor da universidade",
+            "expression": "-- a universidade escolhida na segmentação (a tabela de comparação não tem relação com dim_universidade)\nVAR s = SELECTEDVALUE ( dim_universidade[sigla] )\nRETURN IF ( NOT ISBLANK ( s ), CALCULATE ( [Custo por servidor ativo], universidades[universidade] = s ) )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "4 Comparação",
+            "lineageTag": "972ffd33-05c3-5ddc-9cd7-49b97e08413e"
+          },
+          {
+            "name": "Posição da universidade",
+            "expression": "VAR c = [Custo por servidor da universidade]\nRETURN IF ( NOT ISBLANK ( c ), COUNTROWS ( FILTER ( ALL ( universidades[universidade] ), [Custo por servidor ativo] > c ) ) + 1 )",
+            "formatString": "0\"º\"",
+            "displayFolder": "4 Comparação",
+            "lineageTag": "4610eaa0-1416-5f3a-a218-d8932e0b01ea"
+          },
+          {
+            "name": "Dotação comparação",
+            "expression": "VAR i = [Dotação inicial]\nRETURN IF ( i > 0, FORMAT ( DIVIDE ( [Dotação atualizada], i ) - 1, \"▲ 0.0%;▼ 0.0%;0.0%\" ) & \" sobre a inicial\" )",
+            "displayFolder": "5 Apresentação",
+            "lineageTag": "acba591e-4f32-5803-98ff-dec24e880438"
+          },
+          {
+            "name": "Empenhado comparação",
+            "expression": "\"R$ \" & FORMAT ( [Empenhado] / 1000000, \"#,0.0\" ) & \" mi empenhados\"",
+            "displayFolder": "5 Apresentação",
+            "lineageTag": "d7b533b7-86e1-5590-a949-53e37fb87ab7"
+          },
+          {
+            "name": "Liquidado comparação",
+            "expression": "\"R$ \" & FORMAT ( [Liquidado acumulado] / 1000000, \"#,0.0\" ) & \" mi até \" & FORMAT ( MAX ( orcamento_pessoal[data_mes] ), \"mmm/yy\" )",
+            "displayFolder": "5 Apresentação",
+            "lineageTag": "d83aeba0-f397-5f05-9e26-58f7b47d6d86"
+          },
+          {
+            "name": "Projeção comparação",
+            "expression": "VAR c = [Crescimento projetado]\nRETURN IF ( NOT ISBLANK ( c ), FORMAT ( c, \"▲ 0.0%;▼ 0.0%\" ) & \" sobre \" & ( MAX ( dim_calendario[ano] ) - 1 ) )",
+            "displayFolder": "5 Apresentação",
+            "lineageTag": "6f1387d1-1d17-5d9e-ab58-f2bf59fa0689"
+          },
+          {
+            "name": "Sobra comparação",
+            "expression": "FORMAT ( DIVIDE ( [Sobra projetada], [Dotação do último retrato] ), \"0.0%\" ) & \" da dotação\" & IF ( [Sobra projetada] < 0, \" (falta)\" )",
+            "displayFolder": "5 Apresentação",
+            "lineageTag": "69660c0d-3d6a-502e-b6b9-56abc13f0e8b"
+          },
+          {
+            "name": "Sobra cor",
+            "expression": "IF ( [Sobra projetada] < 0, \"#C42B1C\", \"#127A3A\" )",
+            "displayFolder": "5 Apresentação",
+            "lineageTag": "a36aba20-7e90-5fd8-a404-30266f1a7ced"
+          },
+          {
+            "name": "Servidores comparação",
+            "expression": "FORMAT ( [Variação do quadro], \"+#,0;−#,0;0\" ) & \" sobre dez/\" & RIGHT ( MAX ( dim_calendario[ano] ) - 1, 2 )",
+            "displayFolder": "5 Apresentação",
+            "lineageTag": "e5ffcb60-9fa1-52af-aec5-1664aa38fc1f"
+          },
+          {
+            "name": "Aposentadorias comparação",
+            "expression": "FORMAT ( DIVIDE ( [Aposentadorias previstas], [Servidores] ), \"0.0%\" ) & \" do quadro atual\"",
+            "displayFolder": "5 Apresentação",
+            "lineageTag": "51c534c1-9c12-5d73-aa8c-610d2d86dda9"
+          },
+          {
+            "name": "Custo comparação",
+            "expression": "\"média das 66: \" & FORMAT ( CALCULATE ( [Custo por servidor ativo], ALL ( universidades ) ), \"R$ #,0\" )",
+            "displayFolder": "5 Apresentação",
+            "lineageTag": "685a3cf0-8f63-5d5e-b40d-3878220c1310"
+          },
+          {
+            "name": "Posição comparação",
+            "expression": "\"de \" & COUNTROWS ( ALL ( universidades[universidade] ) ) & \" · 1º = maior custo\"",
+            "displayFolder": "5 Apresentação",
+            "lineageTag": "ecf61641-b490-5166-80e1-d7facee8a7d0"
+          },
+          {
+            "name": "Cor linha universidade",
+            "expression": "IF ( SELECTEDVALUE ( universidades[universidade] ) = SELECTEDVALUE ( dim_universidade[sigla] ), \"#DCE4FF\", \"#FFFFFF\" )",
+            "displayFolder": "5 Apresentação",
+            "lineageTag": "1c454f77-0b5e-5f48-9fbf-a4e79b20e618"
+          },
+          {
+            "name": "Título acumulado",
+            "expression": "\"Acumulado em \" & MAX ( dim_calendario[ano] ) & \": liquidado \" & FORMAT ( [% liquidado], \"0%\" ) & \" da dotação\"",
+            "displayFolder": "5 Apresentação",
+            "lineageTag": "48b738c5-115a-53d9-abd9-14a3a41940e7"
+          },
+          {
+            "name": "Título comparação",
+            "expression": "VAR s = SELECTEDVALUE ( dim_universidade[sigla] )\nVAR p = [Posição da universidade]\nRETURN \"Custo do pessoal ativo por servidor em 2025\" & IF ( NOT ISBLANK ( p ), \": \" & s & \" em \" & p & \"º de \" & COUNTROWS ( ALL ( universidades[universidade] ) ) )",
+            "displayFolder": "5 Apresentação",
+            "lineageTag": "eec0b6b3-ef76-57c1-b517-7f813d1cc624"
+          },
+          {
             "name": "Posição no custo",
             "expression": "IF ( HASONEVALUE ( universidades[universidade] ), RANKX ( ALL ( universidades[universidade] ), [Custo por servidor ativo] ) )",
             "formatString": "#,0",
