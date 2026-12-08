@@ -16,6 +16,7 @@ um caso e que todo caso, miniatura e evento citado existe.
 """
 
 import base64
+import io
 import json
 import re
 import shutil
@@ -67,6 +68,16 @@ def og(titulo, descricao, imagem, tamanho, caminho):
             % (e(descricao), e(titulo), e(descricao), SITE + imagem, tamanho[0], tamanho[1], e(titulo), SITE + caminho))
 
 
+def vitrine(origem):
+    """Print do Power BI (1920x1080) reduzido a 1280x720 para a página inicial."""
+    from PIL import Image
+    im = Image.open(origem).convert("RGB")
+    assert im.size == (1920, 1080), (origem, im.size)
+    buf = io.BytesIO()
+    im.resize((1280, 720), Image.LANCZOS).save(buf, "JPEG", quality=84, optimize=True, progressive=True)
+    return buf.getvalue()
+
+
 def documento(meta, html, antes_do_corpo=""):
     """Página completa com <head> e <body> explícitos (leitores de prévia de link exigem o <head>).
     Tudo antes do cabeçalho da página (title, meta, fontes, style) vai para o <head>."""
@@ -114,14 +125,14 @@ CASOS = [
      "resumo": "Release trimestral no formato das varejistas listadas, com ponte de margem e EBITDA ajustado.",
      "conf_curta": "A manchete bate com a consulta SQL em todos os trimestres.",
      "ferramentas": ["SQL", "Python", "JavaScript", "HTML e CSS"]},
-    {"n": "06", "pasta": "06-powerbi", "titulo": "DRE em Power BI", "area": "fin",
+    {"n": "06", "pasta": "06-powerbi", "titulo": "DRE em Power BI", "area": "fin", "vitrine": "prints/dre.jpg",
      "problema": "Vaga de analista financeiro e de controladoria pede Power BI pelo nome. Faltava o mesmo trabalho da DRE na ferramenta do dia a dia.",
      "construi": "Projeto Power BI em formato PBIP: Power Query lendo os CSVs, modelo estrela, 27 medidas DAX (DRE, ano anterior, EBITDA ajustado, vendas mesmas lojas) e relatório em 3 páginas.",
      "conferencia": "O relatório aberto no Power BI Desktop mostra os números calculados em SQL, que batem com o release do caso 05.",
      "resumo": "A DRE em Power BI: Power Query, modelo estrela e 27 medidas DAX, em projeto PBIP.",
      "conf_curta": "O Power BI mostra os mesmos números da consulta SQL e do release do caso 05.",
      "ferramentas": ["Power BI", "DAX", "Power Query", "SQL", "Python"]},
-    {"n": "07", "pasta": "07-orcamento-pessoal", "titulo": "Orçamento de pessoal", "area": "fin",
+    {"n": "07", "pasta": "07-orcamento-pessoal", "titulo": "Orçamento de pessoal", "area": "fin", "vitrine": "prints/orcamento.jpg",
      "problema": "Vaga de orçamento de P&O pede previsto, comprometido, realizado e projetado, com quadro de pessoal. Aqui com dado público e real: o orçamento de pessoal da UFMT, da UFMS e da UFG de 2020 a 2026.",
      "construi": "Execução mês a mês, projeção do fim do ano testada nos anos que já fecharam, quadro e aposentadorias, custo por servidor nas 66 federais e, na Arvoredo, o mesmo orçamento numa empresa com CLT: turnover, encargos e orçado x realizado.",
      "conferencia": "A projeção e o custo das 66 universidades foram refeitos só com fórmulas no Excel e batem ao centavo; a DRE da Arvoredo bate com a folha em cada loja e mês.",
@@ -188,6 +199,7 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     (DIST / "img").mkdir(parents=True)
+    vitrines = {}
     for c in CASOS:
         origem = RAIZ / "casos" / c["pasta"] / "index.html"
         mini = AQUI / "img" / ("caso-%s.jpg" % c["n"])
@@ -203,6 +215,9 @@ def main():
         prints = RAIZ / "casos" / c["pasta"] / "prints"  # prints reais do Power BI Desktop (casos 06 e 07)
         if prints.is_dir():
             shutil.copytree(prints, destino.parent / "prints")
+        if c.get("vitrine"):  # na página inicial, o caso aparece pelo print do Power BI
+            vitrines[c["n"]] = vitrine(RAIZ / "casos" / c["pasta"] / c["vitrine"])
+            (DIST / "img" / ("pbi-%s.jpg" % c["n"])).write_bytes(vitrines[c["n"]])
 
     eps = serie.montar(DIST, og, REPO)
     ult = max(eps, key=lambda e: int(e["n"]))
@@ -215,6 +230,7 @@ def main():
         "empresa": gab["empresa"], "seed": gab["seed"], "periodo": gab["periodo"], "linhas": gab["linhas"],
         "eventos": [{"id": e["id"], "titulo": e["titulo"], "o_que": e["o_que_aconteceu"]} for e in gab["eventos"] if e["id"] in eventos],
         "casos": CASOS, "repo": REPO, "site": SITE, "contato": CONTATO,
+        "vitrines": {n: "img/pbi-%s.jpg" % n for n in vitrines},
         "pares": [{"caso": n, "ev": ev, "txt": preencher(t, eventos)} for (n, ev), t in PARES.items()],
     }
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -237,6 +253,7 @@ def main():
     # no artifact as miniaturas vão dentro da página
     dados["miniaturas"] = {c["n"]: "data:image/jpeg;base64," + base64.b64encode(
         (AQUI / "img" / ("caso-%s.jpg" % c["n"])).read_bytes()).decode("ascii") for c in CASOS}
+    dados["vitrines"] = {n: "data:image/jpeg;base64," + base64.b64encode(b).decode("ascii") for n, b in vitrines.items()}
     texto2 = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     ARTIFACT.parent.mkdir(exist_ok=True)
     ARTIFACT.write_text(html.replace(texto, texto2, 1), encoding="utf-8")
