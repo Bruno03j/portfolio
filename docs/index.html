@@ -3,52 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="8 problemas escondidos numa rede de moda fictícia. 5 painéis de BI, com SQL e Python, que acham todos.">
+<meta name="description" content="DRE, orçamento e metas, com cada número conferido ao centavo. 7 casos com Power BI, SQL, Python e Excel, com dados fictícios ou públicos.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:site_name" content="Portfólio de BI · Bruno Joaquim">
-<meta property="og:title" content="Portfólio de BI · Bruno Joaquim">
-<meta property="og:description" content="8 problemas escondidos numa rede de moda fictícia. 5 painéis de BI, com SQL e Python, que acham todos.">
+<meta property="og:site_name" content="Bruno Joaquim · finanças, controladoria e BI">
+<meta property="og:title" content="Bruno Joaquim · Portfólio de finanças, controladoria e BI">
+<meta property="og:description" content="DRE, orçamento e metas, com cada número conferido ao centavo. 7 casos com Power BI, SQL, Python e Excel, com dados fictícios ou públicos.">
 <meta property="og:image" content="https://bruno03j.github.io/portfolio/img/capa.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
-<meta property="og:image:alt" content="Portfólio de BI · Bruno Joaquim">
+<meta property="og:image:alt" content="Bruno Joaquim · Portfólio de finanças, controladoria e BI">
 <meta property="og:url" content="https://bruno03j.github.io/portfolio/">
 <meta name="twitter:card" content="summary_large_image">
-<title>Portfólio de BI · Bruno Joaquim</title>
+<title>Bruno Joaquim · Portfólio de finanças, controladoria e BI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: portfólio lido por recrutador e gestor de dados, que decide em segundos se abre um caso
-   IDEA o gabarito de uma prova: a base tem 8 problemas plantados, e cada painel é corrigido contra ele
-   PICTURE a matriz problema × caso na faixa cobalto, com ● onde o caso acha o problema
+/* VOICE work: portfólio lido por recrutador de financeiro e controladoria, que decide em segundos quem é e o que faz
+   IDEA a conferência: cada número do portfólio bate com uma segunda fonte, ao centavo
+   PICTURE nome e área no topo; à direita, o caso mais recente com a conferência dele; a matriz do gabarito em "Como eu confiro"
    COLOUR branco, tinta preta, faixa cobalto #1240e0 igual à dos casos; verde só com ✔
    TYPE Space Grotesk nos títulos e números + Inter no texto
-   LAYOUT laptop: título à esquerda e matriz à direita na faixa; casos em linhas com miniatura; celular: título, matriz, casos */
-:root{color-scheme:light dark;--bg:var(--color-bg,light-dark(#ffffff,#0a0d18));--ink:var(--color-fg,light-dark(#0b0f1a,#f2f4fa));--panel:var(--color-panel,light-dark(#eef2ff,#141a2e));--line:var(--color-border-line,light-dark(#b9c4e8,#34406a));--acc:light-dark(#1240e0,#8aa6ff);--ok:var(--color-ok,light-dark(#08703a,#4cc77a));--strip:#1240e0;--sans:var(--font-anthropic-sans,"Inter",system-ui,sans-serif)}
+   LAYOUT menu fixo com Currículo; faixa: quem sou à esquerda e caso 07 à direita; depois destaques, tabela curta, experiência, método, contato
+   REFERÊNCIAS (08/12/2026): nome e cargo primeiro, botão de currículo no menu, 3 destaques, índice curto dos projetos */
+:root{color-scheme:light dark;--bg:var(--color-bg,light-dark(#ffffff,#0a0d18));--ink:var(--color-fg,light-dark(#0b0f1a,#f2f4fa));--panel:var(--color-panel,light-dark(#eef2ff,#141a2e));--line:var(--color-border-line,light-dark(#b9c4e8,#34406a));--acc:light-dark(#1240e0,#8aa6ff);--ok:var(--color-ok,light-dark(#08703a,#4cc77a));--strip:#1240e0;--navy:#0b1a66;--sans:var(--font-anthropic-sans,"Inter",system-ui,sans-serif)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk",var(--sans);letter-spacing:-.02em;margin:0}
 h1{font-size:clamp(32px,4vw,50px);line-height:1.06;font-weight:700;text-wrap:balance}
 h2{font-size:clamp(25px,2.6vw,32px);line-height:1.15;font-weight:600;margin-bottom:6px}
-h3{font-size:clamp(22px,2vw,26px);line-height:1.2;font-weight:600}
+h3{font-size:clamp(21px,1.9vw,25px);line-height:1.2;font-weight:600}
 p{margin:0 0 12px}
 a{color:inherit}
 .band{padding-block:clamp(26px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1180px;margin:0 auto}
-.strip{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 34px)}
-.topo{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:28px 44px;align-items:center}
-.quem{font-size:17px;font-weight:600;margin-bottom:14px}
+/* menu fixo */
+.menu{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding-block:8px}
+.menu .wrap{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}
+.menu .eu{font-family:"Space Grotesk",var(--sans);font-weight:700;font-size:19px;text-decoration:none;margin-right:auto}
+.menu nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}
+.menu nav a{color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:8px 10px;border-radius:6px}
+.menu nav a:hover{background:rgba(255,255,255,.14)}
+.menu nav a.cv{background:#fff;color:var(--navy);font-weight:700;margin-left:6px}
+.menu nav a.cv:hover{background:#dfe6ff}
+/* faixa de abertura */
+.strip{background:var(--strip);color:#fff}
+.topo{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px 48px;align-items:center}
+.nome{font-family:"Space Grotesk",var(--sans);font-size:clamp(24px,2.4vw,30px);font-weight:700;line-height:1.1;margin:0}
+.area{font-size:18px;font-weight:600;margin:4px 0 18px}
 .sub{font-size:18px;margin:16px 0 22px;max-width:34em}
 .acoes{display:flex;flex-wrap:wrap;gap:10px}
 .bt{display:inline-flex;align-items:center;min-height:50px;padding:10px 18px;border-radius:8px;font-weight:700;font-size:17px;text-decoration:none}
-.bt.cheio{background:#fff;color:#0b1a66}
+.bt.cheio{background:#fff;color:var(--navy)}
 .bt.cheio:hover{background:#dfe6ff}
 .bt.vazado{border:2px solid #fff;color:#fff}
 .bt.vazado:hover{background:rgba(255,255,255,.12)}
-.matriz{background:#0d33b8;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:14px 14px 12px}
+.recente{background:#0d33b8;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:14px}
+.recente .olho{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.recente .mini{border-color:rgba(255,255,255,.4);background:#0b1a66}
+.recente h3{font-size:22px;margin:12px 0 6px}
+.recente p{font-size:16px;line-height:1.5}
+.recente .okb{display:block;font-weight:700;margin-bottom:12px}
+.recente .abrir{background:#fff;color:var(--navy)}
+.recente .fonte{border-top-color:rgba(255,255,255,.35);font-size:14px}
+/* filtros */
+.filtros{background:var(--panel);border-bottom:1px solid var(--line);padding-block:14px}
+.filtros .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.rotf{font-size:16px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.strip a:focus-visible,.menu a:focus-visible{outline-color:#fff}
+.mostrando{font-size:16px;font-weight:600;margin:2px 0 18px}
+.legenda,.fonte{font-size:15px;margin:14px 0 0}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 20px}
+.fonte{border-top:1px solid var(--line);padding-top:8px}
+.sec{border-bottom:1px solid var(--line)}
+.mini{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;aspect-ratio:16/10;background:var(--panel)}
+.mini img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .3s}
+.mini:hover img{transform:scale(1.02)}
+.rot{font-size:16px;font-weight:700;color:var(--acc);margin-bottom:2px}
+.conf{color:var(--ok);font-weight:700}
+.conf span{color:var(--ink);font-weight:400}
+.abrir{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:8px;background:var(--acc);color:var(--bg);font-weight:700;text-decoration:none}
+.abrir:hover{filter:brightness(1.1)}
+/* destaques */
+.dest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.dest article{display:flex;flex-direction:column;gap:8px;transition:opacity .2s}
+.dest article.apagado{opacity:.35}
+.dest h3{margin:6px 0 0}
+.dest p{margin:0;font-size:16px}
+.dest .abrir{align-self:flex-start;margin-top:auto}
+.dest .mini.ep img{object-fit:contain;object-position:center;background:#1240e0}
+/* tabela dos casos */
+table.casos{border-collapse:collapse;width:100%;font-size:16px}
+table.casos th,table.casos td{padding:12px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.casos thead th{background:var(--panel);font-size:15px}
+table.casos td:first-child{width:24%}
+table.casos .n{font-family:"Space Grotesk",var(--sans);font-weight:700;color:var(--acc);font-size:18px;display:block}
+table.casos a.tit{font-family:"Space Grotesk",var(--sans);font-weight:600;font-size:19px;line-height:1.25}
+table.casos .ar{display:block;font-size:14px;font-weight:600;margin-top:2px}
+table.casos ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px}
+table.casos li{font-size:14px;border:1.5px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+/* experiência */
+.linha{list-style:none;margin:0;padding:0;border-left:3px solid var(--acc)}
+.linha li{position:relative;padding:0 0 22px 22px}
+.linha li::before{content:"";position:absolute;left:-9px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--acc)}
+.linha .per{font-size:15px;font-weight:700;color:var(--acc)}
+.linha h3{font-size:21px;margin:2px 0 4px}
+.linha p{margin:0;max-width:46em}
+.duas{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px 40px;align-items:start}
+.cartao{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.cartao h3{margin-bottom:10px}
+.cartao ul{margin:0;padding-left:20px}
+/* matriz do gabarito (cartão cobalto) */
+.matriz{background:#0d33b8;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:14px 14px 12px}
 .matriz table{border-collapse:collapse;width:100%;font-size:15px}
 .matriz th,.matriz td{padding:6px 4px;text-align:center;border-bottom:1px solid rgba(255,255,255,.25)}
 .matriz th:first-child,.matriz td:first-child{text-align:left;padding-left:2px}
@@ -66,67 +141,18 @@ a{color:inherit}
 .matriz tfoot td{border-bottom:0;font-weight:700;font-family:"Space Grotesk",var(--sans);font-size:17px;padding-top:8px}
 .matriz .apagado{opacity:.3}
 .matriz .leg{font-size:14px;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 18px}
-.filtros{background:var(--panel);border-bottom:1px solid var(--line);padding-block:14px}
-.filtros .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
-.rotf{font-size:16px;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer;font-weight:600}
-button:hover{border-color:var(--acc)}
-button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
-button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.strip a:focus-visible{outline-color:#fff}
-.mostrando{font-size:16px;font-weight:600;margin:2px 0 18px}
-.legenda,.fonte{font-size:15px;margin:14px 0 0}
-.legenda{display:flex;flex-wrap:wrap;gap:4px 20px}
-.fonte{border-top:1px solid var(--line);padding-top:8px}
-.sec{border-bottom:1px solid var(--line)}
-.caso{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,13fr);gap:20px 36px;align-items:start;padding:26px 0;border-top:1px solid var(--line)}
-.caso:first-of-type{border-top:0;padding-top:4px}
-.mini{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;aspect-ratio:16/10;background:var(--panel)}
-.mini img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .3s}
-.mini:hover img{transform:scale(1.02)}
-.caso .rot{font-size:16px;font-weight:700;color:var(--acc);margin-bottom:2px}
-.caso h3{margin-bottom:10px}
-.caso p{max-width:40em}
-.conf{color:var(--ok);font-weight:700}
-.conf span{color:var(--ink);font-weight:400}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px;padding:0;list-style:none}
-.tags li{font-size:15px;border:1.5px solid var(--line);border-radius:999px;padding:2px 10px}
-.tags li:has(button){border:0;padding:0}
-.tags button.ev{font-size:15px;min-height:34px;padding:2px 12px;border:1.5px solid var(--acc);border-radius:999px;font-weight:600}
-.tags button.ev[aria-expanded=true]{background:var(--acc);color:var(--bg)}
-.como{border-left:4px solid var(--acc);padding:4px 0 4px 12px;font-size:16px}
-.sobre{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px 40px;align-items:start}
-.sobre p{max-width:44em}
-.cartao{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
-.cartao h3{margin-bottom:10px}
+.matriz a:focus-visible,.matriz button:focus-visible{outline-color:#fff}
+.rota{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.est{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px}
+.est:not(:last-child)::after{content:"→";position:absolute;right:16px;top:14px;font-size:28px;font-weight:700;color:var(--acc)}
+.est .num{font-family:"Space Grotesk",var(--sans);font-size:36px;font-weight:700;line-height:1;color:var(--acc)}
+.est h3{font-size:20px;margin:8px 0 6px}
+.est p{font-size:16px;margin:0}
 .links{display:grid;gap:8px}
 .lk{display:block;border:1.5px solid var(--line);border-radius:8px;padding:10px 14px;text-decoration:none;font-weight:700;font-size:17px}
 .lk:hover{border-color:var(--acc)}
 .lk span{display:block;font-weight:400;font-size:15px;overflow-wrap:anywhere}
-.sobretit{font-size:16px;font-weight:700;color:var(--acc);margin:0 0 4px}
-.abrir{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:8px;background:var(--acc);color:var(--bg);font-weight:700;text-decoration:none}
-.abrir:hover{filter:brightness(1.1)}
-.rota{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:p}
-.est{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px}
-.est:not(:last-child)::after{content:"→";position:absolute;right:16px;top:14px;font-size:28px;text-align:center;font-weight:700;color:var(--acc)}
-.est .num{font-family:"Space Grotesk",var(--sans);font-size:36px;font-weight:700;line-height:1;color:var(--acc)}
-.est h3{font-size:20px;margin:8px 0 6px}
-.est p{font-size:16px;margin:0}
-.base{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 40px;align-items:start}
-.base ul{margin:0;padding-left:22px}
-.base li{margin-bottom:6px}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
-table.t{border-collapse:collapse;width:100%;font-size:16px}
-table.t th,table.t td{padding:6px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-table.t th:first-child,table.t td:first-child{text-align:left}
-table.t th{background:var(--panel)}
-table.t code{font-size:15px}
 code{font-family:Consolas,"Cascadia Mono",monospace}
-.ferr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.ferr div{border-top:4px solid var(--acc);background:var(--panel);border-radius:0 0 10px 10px;padding:14px 16px}
-.ferr h3{font-size:21px;margin-bottom:6px}
-.ferr p{font-size:16px;margin:0}
 footer{font-size:16px}
 footer b{font-family:"Space Grotesk",var(--sans);font-size:20px}
 .dica{position:fixed;z-index:40;pointer-events:none;width:max-content;max-width:min(390px,calc(100vw - 16px));background:var(--bg);color:var(--ink);border:2px solid var(--acc);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.4;box-shadow:0 12px 32px rgba(0,0,0,.4)}
@@ -148,27 +174,33 @@ footer b{font-family:"Space Grotesk",var(--sans);font-size:20px}
 [data-dica]:not(button):not(tr):not(td):not(rect){cursor:help}
 [data-dica]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
-@media(max-width:1000px){.topo{grid-template-columns:minmax(0,1fr)}.rota,.ferr{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.caso{grid-template-columns:minmax(0,1fr)}.sobre{grid-template-columns:minmax(0,1fr)}.base{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){body{font-size:16px}.sub{font-size:17px}.rota,.ferr{grid-template-columns:minmax(0,1fr)}.est::after{content:none!important}.matriz{padding:10px 8px}.matriz table{font-size:14px}.matriz thead span{display:none}.matriz td.c button{width:34px;height:34px;font-size:24px}.matriz th,.matriz td{padding:5px 2px}table.t{font-size:14px}table.t th,table.t td{padding:6px 8px}}
-@media(prefers-reduced-motion:reduce){.mini img{transition:none}}
+@media(max-width:1000px){.topo{grid-template-columns:minmax(0,1fr)}.recente{max-width:560px}.dest{grid-template-columns:repeat(2,minmax(0,1fr))}.rota{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.duas{grid-template-columns:minmax(0,1fr)}.dest{grid-template-columns:minmax(0,1fr)}
+  table.casos thead{display:none}table.casos tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}table.casos td{display:block;border:0;padding:3px 10px;width:auto!important}
+  table.casos td[data-l]::before{content:attr(data-l);display:block;font-size:14px;font-weight:700}}
+@media(max-width:600px){body{font-size:16px}.sub{font-size:17px}.rota{grid-template-columns:minmax(0,1fr)}.est::after{content:none!important}
+  .menu nav a.sec-lk{display:none}.matriz{padding:10px 8px}.matriz table{font-size:14px}.matriz thead span{display:none}.matriz td.c button{width:34px;height:34px;font-size:24px}.matriz th,.matriz td{padding:5px 2px}}
+@media(prefers-reduced-motion:reduce){.mini img,.dest article{transition:none}}
 </style>
 </head>
 <body>
-<header class="band strip">
+<div class="menu band" id="menu">
+  <div class="wrap">
+    <a class="eu" href="#topo">Bruno Joaquim</a>
+    <nav aria-label="Seções"><a class="sec-lk" href="#casos">Casos</a><a class="sec-lk" href="#experiencia">Experiência</a><a class="sec-lk" href="#metodo">Como eu confiro</a><a class="sec-lk" id="menu-serie" href="serie/index.html">Série</a><a class="sec-lk" href="#contato">Contato</a><a class="cv" id="menu-cv" href="curriculo-bruno-joaquim.pdf">Currículo (PDF)</a></nav>
+  </div>
+</div>
+
+<header class="band strip" id="topo">
   <div class="wrap topo">
     <div>
-      <div class="quem">Bruno Joaquim · finanças, controladoria e BI</div>
-      <h1>8 problemas escondidos numa rede de moda. 6 painéis que acham todos.</h1>
-      <p class="sub">Trabalho com DRE, faturamento, metas e painéis em Power BI numa rede de lojas de moda. Para mostrar o que faço sem expor dados da empresa, criei uma rede fictícia com 8 problemas escondidos e construí 6 painéis, um deles em Power BI, que encontram todos, com cada número conferido ao centavo.</p>
-      <div class="acoes"><a class="bt cheio" href="#casos">Ver os casos ↓</a><a class="bt vazado" id="comecar" href="casos/01-dre/index.html">Começar pela DRE</a><a class="bt vazado" id="bt-serie" href="serie/index.html">Série de estudos</a><a class="bt vazado" id="bt-linkedin" href="#contato">Contato</a></div>
+      <p class="nome">Bruno Joaquim</p>
+      <p class="area">Finanças, controladoria e BI · Cuiabá e Várzea Grande, MT</p>
+      <h1>DRE, orçamento e metas, com cada número conferido ao centavo.</h1>
+      <p class="sub">Mais de 9 anos entre contabilidade, controladoria e varejo. Aqui estão 7 casos, cada um com o problema, o que construí e a conferência que prova o número. Os dados são fictícios ou públicos: nada vem de onde trabalho.</p>
+      <div class="acoes"><a class="bt cheio" href="#casos">Ver os casos ↓</a><a class="bt vazado" id="bt-cv" href="curriculo-bruno-joaquim.pdf">Baixar currículo (PDF)</a></div>
     </div>
-    <div class="matriz" id="matriz-box">
-      <div class="scroll" style="border:0"><table id="matriz"></table></div>
-      <p class="leg"><span>● este painel encontra o problema</span><span>– este painel não trata desse problema</span></p>
-      <div class="detalhe" id="detalhe" aria-live="polite">Toque num ● para ver como o painel encontra o problema.</div>
-      <p class="leg" style="margin-top:6px">Fonte: gabarito da rede fictícia, onde cada problema foi escondido de propósito.</p>
-    </div>
+    <aside class="recente" id="recente" aria-label="Caso mais recente"></aside>
   </div>
 </header>
 
@@ -177,95 +209,81 @@ footer b{font-family:"Space Grotesk",var(--sans);font-size:20px}
 </nav>
 
 <main class="tn-aba">
+  <section class="band sec tn-sec" id="destaques">
+    <div class="wrap">
+      <h2>Comece por aqui</h2>
+      <div class="mostrando" id="m-dest"></div>
+      <div class="dest" id="dest"></div>
+      <p class="legenda"><span class="conf">✔ conferência feita antes de publicar</span><span>Imagem: primeira tela do painel ou capa do carrossel</span></p>
+      <p class="fonte">Fonte: casos 01 e 06 com a rede fictícia Arvoredo Moda; série com dados abertos da CVM.</p>
+    </div>
+  </section>
+
   <section class="band sec tn-sec" id="casos">
     <div class="wrap">
-      <h2>Os casos</h2>
+      <h2>Todos os casos</h2>
       <div class="mostrando" id="m-casos"></div>
-      <div id="lista"></div>
-      <p class="legenda"><span class="conf">✔ conferência automática feita antes de publicar</span><span>Etiquetas azuis: problemas que o painel encontra; toque para ver como</span><span>Imagem: primeira tela do painel</span></p>
+      <div class="scroll" style="border:0"><table class="casos" id="tab-casos"></table></div>
+      <p class="legenda"><span class="conf">✔ conferência automática: o build para se um centavo não bater</span><span>Ordem: financeiro primeiro</span></p>
       <p class="fonte">Fonte: cada caso é uma página que abre no navegador, também no celular, sem instalar nada. Os números saem da rede fictícia, menos no caso 07, que usa dado público do governo federal.</p>
     </div>
   </section>
 
-  <section class="band sec tn-sec" id="serie">
-    <div class="wrap sobre">
+  <section class="band sec tn-sec" id="experiencia">
+    <div class="wrap duas">
       <div>
-        <h2>Série Do artigo à planilha</h2>
-        <div class="mostrando">Mostrando: a série de estudos (vale para todos os casos)</div>
-        <p>Um estudo acadêmico por semana, lido no original e testado em <b>dados públicos</b>, não na rede fictícia. Cada episódio traz a planilha para conferir a conta sem programar.</p>
-        <p><b>Episódio 1:</b> Lei de Benford em 297.517 transações do Cartão de Pagamento do Governo Federal.</p>
-        <a class="abrir" id="abrir-serie" href="serie/index.html">Ver a série →</a>
+        <h2>Experiência</h2>
+        <div class="mostrando" id="m-exp"></div>
+        <ol class="linha" id="linha"></ol>
       </div>
       <div class="cartao">
-        <h3>Em cada episódio</h3>
-        <ul style="margin:0;padding-left:22px"><li>Resultados com fonte</li><li>Planilha do Excel só com fórmulas</li><li>Carrossel publicado no LinkedIn</li><li>Código e textos lidos</li></ul>
-        <p class="fonte">Fonte: Portal da Transparência e os estudos citados em cada episódio.</p>
+        <h3>Formação e ferramentas</h3>
+        <ul><li>Ciências Contábeis, UNIC (previsão 2029)</li><li>Excel avançado e Power BI (Power Query e DAX) no dia a dia</li><li>SQL, Python e JavaScript nos casos deste portfólio</li><li>ERP com consulta por API (OData)</li></ul>
+        <p class="fonte">Fonte: currículo. O empregador atual não é citado por sigilo.</p>
       </div>
     </div>
   </section>
 
+  <section class="band sec tn-sec" id="metodo">
+    <div class="wrap">
+      <h2>Como eu confiro</h2>
+      <div class="mostrando" id="m-metodo"></div>
+      <p style="max-width:46em">Nos casos 01 a 06, a base fictícia tem 8 problemas escondidos de propósito, como um gabarito. Cada painel é corrigido contra ele: o ● marca onde o painel encontra o problema.</p>
+      <div class="matriz" id="matriz-box">
+        <div class="scroll" style="border:0"><table id="matriz"></table></div>
+        <p class="leg"><span>● este painel encontra o problema</span><span>– este painel não trata desse problema</span></p>
+        <div class="detalhe" id="detalhe" aria-live="polite">Toque num ● para ver como o painel encontra o problema.</div>
+        <p class="leg" style="margin-top:6px">Fonte: gabarito da rede fictícia (<code>eventos_plantados.json</code>).</p>
+      </div>
+      <div class="rota">
+        <div class="est"><div class="num">1</div><h3>Base com gabarito</h3><p>Um gerador em Python sorteia lojas, equipe, produtos, vendas e lançamentos, e planta os problemas em lugares conhecidos.</p></div>
+        <div class="est"><div class="num">2</div><h3>Consultas</h3><p>SQL com CTE e funções de janela, ou Python, monta os números de cada painel a partir das tabelas.</p></div>
+        <div class="est"><div class="num">3</div><h3>Conferência</h3><p>O build cruza fontes diferentes (vendas x DRE, SQL x Python, página x consulta, Excel só com fórmulas) e para se um centavo não bater.</p></div>
+        <div class="est"><div class="num">4</div><h3>Página testada</h3><p>Antes de publicar: print em 4 larguras, do monitor ao celular, e no tema escuro.</p></div>
+      </div>
+      <p class="legenda"><span>→ ordem das etapas</span><span id="base-linha"></span></p>
+      <p class="fonte">Fonte: <code>gerador/gerar_base.py</code>, <code>casos/*/build.py</code> e o README da base, no GitHub.</p>
+    </div>
+  </section>
+
   <section class="band sec tn-sec" id="contato">
-    <div class="wrap sobre">
+    <div class="wrap duas">
       <div>
-        <h2>Sobre mim</h2>
-        <div class="mostrando" id="m-sobre"></div>
-        <p>Sou analista administrativo numa rede de lojas de moda em Cuiabá. No dia a dia cuido da DRE, da conferência do faturamento entre sistemas, de metas comerciais e de painéis em Power BI, e automatizo relatórios que antes eram montados à mão.</p>
-        <p>Antes passei por controladoria, contabilidade e marketing na Agro Amazônia, por compras na Disbrava Ford e por vendas e conciliação bancária na Moto G.</p>
-        <p><b>Áreas de interesse:</b> analista financeiro, controladoria e BI, em Cuiabá ou remoto.</p>
+        <h2>Contato</h2>
+        <div class="mostrando" id="m-contato"></div>
+        <p><b>Procuro:</b> analista financeiro, de controladoria, de orçamento ou de BI, em Cuiabá e Várzea Grande ou remoto.</p>
+        <p>O jeito mais rápido de falar comigo é pelo LinkedIn. O currículo em PDF traz a experiência completa.</p>
       </div>
       <div class="cartao">
-        <h3>Contato</h3>
         <div class="links" id="contatos"></div>
         <p class="fonte">Fonte: perfil profissional no LinkedIn.</p>
       </div>
     </div>
   </section>
-
-  <section class="band sec tn-sec tecnico" id="metodo">
-    <div class="wrap">
-      <p class="sobretit">Para quem é da área de dados</p>
-      <h2>Como cada caso é feito</h2>
-      <div class="mostrando" id="m-metodo"></div>
-      <div class="rota">
-        <div class="est"><div class="num">1</div><h3>Base com gabarito</h3><p>Um gerador em Python sorteia lojas, equipe, produtos, vendas e lançamentos, e planta os problemas em lugares conhecidos.</p></div>
-        <div class="est"><div class="num">2</div><h3>Consultas</h3><p>SQL com CTE e funções de janela, ou Python, monta os números de cada painel a partir das tabelas.</p></div>
-        <div class="est"><div class="num">3</div><h3>Conferência</h3><p>O build cruza fontes diferentes (vendas x DRE, SQL x Python, página x consulta) e para se um centavo não bater.</p></div>
-        <div class="est"><div class="num">4</div><h3>Página testada</h3><p>Uma página só, com filtros, dicas e tour. Antes de publicar: print em 4 larguras, do monitor ao celular, e no tema escuro.</p></div>
-      </div>
-      <p class="legenda"><span>→ ordem das etapas</span><span>Larguras testadas: 1866, 1550, 1180 e 390 px</span></p>
-      <p class="fonte">Fonte: <code>gerador/gerar_base.py</code>, <code>casos/*/build.py</code> e o teste visual usado em todos os casos.</p>
-    </div>
-  </section>
-
-  <section class="band sec tn-sec" id="base">
-    <div class="wrap">
-      <h2>A base</h2>
-      <div class="mostrando" id="m-base"></div>
-      <div class="base">
-        <div>
-          <ul id="base-fatos"></ul>
-          <p style="margin-top:14px">Por que fictícia: os dados do meu trabalho no varejo são sigilosos. Aqui a empresa, as pessoas e os valores são inventados, mas o comportamento segue o de uma rede de verdade: coleções, liquidação, Black Friday, loja nova, troca de gerente.</p>
-        </div>
-        <div class="scroll"><table class="t" id="tabelas"></table></div>
-      </div>
-      <p class="legenda"><span><code>dim_</code>: cadastro (dimensão)</span><span><code>fato_</code>: movimento (fato)</span><span>Linhas: quantidade de registros com o seed padrão</span></p>
-      <p class="fonte">Fonte: <code>dados/eventos_plantados.json</code> e o README da base. O mesmo seed reproduz a base centavo por centavo.</p>
-    </div>
-  </section>
-
-  <section class="band sec tn-sec" id="ferramentas">
-    <div class="wrap">
-      <h2>Ferramentas usadas</h2>
-      <div class="mostrando" id="m-ferr"></div>
-      <div class="ferr" id="ferr"></div>
-      <p class="legenda"><span>Casos: onde cada ferramenta aparece</span></p>
-      <p class="fonte">Fonte: código dos casos e do gerador.</p>
-    </div>
-  </section>
 </main>
 
 <footer class="band">
-  <div class="wrap"><b>Bruno Joaquim</b><br>Finanças, controladoria e BI · <a id="rodape-linkedin" href="#contato">LinkedIn</a>. Os dados dos casos são fictícios: a Arvoredo Moda não existe e nenhum número vem de empresa real. A série de estudos usa dados públicos, sem nome nem CPF de pessoa.<span id="codigo"></span></div>
+  <div class="wrap"><b>Bruno Joaquim</b><br>Finanças, controladoria e BI · <a id="rodape-linkedin" href="#contato">LinkedIn</a>. Os dados dos casos são fictícios: a Arvoredo Moda não existe e nenhum número vem de empresa real. O caso 07 e a <a id="rodape-serie" href="serie/index.html">série de estudos</a> usam dados públicos, sem nome nem CPF de pessoa.<span id="codigo"></span></div>
 </footer>
 
 <script>
@@ -350,34 +368,73 @@ const Dica = (() => {
   return {registrar: (tipo, f) => { fab[tipo] = f; }, mini, tabela, fechar};
 })();
 
-const D = {"empresa":"Arvoredo Moda","seed":2026,"periodo":["2025-01-01","2026-12-31"],"linhas":{"dim_loja":10,"dim_vendedor":130,"dim_produto":142,"dim_calendario":730,"dim_conta":15,"fato_venda":271679,"fato_devolucao":7892,"fato_meta":1099,"fato_folha":1099,"fato_entrada_estoque":6499,"fato_transferencia":178,"fato_estoque_mensal":9271,"fato_saida_outlet":912,"fato_lancamento":3512,"dim_fornecedor":65,"fato_conta_pagar":4413},"eventos":[{"id":"E1","titulo":"Loja nova em Piracicaba","o_que":"A L10 abriu em jul/2025. Até jun/2026 não tem mês do ano anterior para comparar."},{"id":"E2","titulo":"Reforma da loja Campinas Centro","o_que":"Loja fechada por duas semanas para reforma, com o custo lançado em Manutenção e reformas."},{"id":"E3","titulo":"Saída da gerente em Sorocaba","o_que":"A gerente saiu no fim de mai/2026 e a substituta só chegou em 20/07. O movimento da loja caiu nesses meses e só começou a voltar em ago."},{"id":"E4","titulo":"Desconto acima da política em Campinas Shopping","o_que":"Um vendedor deu de 15% a 25% de desconto em parte das vendas, fora de liquidação e de Black Friday. A política permite no máximo 10%."},{"id":"E5","titulo":"Aluguel lançado em dobro em Santos","o_que":"O boleto de aluguel de mai/2026 foi lançado duas vezes, com o mesmo documento, em datas diferentes."},{"id":"E6","titulo":"Peça mais desejada comprada de menos","o_que":"A compra do SKU mais procurado da coleção cobriu menos da metade da demanda. O CD esgotou cedo e nenhuma loja tinha sobra para transferir."},{"id":"E7","titulo":"Peça de pouca saída comprada demais","o_que":"O SKU de menor procura da coleção foi comprado em mais que o dobro do necessário. Menos da metade vendeu e a sobra foi para o outlet no fim da coleção."},{"id":"E8","titulo":"Jeans vende tamanhos maiores que a grade de compra","o_que":"A rede compra todas as categorias com a mesma grade padrão (P 20%, M 35%, G 30%, GG 15%). O jeans vende muito mais G e GG do que isso."}],"casos":[{"n":"01","pasta":"01-dre","titulo":"DRE comparativo","area":"fin","problema":"A diretoria comparava a DRE de um ano com o outro somando todas as lojas: a loja nova inflava o crescimento e erro de lançamento só aparecia no fechamento.","construi":"Comparativo 2026 x 2025 na horizontal (R$ e %) e na vertical (peso no faturamento), só com lojas comparáveis mês a mês, e regras que apontam documento repetido e custo fora do padrão até o lançamento.","conferencia":"A receita da DRE bate com as vendas em cada loja e mês, ao centavo; os testes do gerador fecham devoluções, custo e folha.","ferramentas":["Python","JavaScript","HTML e CSS"]},{"n":"02","pasta":"02-vendas-metas","titulo":"Vendas e metas","area":"com","problema":"A meta era cobrada no fim do mês, por loja, numa planilha. Não se via quem puxava ou segurava a loja, nem desconto fora da política.","construi":"Painel comercial com venda, meta, equipe e calendário diário; ranking por ticket, peças por atendimento e desconto; alertas de desconto fora da política, loja sem gerente e meta muito abaixo.","conferencia":"A venda de cada vendedor soma a venda da loja, e a meta da loja é a soma das metas da equipe.","ferramentas":["Python","JavaScript","HTML e CSS"]},{"n":"03","pasta":"03-estoque","titulo":"Estoque e transferências","area":"est","problema":"O estoque só aparecia como número de fim de mês por loja: não se via a peça mais procurada acabando na rede, nem quanto de cada compra ia para o outlet.","construi":"Saldo de cada loja e produto dia a dia, reconstruído dos movimentos: cobertura, sell-through, dias de ruptura, venda perdida e sugestão de transferência de onde sobra para onde falta.","conferencia":"O saldo reconstruído bate com o fechamento mensal em 32.832 combinações de loja, produto e mês.","ferramentas":["Python","JavaScript","HTML e CSS"]},{"n":"04","pasta":"04-compras","titulo":"Plano de compras por categoria e grade","area":"est","problema":"A compra da coleção seguinte repetia o volume da anterior, com a mesma grade para todas as categorias. Venda que não aconteceu por falta de estoque não deixava registro.","construi":"Plano de compras (OTB) que parte da demanda real: venda mais venda perdida por ruptura, sobra do outlet para calibrar, e a curva de tamanhos de cada categoria no lugar da grade única.","conferencia":"A ruptura em SQL bate com a do caso 03 em 494 pares, e o plano calculado na página bate com a consulta SQL ao centavo.","ferramentas":["SQL","Python","JavaScript","HTML e CSS"]},{"n":"05","pasta":"05-release","titulo":"Release de resultados","area":"fin","problema":"Toda empresa listada publica um release a cada trimestre, num formato que o mercado conhece. Montar esse documento costuma levar dias de planilha.","construi":"O release trimestral gerado da base, no formato de Inditex, H&M, Gap, Uniqlo, Renner e C&A: manchete e mensagem escritas a partir dos números, ponte de margem e EBITDA ajustado.","conferencia":"A receita bate com a DRE em 234 combinações de loja e mês, e a manchete da página bate com a consulta SQL em todos os trimestres.","ferramentas":["SQL","Python","JavaScript","HTML e CSS"]},{"n":"06","pasta":"06-powerbi","titulo":"DRE em Power BI","area":"fin","problema":"Vaga de analista financeiro e de controladoria pede Power BI pelo nome. Faltava o mesmo trabalho da DRE na ferramenta do dia a dia.","construi":"Projeto Power BI em formato PBIP: Power Query lendo os CSVs, modelo estrela, 27 medidas DAX (DRE, ano anterior, EBITDA ajustado, vendas mesmas lojas) e relatório em 3 páginas.","conferencia":"Os arquivos do relatório passam nos esquemas oficiais da Microsoft, e os números esperados saem de SQL e batem com o release do caso 05.","ferramentas":["Power BI","DAX","Power Query","SQL","Python"]},{"n":"07","pasta":"07-orcamento-pessoal","titulo":"Orçamento de pessoal","area":"fin","problema":"Vaga de orçamento de P&O pede previsto, comprometido, realizado e projetado, com quadro de pessoal. Aqui com dado público e real: o orçamento de pessoal da UFMT, da UFMS e da UFG de 2020 a 2026.","construi":"Execução mês a mês, projeção do fim do ano testada nos anos que já fecharam, quadro e aposentadorias, custo por servidor nas 66 federais e, na Arvoredo, o mesmo orçamento numa empresa com CLT: turnover, encargos e orçado x realizado.","conferencia":"A projeção e o custo das 66 universidades foram refeitos só com fórmulas no Excel e batem ao centavo; a DRE da Arvoredo bate com a folha em cada loja e mês.","ferramentas":["Power BI","DAX","Power Query","Excel","Python"]}],"repo":"https://github.com/Bruno03j/portfolio","site":"https://bruno03j.github.io/portfolio/","contato":{"linkedin":"https://www.linkedin.com/in/bruno03joaquim/","email":null,"curriculo":null},"pares":[{"caso":"01","ev":"E1","txt":"A rede entra só com lojas comparáveis mês a mês: a L10 fica fora até ter o mesmo mês do ano anterior."},{"caso":"01","ev":"E2","txt":"O custo da reforma da L04 em mar/26 aparece como lançamento fora do padrão na DRE."},{"caso":"01","ev":"E3","txt":"O mapa loja × mês mostra a L06 abaixo da rede de jun a ago/26; o tour cruza com a saída da gerente."},{"caso":"01","ev":"E5","txt":"A regra de documento repetido acha o BOL-002411 lançado duas vezes na ocupação da L07."},{"caso":"02","ev":"E2","txt":"O calendário diário mostra a L04 sem venda por 14 dias em mar/26."},{"caso":"02","ev":"E3","txt":"O alerta de loja sem gerente aparece na L06 entre a saída da gerente e a chegada da substituta."},{"caso":"02","ev":"E4","txt":"O ranking e o alerta de desconto apontam o vendedor V037 da L03, acima dos 10% da política."},{"caso":"03","ev":"E6","txt":"O OI26-012 fica sem estoque na maior parte da rede, com venda perdida estimada."},{"caso":"03","ev":"E7","txt":"O PV25-018 tem o pior sell-through e manda 783 peças para o outlet."},{"caso":"04","ev":"E6","txt":"A venda perdida por ruptura entra na demanda, e o plano compra mais do que repetir a coleção."},{"caso":"04","ev":"E7","txt":"A sobra que foi para o outlet calibra quanto comprar a mais em cada categoria."},{"caso":"04","ev":"E8","txt":"A curva de tamanhos do Jeans pede 64,9% de G e GG, contra 45% da grade padrão."},{"caso":"05","ev":"E1","txt":"As vendas mesmas lojas separam o crescimento da L10 do crescimento da rede."},{"caso":"05","ev":"E2","txt":"A reforma da L04 sai do EBITDA ajustado do 1T26 como item não recorrente."},{"caso":"05","ev":"E5","txt":"O aluguel em dobro da L07 sai do EBITDA ajustado do 2T26."},{"caso":"06","ev":"E1","txt":"A medida de vendas mesmas lojas só conta a L10 um ano depois da abertura."},{"caso":"06","ev":"E2","txt":"O Power Query marca a reforma da L04 como não recorrente, e a medida tira do EBITDA ajustado."},{"caso":"06","ev":"E5","txt":"O Power Query numera as vezes que cada documento aparece: o BOL-002411 da L07 sai do ajustado."}]};
+const D = {"serie":{"n":2,"titulo":"Prejuízo e o prazo do balanço","resumo":"5.467 balanços anuais da CVM, de 2016 a 2025. Quem teve prejuízo entregou depois do prazo legal 3,4 vezes mais, em todos os 10 anos; um estudo da RAE de 2020 se repetiu.","link":"serie/02-balanco-atrasado/index.html","img":"serie/02-balanco-atrasado/img/capa.jpg"},"experiencia":[{"per":"07/2025 – atual","tit":"Rede de lojas de moda (MT) · Analista administrativo","txt":"DRE das lojas próprias e das franquias, conferência dos lançamentos contra o plano de contas, metas por vendedor e por dia, comissão e folha, painéis para a diretoria e rotinas automáticas que buscam os dados do ERP por API."},{"per":"03/2024 – 07/2025","tit":"Ademicon, Disbrava Ford e Moto G","txt":"Relatórios financeiros e acompanhamento de margens, compras e controle de estoque, vendas e financiamento."},{"per":"09/2022 – 11/2023","tit":"Agro Amazônia · Analista de marketing (geração de demanda)","txt":"Metas e produtividade dos vendedores do projeto e apresentação dos resultados aos fornecedores parceiros."},{"per":"04/2016 – 09/2022","tit":"Agro Amazônia · De menor aprendiz a analista de controladoria","txt":"Conciliação e análise de balancetes, lançamentos fiscais, fechamentos contábeis, relatórios financeiros para a diretoria e apoio a auditorias interna e externa."}],"empresa":"Arvoredo Moda","seed":2026,"periodo":["2025-01-01","2026-12-31"],"linhas":{"dim_loja":10,"dim_vendedor":130,"dim_produto":142,"dim_calendario":730,"dim_conta":15,"fato_venda":271679,"fato_devolucao":7892,"fato_meta":1099,"fato_folha":1099,"fato_entrada_estoque":6499,"fato_transferencia":178,"fato_estoque_mensal":9271,"fato_saida_outlet":912,"fato_lancamento":3512,"dim_fornecedor":65,"fato_conta_pagar":4413},"eventos":[{"id":"E1","titulo":"Loja nova em Piracicaba","o_que":"A L10 abriu em jul/2025. Até jun/2026 não tem mês do ano anterior para comparar."},{"id":"E2","titulo":"Reforma da loja Campinas Centro","o_que":"Loja fechada por duas semanas para reforma, com o custo lançado em Manutenção e reformas."},{"id":"E3","titulo":"Saída da gerente em Sorocaba","o_que":"A gerente saiu no fim de mai/2026 e a substituta só chegou em 20/07. O movimento da loja caiu nesses meses e só começou a voltar em ago."},{"id":"E4","titulo":"Desconto acima da política em Campinas Shopping","o_que":"Um vendedor deu de 15% a 25% de desconto em parte das vendas, fora de liquidação e de Black Friday. A política permite no máximo 10%."},{"id":"E5","titulo":"Aluguel lançado em dobro em Santos","o_que":"O boleto de aluguel de mai/2026 foi lançado duas vezes, com o mesmo documento, em datas diferentes."},{"id":"E6","titulo":"Peça mais desejada comprada de menos","o_que":"A compra do SKU mais procurado da coleção cobriu menos da metade da demanda. O CD esgotou cedo e nenhuma loja tinha sobra para transferir."},{"id":"E7","titulo":"Peça de pouca saída comprada demais","o_que":"O SKU de menor procura da coleção foi comprado em mais que o dobro do necessário. Menos da metade vendeu e a sobra foi para o outlet no fim da coleção."},{"id":"E8","titulo":"Jeans vende tamanhos maiores que a grade de compra","o_que":"A rede compra todas as categorias com a mesma grade padrão (P 20%, M 35%, G 30%, GG 15%). O jeans vende muito mais G e GG do que isso."}],"casos":[{"n":"01","pasta":"01-dre","titulo":"DRE comparativo","area":"fin","problema":"A diretoria comparava a DRE de um ano com o outro somando todas as lojas: a loja nova inflava o crescimento e erro de lançamento só aparecia no fechamento.","construi":"Comparativo 2026 x 2025 na horizontal (R$ e %) e na vertical (peso no faturamento), só com lojas comparáveis mês a mês, e regras que apontam documento repetido e custo fora do padrão até o lançamento.","conferencia":"A receita da DRE bate com as vendas em cada loja e mês, ao centavo; os testes do gerador fecham devoluções, custo e folha.","resumo":"DRE 2026 x 2025 só com lojas comparáveis, com alerta de lançamento repetido ou fora do padrão.","conf_curta":"A receita da DRE bate com as vendas em cada loja e mês, ao centavo.","ferramentas":["Python","JavaScript","HTML e CSS"]},{"n":"02","pasta":"02-vendas-metas","titulo":"Vendas e metas","area":"com","problema":"A meta era cobrada no fim do mês, por loja, numa planilha. Não se via quem puxava ou segurava a loja, nem desconto fora da política.","construi":"Painel comercial com venda, meta, equipe e calendário diário; ranking por ticket, peças por atendimento e desconto; alertas de desconto fora da política, loja sem gerente e meta muito abaixo.","conferencia":"A venda de cada vendedor soma a venda da loja, e a meta da loja é a soma das metas da equipe.","resumo":"Meta por vendedor e por dia, ranking da equipe e alerta de desconto fora da política.","conf_curta":"A venda dos vendedores soma a da loja, e a meta da loja soma a da equipe.","ferramentas":["Python","JavaScript","HTML e CSS"]},{"n":"03","pasta":"03-estoque","titulo":"Estoque e transferências","area":"est","problema":"O estoque só aparecia como número de fim de mês por loja: não se via a peça mais procurada acabando na rede, nem quanto de cada compra ia para o outlet.","construi":"Saldo de cada loja e produto dia a dia, reconstruído dos movimentos: cobertura, sell-through, dias de ruptura, venda perdida e sugestão de transferência de onde sobra para onde falta.","conferencia":"O saldo reconstruído bate com o fechamento mensal em 32.832 combinações de loja, produto e mês.","resumo":"Saldo diário por loja e produto, ruptura, venda perdida e sugestão de transferência.","conf_curta":"O saldo reconstruído bate com o fechamento em 32.832 combinações.","ferramentas":["Python","JavaScript","HTML e CSS"]},{"n":"04","pasta":"04-compras","titulo":"Plano de compras por categoria e grade","area":"est","problema":"A compra da coleção seguinte repetia o volume da anterior, com a mesma grade para todas as categorias. Venda que não aconteceu por falta de estoque não deixava registro.","construi":"Plano de compras (OTB) que parte da demanda real: venda mais venda perdida por ruptura, sobra do outlet para calibrar, e a curva de tamanhos de cada categoria no lugar da grade única.","conferencia":"A ruptura em SQL bate com a do caso 03 em 494 pares, e o plano calculado na página bate com a consulta SQL ao centavo.","resumo":"Plano de compras (OTB) pela demanda real, com a curva de tamanhos de cada categoria.","conf_curta":"O plano da página bate com a consulta SQL ao centavo.","ferramentas":["SQL","Python","JavaScript","HTML e CSS"]},{"n":"05","pasta":"05-release","titulo":"Release de resultados","area":"fin","problema":"Toda empresa listada publica um release a cada trimestre, num formato que o mercado conhece. Montar esse documento costuma levar dias de planilha.","construi":"O release trimestral gerado da base, no formato de Inditex, H&M, Gap, Uniqlo, Renner e C&A: manchete e mensagem escritas a partir dos números, ponte de margem e EBITDA ajustado.","conferencia":"A receita bate com a DRE em 234 combinações de loja e mês, e a manchete da página bate com a consulta SQL em todos os trimestres.","resumo":"Release trimestral no formato das varejistas listadas, com ponte de margem e EBITDA ajustado.","conf_curta":"A manchete bate com a consulta SQL em todos os trimestres.","ferramentas":["SQL","Python","JavaScript","HTML e CSS"]},{"n":"06","pasta":"06-powerbi","titulo":"DRE em Power BI","area":"fin","problema":"Vaga de analista financeiro e de controladoria pede Power BI pelo nome. Faltava o mesmo trabalho da DRE na ferramenta do dia a dia.","construi":"Projeto Power BI em formato PBIP: Power Query lendo os CSVs, modelo estrela, 27 medidas DAX (DRE, ano anterior, EBITDA ajustado, vendas mesmas lojas) e relatório em 3 páginas.","conferencia":"Os arquivos do relatório passam nos esquemas oficiais da Microsoft, e os números esperados saem de SQL e batem com o release do caso 05.","resumo":"A DRE em Power BI: Power Query, modelo estrela e 27 medidas DAX, em projeto PBIP.","conf_curta":"Os números do relatório saem de SQL e batem com o release do caso 05.","ferramentas":["Power BI","DAX","Power Query","SQL","Python"]},{"n":"07","pasta":"07-orcamento-pessoal","titulo":"Orçamento de pessoal","area":"fin","problema":"Vaga de orçamento de P&O pede previsto, comprometido, realizado e projetado, com quadro de pessoal. Aqui com dado público e real: o orçamento de pessoal da UFMT, da UFMS e da UFG de 2020 a 2026.","construi":"Execução mês a mês, projeção do fim do ano testada nos anos que já fecharam, quadro e aposentadorias, custo por servidor nas 66 federais e, na Arvoredo, o mesmo orçamento numa empresa com CLT: turnover, encargos e orçado x realizado.","conferencia":"A projeção e o custo das 66 universidades foram refeitos só com fórmulas no Excel e batem ao centavo; a DRE da Arvoredo bate com a folha em cada loja e mês.","resumo":"Previsto, comprometido, realizado e projetado da folha da UFMT, da UFMS e da UFG, com projeção testada nos anos já fechados.","conf_curta":"Projeção e custo das 66 federais refeitos no Excel só com fórmulas: batem ao centavo.","ferramentas":["Power BI","DAX","Power Query","Excel","Python"]}],"repo":"https://github.com/Bruno03j/portfolio","site":"https://bruno03j.github.io/portfolio/","contato":{"linkedin":"https://www.linkedin.com/in/bruno03joaquim/","email":null,"curriculo":"curriculo-bruno-joaquim.pdf"},"pares":[{"caso":"01","ev":"E1","txt":"A rede entra só com lojas comparáveis mês a mês: a L10 fica fora até ter o mesmo mês do ano anterior."},{"caso":"01","ev":"E2","txt":"O custo da reforma da L04 em mar/26 aparece como lançamento fora do padrão na DRE."},{"caso":"01","ev":"E3","txt":"O mapa loja × mês mostra a L06 abaixo da rede de jun a ago/26; o tour cruza com a saída da gerente."},{"caso":"01","ev":"E5","txt":"A regra de documento repetido acha o BOL-002411 lançado duas vezes na ocupação da L07."},{"caso":"02","ev":"E2","txt":"O calendário diário mostra a L04 sem venda por 14 dias em mar/26."},{"caso":"02","ev":"E3","txt":"O alerta de loja sem gerente aparece na L06 entre a saída da gerente e a chegada da substituta."},{"caso":"02","ev":"E4","txt":"O ranking e o alerta de desconto apontam o vendedor V037 da L03, acima dos 10% da política."},{"caso":"03","ev":"E6","txt":"O OI26-012 fica sem estoque na maior parte da rede, com venda perdida estimada."},{"caso":"03","ev":"E7","txt":"O PV25-018 tem o pior sell-through e manda 783 peças para o outlet."},{"caso":"04","ev":"E6","txt":"A venda perdida por ruptura entra na demanda, e o plano compra mais do que repetir a coleção."},{"caso":"04","ev":"E7","txt":"A sobra que foi para o outlet calibra quanto comprar a mais em cada categoria."},{"caso":"04","ev":"E8","txt":"A curva de tamanhos do Jeans pede 64,9% de G e GG, contra 45% da grade padrão."},{"caso":"05","ev":"E1","txt":"As vendas mesmas lojas separam o crescimento da L10 do crescimento da rede."},{"caso":"05","ev":"E2","txt":"A reforma da L04 sai do EBITDA ajustado do 1T26 como item não recorrente."},{"caso":"05","ev":"E5","txt":"O aluguel em dobro da L07 sai do EBITDA ajustado do 2T26."},{"caso":"06","ev":"E1","txt":"A medida de vendas mesmas lojas só conta a L10 um ano depois da abertura."},{"caso":"06","ev":"E2","txt":"O Power Query marca a reforma da L04 como não recorrente, e a medida tira do EBITDA ajustado."},{"caso":"06","ev":"E5","txt":"O Power Query numera as vezes que cada documento aparece: o BOL-002411 da L07 sai do ajustado."}]};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt0 = new Intl.NumberFormat('pt-BR');
 const AREAS = [['todos', 'Todos os casos', () => true], ['fin', 'Financeiro', c => c.area === 'fin'], ['com', 'Comercial', c => c.area === 'com'], ['est', 'Estoque e compras', c => c.area === 'est'], ['sql', 'Com SQL', c => c.ferramentas.includes('SQL')], ['pbi', 'Com Power BI', c => c.ferramentas.includes('Power BI')]];
 const NOME_AREA = {fin: 'Financeiro', com: 'Comercial', est: 'Estoque e compras'};
-const ORDEM = ['01', '06', '05', '02', '03', '04'];  // financeiro primeiro: DRE, Power BI e release
+const ORDEM = ['07', '01', '06', '05', '02', '03', '04'];  // financeiro primeiro, o mais recente no topo
+const DESTAQUE = ['06', '01'];  // + o episódio mais recente da série
 const CURTO = {'01': 'DRE', '02': 'Vendas', '03': 'Estoque', '04': 'Compras', '05': 'Release', '06': 'Power BI', '07': 'Pessoal'};
+const ARTIF = D.links === 'artifact';
 // no site, os casos ficam ao lado da página; no artifact, cada caso é um artifact próprio
-const url = c => D.links === 'artifact' ? c.artifact : `casos/${c.pasta}/index.html`;
+const url = c => ARTIF ? c.artifact : `casos/${c.pasta}/index.html`;
+const noSite = p => ARTIF ? D.site + p : p;
+const img = c => (D.miniaturas || {})[c.n] || `img/caso-${c.n}.jpg`;
 const par = (n, ev) => D.pares.find(p => p.caso === n && p.ev === ev);
 const EV = Object.fromEntries(D.eventos.map(e => [e.id, e]));
 const TITULO_CURTO = {E1: 'Loja nova', E2: 'Reforma de loja', E3: 'Loja sem gerente', E4: 'Desconto fora da política', E5: 'Aluguel lançado em dobro', E6: 'Peça campeã comprada de menos', E7: 'Peça parada comprada demais', E8: 'Grade de tamanhos errada'};
+const caso = n => D.casos.find(c => c.n === n);
 
 let S = {f: 'todos'};
 try { const h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith('{')) S = {...S, ...JSON.parse(h)}; } catch (e) {}
 if (!AREAS.some(a => a[0] === S.f)) S.f = 'todos';
 
+// caso mais recente, na faixa de abertura (não muda com o filtro)
+const c7 = caso('07');
+$('recente').innerHTML = `<div class="olho">Caso mais recente · dado público</div>
+  <a class="mini" href="${url(c7)}" aria-label="Abrir o caso 07"><img src="${img(c7)}" alt="Primeira tela do caso 07, ${esc(c7.titulo)}" width="1280" height="800"></a>
+  <h3>Caso 07 · ${esc(c7.titulo)}</h3><p>${esc(c7.resumo)}</p>
+  <span class="okb">✔ ${esc(c7.conf_curta)}</span>
+  <a class="abrir" href="${url(c7)}">Abrir o caso 07 →</a>
+  <p class="fonte">Fonte: Raio-X da Administração Pública Federal (SEGES/MGI), retratos mensais.</p>`;
+
+// experiência (empresa atual sem nome)
+$('linha').innerHTML = D.experiencia.map(x => `<li><div class="per">${esc(x.per)}</div><h3>${esc(x.tit)}</h3><p>${esc(x.txt)}</p></li>`).join('');
+$('base-linha').textContent = `Base: ${D.empresa}, 10 lojas, ${fmt0.format(D.linhas.fato_venda)} itens vendidos, seed ${D.seed}`;
+
 function desenhar() {
   const filtro = AREAS.find(a => a[0] === S.f), vis = D.casos.filter(filtro[2]), visN = new Set(vis.map(c => c.n));
   $('chips').innerHTML = AREAS.map(a => `<button type="button" data-f="${a[0]}" aria-pressed="${S.f === a[0]}">${a[1]}</button>`).join('');
-  const most = `Mostrando: ${S.f === 'todos' ? `todos os ${D.casos.length} casos, da DRE ao estoque` : `${filtro[1].toLowerCase()} · ${vis.length} de ${D.casos.length} casos`}`;
-  $('m-sobre').textContent = 'Mostrando: experiência profissional e contato (vale para todos os casos)';
-  ['m-casos', 'm-metodo', 'm-base', 'm-ferr'].forEach(id => { $(id).textContent = id === 'm-casos' ? most : `${most} · o que vale para todos eles`; });
+  const most = `Mostrando: ${S.f === 'todos' ? `todos os ${D.casos.length} casos` : `${filtro[1].toLowerCase()} · ${vis.length} de ${D.casos.length} casos`}`;
+  $('m-casos').textContent = most;
+  $('m-dest').textContent = `${most} · 2 casos e o último episódio da série (a série não entra no filtro)`;
+  $('m-metodo').textContent = `${most} · a matriz apaga o que ficou fora do filtro`;
+  $('m-exp').textContent = 'Mostrando: experiência profissional (o filtro de casos não se aplica)';
+  $('m-contato').textContent = 'Mostrando: contato (o filtro de casos não se aplica)';
+
+  // destaques
+  const ep = D.serie;
+  $('dest').innerHTML = DESTAQUE.map(caso).map(c => `<article class="${visN.has(c.n) ? '' : 'apagado'}">
+      <a class="mini" href="${url(c)}" aria-label="Abrir o caso ${c.n}"><img src="${img(c)}" alt="Primeira tela do caso ${c.n}, ${esc(c.titulo)}" loading="lazy" width="1280" height="800"></a>
+      <div class="rot">Caso ${c.n} · ${NOME_AREA[c.area]}</div><h3>${esc(c.titulo)}</h3><p>${esc(c.resumo)}</p>
+      <p class="conf">✔ <span>${esc(c.conf_curta)}</span></p><a class="abrir" href="${url(c)}">Abrir o caso ${c.n} →</a></article>`).join('')
+    + `<article><a class="mini ep" href="${noSite(ep.link)}" aria-label="Abrir o episódio ${ep.n}"><img src="${noSite(ep.img)}" alt="Capa do carrossel do episódio ${ep.n}" loading="lazy" width="1200" height="628"></a>
+      <div class="rot">Série Do artigo à planilha · episódio ${ep.n}</div><h3>${esc(ep.titulo)}</h3><p>${esc(ep.resumo)}</p>
+      <p class="conf">✔ <span>Mesma conta refeita no Excel só com fórmulas.</span></p><a class="abrir" href="${noSite(ep.link)}">Abrir o episódio ${ep.n} →</a></article>`;
+
+  // tabela curta dos casos
+  $('tab-casos').innerHTML = '<thead><tr><th>Caso</th><th>O que mostra</th><th>Conferência</th><th>Ferramentas</th></tr></thead><tbody>' +
+    [...vis].sort((a, b) => ORDEM.indexOf(a.n) - ORDEM.indexOf(b.n)).map(c => `<tr>
+      <td><span class="n">${c.n}</span><a class="tit" href="${url(c)}">${esc(c.titulo)} →</a><span class="ar">${NOME_AREA[c.area]}</span></td>
+      <td data-l="O que mostra">${esc(c.resumo)}</td>
+      <td data-l="Conferência" class="conf">✔ <span>${esc(c.conf_curta)}</span></td>
+      <td data-l="Ferramentas"><ul>${c.ferramentas.map(f => `<li>${esc(f)}</li>`).join('')}</ul></td></tr>`).join('') + '</tbody>';
 
   // matriz problema × caso
   const ap = n => visN.has(n) ? '' : ' apagado';
-  const casosM = D.casos.filter(c => D.pares.some(p => p.caso === c.n));  // caso sem problema plantado (ex.: dado público) fica fora da matriz
+  const casosM = D.casos.filter(c => D.pares.some(p => p.caso === c.n));  // caso sem problema plantado (dado público) fica fora da matriz
   let h = '<thead><tr><th>Problema plantado</th>' + casosM.map(c => `<th class="${ap(c.n).trim()}"><a href="${url(c)}" title="Abrir o caso ${c.n}"><b>${c.n}</b><span>${CURTO[c.n]}</span></a></th>`).join('') + '</tr></thead><tbody>';
   for (const e of D.eventos) {
     const achado = D.casos.some(c => visN.has(c.n) && par(c.n, e.id));
@@ -387,78 +444,39 @@ function desenhar() {
   }
   h += '</tbody><tfoot><tr><td>Achados por caso</td>' + casosM.map(c => `<td class="${ap(c.n).trim()}">${D.pares.filter(p => p.caso === c.n).length}</td>`).join('') + '</tr></tfoot>';
   $('matriz').innerHTML = h;
-
-  // casos
-  $('lista').innerHTML = [...vis].sort((a, b) => ORDEM.indexOf(a.n) - ORDEM.indexOf(b.n)).map(c => {
-    const evs = D.pares.filter(p => p.caso === c.n);
-    return `<article class="caso"><a class="mini" href="${url(c)}" aria-label="Abrir o caso ${c.n}"><img src="${(D.miniaturas || {})[c.n] || `img/caso-${c.n}.jpg`}" alt="Primeiro quadro do caso ${c.n}, ${esc(c.titulo)}" loading="lazy" width="1280" height="800"></a>
-      <div><div class="rot">Caso ${c.n} · ${NOME_AREA[c.area]}</div><h3>${esc(c.titulo)}</h3>
-      <p><b>Problema.</b> ${esc(c.problema)}</p><p><b>O que construí.</b> ${esc(c.construi)}</p>
-      <p class="conf">✔ <span>${esc(c.conferencia)}</span></p>
-      <ul class="tags">${evs.map(p => `<li><button type="button" class="ev" data-dica="par" data-c="${c.n}" data-e="${p.ev}" aria-expanded="false">${p.ev} ${esc(TITULO_CURTO[p.ev])}</button></li>`).join('')}${c.ferramentas.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-      <p class="como" hidden></p>
-      <a class="abrir" href="${url(c)}">Abrir o caso ${c.n} →</a></div></article>`;
-  }).join('');
-
-  // ferramentas
-  const onde = f => D.casos.filter(c => c.ferramentas.includes(f) && visN.has(c.n)).map(c => c.n);
-  const FERR = [
-    ['SQL', 'SQLite com CTE, funções de janela (ROW_NUMBER, SUM OVER) e conferência contra o Python.', onde('SQL')],
-    ['Python', 'Gerador da base só com a biblioteca padrão, 26 testes unitários e os builds que conferem cada número.', onde('Python')],
-    ['JavaScript', 'Páginas sem biblioteca: filtros que valem para todos os blocos, dicas ao passar o mouse, tour e estado no link.', onde('JavaScript')],
-    ['Power BI e Excel', 'Ferramentas do meu dia a dia. No caso 06: Power Query, modelo estrela e 27 medidas DAX, em projeto PBIP versionado no Git.', onde('Power BI')]
-  ];
-  $('ferr').innerHTML = FERR.map(([t, d, cs]) => `<div><h3>${t}</h3><p>${esc(d)}</p><p style="margin-top:8px;font-weight:700">${cs === null ? 'Base inteira' : cs.length ? 'Casos ' + cs.join(', ') : 'Nenhum caso nesta área'}</p></div>`).join('');
-  if (D.links === 'artifact') document.querySelectorAll('a[href^="https://"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+  if (ARTIF) document.querySelectorAll('main a[href^="https://"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
   try { history.replaceState(null, '', S.f === 'todos' ? location.pathname : '#' + encodeURIComponent(JSON.stringify(S))); } catch (e) {}
 }
 
-// base: fatos fixos e tabelas
-const [ini, fim] = D.periodo, dataBR = s => s.split('-').reverse().join('/');
-$('base-fatos').innerHTML = [
-  `<b>${esc(D.empresa)}</b>: 10 lojas no estado de SP, 7 em shopping e 3 de rua; uma delas abre no meio do período.`,
-  `Período de ${dataBR(ini)} a ${dataBR(fim)}, com ${fmt0.format(D.linhas.fato_venda)} itens vendidos.`,
-  'Duas coleções por ano, liquidação no último mês de cada uma e Black Friday; básicos o ano todo.',
-  'Política de desconto de até 10%, fora de liquidação e Black Friday.',
-  `Seed ${D.seed}: a mesma base sai igual em qualquer máquina.`
-].map(x => `<li>${x}</li>`).join('');
-$('tabelas').innerHTML = '<thead><tr><th>Tabela</th><th>Linhas</th></tr></thead><tbody>' +
-  Object.entries(D.linhas).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([t, n]) => `<tr><td><code>${esc(t)}</code></td><td>${fmt0.format(n)}</td></tr>`).join('') + '</tbody>';
-
 Dica.registrar('par', d => {
-  const e = EV[d.e], p = par(d.c, d.e), c = D.casos.find(x => x.n === d.c);
+  const e = EV[d.e], p = par(d.c, d.e), c = caso(d.c);
   if (!e || !p) return '';
   return `<h4>${e.id} · ${esc(e.titulo)}</h4><div>${esc(e.o_que)}</div><hr><div><b>Como o caso ${c.n} mostra:</b> ${esc(p.txt)}</div>`;
 });
 $('chips').addEventListener('click', ev => { const b = ev.target.closest('button[data-f]'); if (b) { S.f = b.dataset.f; desenhar(); } });
 // toque ou clique: no celular a dica do mouse não abre, então o texto aparece na própria página
-const comoTexto = (n, ev) => { const e = EV[ev], p = par(n, ev); return `<b>${e.id} · ${esc(e.titulo)}.</b> ${esc(p.txt)}`; };
 $('matriz').addEventListener('click', ev => {
   const b = ev.target.closest('button.pt'); if (!b) return;
-  const c = D.casos.find(x => x.n === b.dataset.c);
-  $('detalhe').innerHTML = `${comoTexto(c.n, b.dataset.e)} <a href="${url(c)}"${D.links === 'artifact' ? ' target="_blank" rel="noopener"' : ''}>Abrir o caso ${c.n} →</a>`;
+  const c = caso(b.dataset.c), e = EV[b.dataset.e], p = par(c.n, e.id);
+  $('detalhe').innerHTML = `<b>${e.id} · ${esc(e.titulo)}.</b> ${esc(p.txt)} <a href="${url(c)}"${ARTIF ? ' target="_blank" rel="noopener"' : ''}>Abrir o caso ${c.n} →</a>`;
   document.querySelectorAll('#matriz button.pt[aria-pressed]').forEach(x => x.removeAttribute('aria-pressed'));
   b.setAttribute('aria-pressed', 'true');
-});
-$('lista').addEventListener('click', ev => {
-  const b = ev.target.closest('button.ev'); if (!b) return;
-  const art = b.closest('article'), como = art.querySelector('.como'), aberto = b.getAttribute('aria-expanded') === 'true';
-  art.querySelectorAll('button.ev').forEach(x => x.setAttribute('aria-expanded', 'false'));
-  if (aberto) { como.hidden = true; return; }
-  b.setAttribute('aria-expanded', 'true'); como.innerHTML = comoTexto(b.dataset.c, b.dataset.e); como.hidden = false;
 });
 const C = D.contato || {};
 $('contatos').innerHTML = [
   C.linkedin && `<a class="lk" href="${esc(C.linkedin)}">LinkedIn<span>${esc(C.linkedin.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''))}</span></a>`,
   C.email && `<a class="lk" href="mailto:${esc(C.email)}">E-mail<span>${esc(C.email)}</span></a>`,
-  C.curriculo && `<a class="lk" href="${esc(C.curriculo)}">Currículo em PDF<span>baixar</span></a>`,
+  C.curriculo && `<a class="lk" href="${esc(noSite(C.curriculo))}">Currículo em PDF<span>2 páginas, baixar</span></a>`,
   D.repo && `<a class="lk" href="${esc(D.repo)}">Código no GitHub<span>${esc(D.repo.replace('https://', ''))}</span></a>`
 ].filter(Boolean).join('');
-if (C.linkedin) { $('rodape-linkedin').href = C.linkedin; }
-if (D.links === 'artifact') document.querySelectorAll('#contatos a, #rodape-linkedin').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
-$('comecar').href = url(D.casos.find(c => c.n === '01'));
+if (C.linkedin) $('rodape-linkedin').href = C.linkedin;
+// currículo: sem arquivo, os botões somem
+['menu-cv', 'bt-cv'].forEach(id => { if (C.curriculo) $(id).href = noSite(C.curriculo); else $(id).remove(); });
 // a série só existe no site: no artifact, os links vão para lá
-if (D.links === 'artifact') ['bt-serie', 'abrir-serie'].forEach(id => { $(id).href = D.site + 'serie/'; $(id).target = '_blank'; $(id).rel = 'noopener'; });
+if (ARTIF) {
+  ['menu-serie', 'rodape-serie'].forEach(id => { $(id).href = D.site + 'serie/'; });
+  document.querySelectorAll('a[href^="https://"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+}
 if (D.repo) $('codigo').innerHTML = ` Código, consultas e testes: <a href="${esc(D.repo)}">${esc(D.repo.replace('https://', ''))}</a>.`;
 window.__tnDesenhar = desenhar;
 desenhar();

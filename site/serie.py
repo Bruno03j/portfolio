@@ -367,10 +367,10 @@ def montar(dist, og, repo):
     </div>
   </section>
 </main>
-<footer class="band"><div class="wrap"><b>Bruno Joaquim</b> · finanças, controladoria e BI. <a href="../index.html">Portfólio de BI</a> · <a href="{repo}">Código no GitHub</a>.</div></footer>"""
+<footer class="band"><div class="wrap"><b>Bruno Joaquim</b> · finanças, controladoria e BI. <a href="../index.html">Portfólio</a> · <a href="{repo}">Código no GitHub</a>.</div></footer>"""
     ultimo = eps[-1]
     meta = og(f"Série {NOME} · Bruno Joaquim", "Um estudo acadêmico por semana, testado em dados públicos, com planilha para conferir.",
               f"serie/{ultimo['pasta']}/img/capa.jpg", (1200, 628), "serie/")
-    (raiz / "index.html").write_text(pagina(f"Série {NOME} · Bruno Joaquim", meta, "../index.html", "← Portfólio de BI", corpo),
+    (raiz / "index.html").write_text(pagina(f"Série {NOME} · Bruno Joaquim", meta, "../index.html", "← Portfólio", corpo),
                                      encoding="utf-8")
     return eps

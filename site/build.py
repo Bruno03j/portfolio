@@ -32,7 +32,20 @@ ARTIFACT = AQUI / "artifact" / "index.html"
 REPO = "https://github.com/Bruno03j/portfolio"
 SITE = "https://bruno03j.github.io/portfolio/"
 # contatos mostrados na página (None = não aparece)
-CONTATO = {"linkedin": "https://www.linkedin.com/in/bruno03joaquim/", "email": None, "curriculo": None}
+CURRICULO = "curriculo-bruno-joaquim.pdf"  # versão pública: sem telefone, e-mail, nome do empregador atual nem valores
+CONTATO = {"linkedin": "https://www.linkedin.com/in/bruno03joaquim/", "email": None, "curriculo": CURRICULO}
+
+# linha do tempo da página inicial; o empregador atual fica anônimo (decisão de 08/12/2026)
+EXPERIENCIA = [
+    {"per": "07/2025 – atual", "tit": "Rede de lojas de moda (MT) · Analista administrativo",
+     "txt": "DRE das lojas próprias e das franquias, conferência dos lançamentos contra o plano de contas, metas por vendedor e por dia, comissão e folha, painéis para a diretoria e rotinas automáticas que buscam os dados do ERP por API."},
+    {"per": "03/2024 – 07/2025", "tit": "Ademicon, Disbrava Ford e Moto G",
+     "txt": "Relatórios financeiros e acompanhamento de margens, compras e controle de estoque, vendas e financiamento."},
+    {"per": "09/2022 – 11/2023", "tit": "Agro Amazônia · Analista de marketing (geração de demanda)",
+     "txt": "Metas e produtividade dos vendedores do projeto e apresentação dos resultados aos fornecedores parceiros."},
+    {"per": "04/2016 – 09/2022", "tit": "Agro Amazônia · De menor aprendiz a analista de controladoria",
+     "txt": "Conciliação e análise de balancetes, lançamentos fiscais, fechamentos contábeis, relatórios financeiros para a diretoria e apoio a auditorias interna e externa."},
+]
 
 
 def og(titulo, descricao, imagem, tamanho, caminho):
@@ -42,7 +55,7 @@ def og(titulo, descricao, imagem, tamanho, caminho):
     return ('<meta name="description" content="%s">\n'
             '<meta property="og:type" content="website">\n'
             '<meta property="og:locale" content="pt_BR">\n'
-            '<meta property="og:site_name" content="Portfólio de BI · Bruno Joaquim">\n'
+            '<meta property="og:site_name" content="Bruno Joaquim · finanças, controladoria e BI">\n'
             '<meta property="og:title" content="%s">\n'
             '<meta property="og:description" content="%s">\n'
             '<meta property="og:image" content="%s">\n'
@@ -57,7 +70,8 @@ def og(titulo, descricao, imagem, tamanho, caminho):
 def documento(meta, html, antes_do_corpo=""):
     """Página completa com <head> e <body> explícitos (leitores de prévia de link exigem o <head>).
     Tudo antes do cabeçalho da página (title, meta, fontes, style) vai para o <head>."""
-    i = html.index('<header class="band strip">')
+    # a página inicial abre com o menu fixo; os casos, com a faixa
+    i = min(html.index(m) for m in ('<div class="menu', '<header class="band strip">') if m in html)
     # charset e viewport já vão no topo; as cópias da página (e a meta só do claude.ai) saem
     cabeca = re.sub(r'<meta (charset="utf-8"|name="viewport"[^>]*|name="claude:[^>]*)>\n?', "", html[:i]).strip()
     return ('<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'
@@ -69,36 +83,50 @@ CASOS = [
      "problema": "A diretoria comparava a DRE de um ano com o outro somando todas as lojas: a loja nova inflava o crescimento e erro de lançamento só aparecia no fechamento.",
      "construi": "Comparativo 2026 x 2025 na horizontal (R$ e %) e na vertical (peso no faturamento), só com lojas comparáveis mês a mês, e regras que apontam documento repetido e custo fora do padrão até o lançamento.",
      "conferencia": "A receita da DRE bate com as vendas em cada loja e mês, ao centavo; os testes do gerador fecham devoluções, custo e folha.",
+     "resumo": "DRE 2026 x 2025 só com lojas comparáveis, com alerta de lançamento repetido ou fora do padrão.",
+     "conf_curta": "A receita da DRE bate com as vendas em cada loja e mês, ao centavo.",
      "ferramentas": ["Python", "JavaScript", "HTML e CSS"]},
     {"n": "02", "pasta": "02-vendas-metas", "titulo": "Vendas e metas", "area": "com",
      "problema": "A meta era cobrada no fim do mês, por loja, numa planilha. Não se via quem puxava ou segurava a loja, nem desconto fora da política.",
      "construi": "Painel comercial com venda, meta, equipe e calendário diário; ranking por ticket, peças por atendimento e desconto; alertas de desconto fora da política, loja sem gerente e meta muito abaixo.",
      "conferencia": "A venda de cada vendedor soma a venda da loja, e a meta da loja é a soma das metas da equipe.",
+     "resumo": "Meta por vendedor e por dia, ranking da equipe e alerta de desconto fora da política.",
+     "conf_curta": "A venda dos vendedores soma a da loja, e a meta da loja soma a da equipe.",
      "ferramentas": ["Python", "JavaScript", "HTML e CSS"]},
     {"n": "03", "pasta": "03-estoque", "titulo": "Estoque e transferências", "area": "est",
      "problema": "O estoque só aparecia como número de fim de mês por loja: não se via a peça mais procurada acabando na rede, nem quanto de cada compra ia para o outlet.",
      "construi": "Saldo de cada loja e produto dia a dia, reconstruído dos movimentos: cobertura, sell-through, dias de ruptura, venda perdida e sugestão de transferência de onde sobra para onde falta.",
      "conferencia": "O saldo reconstruído bate com o fechamento mensal em 32.832 combinações de loja, produto e mês.",
+     "resumo": "Saldo diário por loja e produto, ruptura, venda perdida e sugestão de transferência.",
+     "conf_curta": "O saldo reconstruído bate com o fechamento em 32.832 combinações.",
      "ferramentas": ["Python", "JavaScript", "HTML e CSS"]},
     {"n": "04", "pasta": "04-compras", "titulo": "Plano de compras por categoria e grade", "area": "est",
      "problema": "A compra da coleção seguinte repetia o volume da anterior, com a mesma grade para todas as categorias. Venda que não aconteceu por falta de estoque não deixava registro.",
      "construi": "Plano de compras (OTB) que parte da demanda real: venda mais venda perdida por ruptura, sobra do outlet para calibrar, e a curva de tamanhos de cada categoria no lugar da grade única.",
      "conferencia": "A ruptura em SQL bate com a do caso 03 em 494 pares, e o plano calculado na página bate com a consulta SQL ao centavo.",
+     "resumo": "Plano de compras (OTB) pela demanda real, com a curva de tamanhos de cada categoria.",
+     "conf_curta": "O plano da página bate com a consulta SQL ao centavo.",
      "ferramentas": ["SQL", "Python", "JavaScript", "HTML e CSS"]},
     {"n": "05", "pasta": "05-release", "titulo": "Release de resultados", "area": "fin",
      "problema": "Toda empresa listada publica um release a cada trimestre, num formato que o mercado conhece. Montar esse documento costuma levar dias de planilha.",
      "construi": "O release trimestral gerado da base, no formato de Inditex, H&M, Gap, Uniqlo, Renner e C&A: manchete e mensagem escritas a partir dos números, ponte de margem e EBITDA ajustado.",
      "conferencia": "A receita bate com a DRE em 234 combinações de loja e mês, e a manchete da página bate com a consulta SQL em todos os trimestres.",
+     "resumo": "Release trimestral no formato das varejistas listadas, com ponte de margem e EBITDA ajustado.",
+     "conf_curta": "A manchete bate com a consulta SQL em todos os trimestres.",
      "ferramentas": ["SQL", "Python", "JavaScript", "HTML e CSS"]},
     {"n": "06", "pasta": "06-powerbi", "titulo": "DRE em Power BI", "area": "fin",
      "problema": "Vaga de analista financeiro e de controladoria pede Power BI pelo nome. Faltava o mesmo trabalho da DRE na ferramenta do dia a dia.",
      "construi": "Projeto Power BI em formato PBIP: Power Query lendo os CSVs, modelo estrela, 27 medidas DAX (DRE, ano anterior, EBITDA ajustado, vendas mesmas lojas) e relatório em 3 páginas.",
      "conferencia": "Os arquivos do relatório passam nos esquemas oficiais da Microsoft, e os números esperados saem de SQL e batem com o release do caso 05.",
+     "resumo": "A DRE em Power BI: Power Query, modelo estrela e 27 medidas DAX, em projeto PBIP.",
+     "conf_curta": "Os números do relatório saem de SQL e batem com o release do caso 05.",
      "ferramentas": ["Power BI", "DAX", "Power Query", "SQL", "Python"]},
     {"n": "07", "pasta": "07-orcamento-pessoal", "titulo": "Orçamento de pessoal", "area": "fin",
      "problema": "Vaga de orçamento de P&O pede previsto, comprometido, realizado e projetado, com quadro de pessoal. Aqui com dado público e real: o orçamento de pessoal da UFMT, da UFMS e da UFG de 2020 a 2026.",
      "construi": "Execução mês a mês, projeção do fim do ano testada nos anos que já fecharam, quadro e aposentadorias, custo por servidor nas 66 federais e, na Arvoredo, o mesmo orçamento numa empresa com CLT: turnover, encargos e orçado x realizado.",
      "conferencia": "A projeção e o custo das 66 universidades foram refeitos só com fórmulas no Excel e batem ao centavo; a DRE da Arvoredo bate com a folha em cada loja e mês.",
+     "resumo": "Previsto, comprometido, realizado e projetado da folha da UFMT, da UFMS e da UFG, com projeção testada nos anos já fechados.",
+     "conf_curta": "Projeção e custo das 66 federais refeitos no Excel só com fórmulas: batem ao centavo.",
      "ferramentas": ["Power BI", "DAX", "Power Query", "Excel", "Python"]},
 ]
 
@@ -166,14 +194,21 @@ def main():
         assert origem.exists(), origem
         assert mini.exists(), (mini, "rode node capturar_miniaturas.js")
         html = origem.read_text(encoding="utf-8")
-        html = documento(og("Caso %s · %s · Portfólio de BI" % (c["n"], c["titulo"]), c["problema"],
+        html = documento(og("Caso %s · %s · Portfólio de Bruno Joaquim" %(c["n"], c["titulo"]), c["problema"],
                             "img/caso-%s.jpg" % c["n"], (1280, 800), "casos/%s/" % c["pasta"]), html, VOLTA)
         destino = DIST / "casos" / c["pasta"] / "index.html"
         destino.parent.mkdir(parents=True)
         destino.write_text(html, encoding="utf-8")
         shutil.copy(mini, DIST / "img" / mini.name)
 
+    eps = serie.montar(DIST, og, REPO)
+    ult = max(eps, key=lambda e: int(e["n"]))
+    shutil.copy(AQUI / "curriculo" / CURRICULO, DIST / CURRICULO)
+
     dados = {
+        "serie": {"n": int(ult["n"]), "titulo": ult["titulo"], "resumo": ult["resumo"],
+                  "link": "serie/%s/index.html" % ult["pasta"], "img": "serie/%s/img/capa.jpg" % ult["pasta"]},
+        "experiencia": EXPERIENCIA,
         "empresa": gab["empresa"], "seed": gab["seed"], "periodo": gab["periodo"], "linhas": gab["linhas"],
         "eventos": [{"id": e["id"], "titulo": e["titulo"], "o_que": e["o_que_aconteceu"]} for e in gab["eventos"] if e["id"] in eventos],
         "casos": CASOS, "repo": REPO, "site": SITE, "contato": CONTATO,
@@ -188,11 +223,10 @@ def main():
     if capa == "img/capa.jpg":
         shutil.copy(AQUI / "img" / "capa.jpg", DIST / "img" / "capa.jpg")
     (DIST / "index.html").write_text(documento(
-        og("Portfólio de BI · Bruno Joaquim",
-           "8 problemas escondidos numa rede de moda fictícia. 5 painéis de BI, com SQL e Python, que acham todos.",
+        og("Bruno Joaquim · Portfólio de finanças, controladoria e BI",
+           "DRE, orçamento e metas, com cada número conferido ao centavo. %d casos com Power BI, SQL, Python e Excel, com dados fictícios ou públicos." % len(CASOS),
            capa, tam, ""), html), encoding="utf-8")
     (DIST / ".nojekyll").write_text("", encoding="utf-8")
-    eps = serie.montar(DIST, og, REPO)
     dados["links"] = "artifact"
     # caso ainda sem artifact próprio aponta para a página no GitHub Pages
     dados["casos"] = [dict(c, artifact=("https://claude.ai/artifact/" + ARTIFACTS[c["n"]]) if c["n"] in ARTIFACTS
