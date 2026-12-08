@@ -1,0 +1,551 @@
+{
+ "fonte": "CVM, dados abertos: DFP de companhias abertas (dfp_cia_aberta_AAAA.zip) e cadastro (cad_cia_aberta.csv)",
+ "anos": [
+  2016,
+  2025
+ ],
+ "observacoes": 5467,
+ "companhias": 792,
+ "fora": {
+  "setor financeiro": 983,
+  "sem entrega no ano anterior": 306,
+  "sem lucro líquido (3.11) do ano e do comparativo": 42
+ },
+ "avisos": {
+  "lucro lido da versão reapresentada (a CVM só guarda a DRE da última versão)": 1019
+ },
+ "corte_1_99": [
+  -257.34,
+  96.34000000000015
+ ],
+ "noticia": {
+  "sim": {
+   "n": 3070,
+   "postergou": 0.4677524429967427,
+   "dias_vs_esperada_media": -8.863192182410424,
+   "dias_vs_esperada_media_w": -8.942488599348534,
+   "dias_vs_esperada_mediana": 0.0,
+   "dias_ate_entrega_mediana": 77.0,
+   "apos_prazo": 0.05179153094462541
+  },
+  "nao": {
+   "n": 2397,
+   "postergou": 0.5089695452649144,
+   "dias_vs_esperada_media": -3.2256987901543597,
+   "dias_vs_esperada_media_w": -4.606408010012514,
+   "dias_vs_esperada_mediana": 1,
+   "dias_ate_entrega_mediana": 81,
+   "apos_prazo": 0.07133917396745933
+  }
+ },
+ "resultado": {
+  "sim": {
+   "n": 1866,
+   "postergou": 0.5267952840300107,
+   "dias_vs_esperada_media": -3.3740621650589495,
+   "dias_vs_esperada_media_w": -5.531168274383705,
+   "dias_vs_esperada_mediana": 1.0,
+   "dias_ate_entrega_mediana": 86.0,
+   "apos_prazo": 0.11307609860664523
+  },
+  "nao": {
+   "n": 3601,
+   "postergou": 0.4645931685642877,
+   "dias_vs_esperada_media": -7.955012496528742,
+   "dias_vs_esperada_media_w": -7.823893362954736,
+   "dias_vs_esperada_mediana": 0,
+   "dias_ate_entrega_mediana": 75,
+   "apos_prazo": 0.03304637600666482
+  }
+ },
+ "por_ano": {
+  "2016": {
+   "n": 477,
+   "noticia": {
+    "sim": {
+     "n": 250,
+     "postergou": 0.392,
+     "dias_vs_esperada_media": -6.636,
+     "dias_vs_esperada_media_w": -7.762639999999998,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 81.0,
+     "apos_prazo": 0.052
+    },
+    "nao": {
+     "n": 227,
+     "postergou": 0.5198237885462555,
+     "dias_vs_esperada_media": 4.41409691629956,
+     "dias_vs_esperada_media_w": 1.9149779735682861,
+     "dias_vs_esperada_mediana": 1,
+     "dias_ate_entrega_mediana": 82,
+     "apos_prazo": 0.0881057268722467
+    }
+   },
+   "resultado": {
+    "sim": {
+     "n": 218,
+     "postergou": 0.42660550458715596,
+     "dias_vs_esperada_media": 2.238532110091743,
+     "dias_vs_esperada_media_w": -1.6557798165137558,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 86.5,
+     "apos_prazo": 0.11926605504587157
+    },
+    "nao": {
+     "n": 259,
+     "postergou": 0.4749034749034749,
+     "dias_vs_esperada_media": -4.420849420849421,
+     "dias_vs_esperada_media_w": -4.420849420849421,
+     "dias_vs_esperada_mediana": 0,
+     "dias_ate_entrega_mediana": 75,
+     "apos_prazo": 0.02702702702702703
+    }
+   }
+  },
+  "2017": {
+   "n": 483,
+   "noticia": {
+    "sim": {
+     "n": 290,
+     "postergou": 0.4689655172413793,
+     "dias_vs_esperada_media": -8.962068965517242,
+     "dias_vs_esperada_media_w": -9.557448275862065,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 79.0,
+     "apos_prazo": 0.08620689655172414
+    },
+    "nao": {
+     "n": 193,
+     "postergou": 0.44041450777202074,
+     "dias_vs_esperada_media": -4.891191709844559,
+     "dias_vs_esperada_media_w": -5.487046632124351,
+     "dias_vs_esperada_mediana": 0,
+     "dias_ate_entrega_mediana": 81,
+     "apos_prazo": 0.06217616580310881
+    }
+   },
+   "resultado": {
+    "sim": {
+     "n": 188,
+     "postergou": 0.5159574468085106,
+     "dias_vs_esperada_media": -5.888297872340425,
+     "dias_vs_esperada_media_w": -7.677234042553187,
+     "dias_vs_esperada_mediana": 1.0,
+     "dias_ate_entrega_mediana": 86.0,
+     "apos_prazo": 0.14361702127659576
+    },
+    "nao": {
+     "n": 295,
+     "postergou": 0.42033898305084744,
+     "dias_vs_esperada_media": -8.257627118644068,
+     "dias_vs_esperada_media_w": -8.092677966101693,
+     "dias_vs_esperada_mediana": 0,
+     "dias_ate_entrega_mediana": 74,
+     "apos_prazo": 0.03389830508474576
+    }
+   }
+  },
+  "2018": {
+   "n": 478,
+   "noticia": {
+    "sim": {
+     "n": 289,
+     "postergou": 0.5363321799307958,
+     "dias_vs_esperada_media": -5.955017301038063,
+     "dias_vs_esperada_media_w": -5.58941176470588,
+     "dias_vs_esperada_mediana": 1,
+     "dias_ate_entrega_mediana": 81,
+     "apos_prazo": 0.0657439446366782
+    },
+    "nao": {
+     "n": 189,
+     "postergou": 0.6455026455026455,
+     "dias_vs_esperada_media": -0.746031746031746,
+     "dias_vs_esperada_media_w": -0.6489947089947073,
+     "dias_vs_esperada_mediana": 2,
+     "dias_ate_entrega_mediana": 85,
+     "apos_prazo": 0.07407407407407407
+    }
+   },
+   "resultado": {
+    "sim": {
+     "n": 162,
+     "postergou": 0.6111111111111112,
+     "dias_vs_esperada_media": -3.3333333333333335,
+     "dias_vs_esperada_media_w": -3.2201234567901214,
+     "dias_vs_esperada_mediana": 1.0,
+     "dias_ate_entrega_mediana": 87.0,
+     "apos_prazo": 0.09259259259259259
+    },
+    "nao": {
+     "n": 316,
+     "postergou": 0.5632911392405063,
+     "dias_vs_esperada_media": -4.1835443037974684,
+     "dias_vs_esperada_media_w": -3.8491772151898718,
+     "dias_vs_esperada_mediana": 1.0,
+     "dias_ate_entrega_mediana": 79.0,
+     "apos_prazo": 0.056962025316455694
+    }
+   }
+  },
+  "2019": {
+   "n": 475,
+   "noticia": {
+    "sim": {
+     "n": 272,
+     "postergou": 0.43014705882352944,
+     "dias_vs_esperada_media": -12.139705882352942,
+     "dias_vs_esperada_media_w": -12.17044117647059,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 77.0,
+     "apos_prazo": 0.03308823529411765
+    },
+    "nao": {
+     "n": 203,
+     "postergou": 0.5320197044334976,
+     "dias_vs_esperada_media": 7.541871921182266,
+     "dias_vs_esperada_media_w": 2.1266009852216783,
+     "dias_vs_esperada_mediana": 1,
+     "dias_ate_entrega_mediana": 80,
+     "apos_prazo": 0.06403940886699508
+    }
+   },
+   "resultado": {
+    "sim": {
+     "n": 167,
+     "postergou": 0.592814371257485,
+     "dias_vs_esperada_media": 12.778443113772456,
+     "dias_vs_esperada_media_w": 5.161916167664676,
+     "dias_vs_esperada_mediana": 3,
+     "dias_ate_entrega_mediana": 87,
+     "apos_prazo": 0.08982035928143713
+    },
+    "nao": {
+     "n": 308,
+     "postergou": 0.4090909090909091,
+     "dias_vs_esperada_media": -12.678571428571429,
+     "dias_vs_esperada_media_w": -12.145129870129871,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 72.0,
+     "apos_prazo": 0.022727272727272728
+    }
+   }
+  },
+  "2020": {
+   "n": 527,
+   "noticia": {
+    "sim": {
+     "n": 292,
+     "postergou": 0.4315068493150685,
+     "dias_vs_esperada_media": -34.523972602739725,
+     "dias_vs_esperada_media_w": -32.629315068493156,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 76.0,
+     "apos_prazo": 0.03424657534246575
+    },
+    "nao": {
+     "n": 235,
+     "postergou": 0.5063829787234042,
+     "dias_vs_esperada_media": -23.493617021276595,
+     "dias_vs_esperada_media_w": -21.84136170212766,
+     "dias_vs_esperada_mediana": 1,
+     "dias_ate_entrega_mediana": 81,
+     "apos_prazo": 0.059574468085106386
+    }
+   },
+   "resultado": {
+    "sim": {
+     "n": 187,
+     "postergou": 0.48663101604278075,
+     "dias_vs_esperada_media": -28.727272727272727,
+     "dias_vs_esperada_media_w": -26.693689839572194,
+     "dias_vs_esperada_mediana": 0,
+     "dias_ate_entrega_mediana": 85,
+     "apos_prazo": 0.06417112299465241
+    },
+    "nao": {
+     "n": 340,
+     "postergou": 0.45294117647058824,
+     "dias_vs_esperada_media": -30.08823529411765,
+     "dias_vs_esperada_media_w": -28.43752941176471,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 74.0,
+     "apos_prazo": 0.03529411764705882
+    }
+   }
+  },
+  "2021": {
+   "n": 580,
+   "noticia": {
+    "sim": {
+     "n": 400,
+     "postergou": 0.465,
+     "dias_vs_esperada_media": -9.435,
+     "dias_vs_esperada_media_w": -10.097499999999998,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 76.0,
+     "apos_prazo": 0.035
+    },
+    "nao": {
+     "n": 180,
+     "postergou": 0.4222222222222222,
+     "dias_vs_esperada_media": -19.461111111111112,
+     "dias_vs_esperada_media_w": -19.579666666666665,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 83.0,
+     "apos_prazo": 0.044444444444444446
+    }
+   },
+   "resultado": {
+    "sim": {
+     "n": 170,
+     "postergou": 0.4411764705882353,
+     "dias_vs_esperada_media": -15.135294117647058,
+     "dias_vs_esperada_media_w": -15.368588235294117,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 84.0,
+     "apos_prazo": 0.08235294117647059
+    },
+    "nao": {
+     "n": 410,
+     "postergou": 0.4560975609756098,
+     "dias_vs_esperada_media": -11.473170731707317,
+     "dias_vs_esperada_media_w": -12.074829268292683,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 76.0,
+     "apos_prazo": 0.01951219512195122
+    }
+   }
+  },
+  "2022": {
+   "n": 614,
+   "noticia": {
+    "sim": {
+     "n": 298,
+     "postergou": 0.4429530201342282,
+     "dias_vs_esperada_media": -3.6006711409395975,
+     "dias_vs_esperada_media_w": -3.6006711409395975,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 75.0,
+     "apos_prazo": 0.020134228187919462
+    },
+    "nao": {
+     "n": 316,
+     "postergou": 0.439873417721519,
+     "dias_vs_esperada_media": -5.205696202531645,
+     "dias_vs_esperada_media_w": -6.675063291139237,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 79.0,
+     "apos_prazo": 0.06645569620253164
+    }
+   },
+   "resultado": {
+    "sim": {
+     "n": 199,
+     "postergou": 0.49748743718592964,
+     "dias_vs_esperada_media": -1.899497487437186,
+     "dias_vs_esperada_media_w": -5.356582914572859,
+     "dias_vs_esperada_mediana": 0,
+     "dias_ate_entrega_mediana": 83,
+     "apos_prazo": 0.09547738693467336
+    },
+    "nao": {
+     "n": 415,
+     "postergou": 0.41445783132530123,
+     "dias_vs_esperada_media": -5.63855421686747,
+     "dias_vs_esperada_media_w": -5.099662650602409,
+     "dias_vs_esperada_mediana": 0,
+     "dias_ate_entrega_mediana": 75,
+     "apos_prazo": 0.01927710843373494
+    }
+   }
+  },
+  "2023": {
+   "n": 614,
+   "noticia": {
+    "sim": {
+     "n": 340,
+     "postergou": 0.4441176470588235,
+     "dias_vs_esperada_media": -3.179411764705882,
+     "dias_vs_esperada_media_w": -3.1480588235294116,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 78.0,
+     "apos_prazo": 0.07352941176470588
+    },
+    "nao": {
+     "n": 274,
+     "postergou": 0.5364963503649635,
+     "dias_vs_esperada_media": 0.8102189781021898,
+     "dias_vs_esperada_media_w": -0.9609489051094856,
+     "dias_vs_esperada_mediana": 1.0,
+     "dias_ate_entrega_mediana": 79.5,
+     "apos_prazo": 0.08759124087591241
+    }
+   },
+   "resultado": {
+    "sim": {
+     "n": 196,
+     "postergou": 0.5408163265306123,
+     "dias_vs_esperada_media": 1.8979591836734695,
+     "dias_vs_esperada_media_w": -0.5780612244897914,
+     "dias_vs_esperada_mediana": 1.0,
+     "dias_ate_entrega_mediana": 85.0,
+     "apos_prazo": 0.14285714285714285
+    },
+    "nao": {
+     "n": 418,
+     "postergou": 0.45933014354066987,
+     "dias_vs_esperada_media": -2.944976076555024,
+     "dias_vs_esperada_media_w": -2.919473684210526,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 74.0,
+     "apos_prazo": 0.050239234449760764
+    }
+   }
+  },
+  "2024": {
+   "n": 623,
+   "noticia": {
+    "sim": {
+     "n": 327,
+     "postergou": 0.5657492354740061,
+     "dias_vs_esperada_media": -4.256880733944954,
+     "dias_vs_esperada_media_w": -4.644220183486238,
+     "dias_vs_esperada_mediana": 1,
+     "dias_ate_entrega_mediana": 78,
+     "apos_prazo": 0.0581039755351682
+    },
+    "nao": {
+     "n": 296,
+     "postergou": 0.5540540540540541,
+     "dias_vs_esperada_media": 1.662162162162162,
+     "dias_vs_esperada_media_w": -1.1496621621621597,
+     "dias_vs_esperada_mediana": 1.0,
+     "dias_ate_entrega_mediana": 79.0,
+     "apos_prazo": 0.060810810810810814
+    }
+   },
+   "resultado": {
+    "sim": {
+     "n": 199,
+     "postergou": 0.5728643216080402,
+     "dias_vs_esperada_media": 0.24120603015075376,
+     "dias_vs_esperada_media_w": -2.5911557788944695,
+     "dias_vs_esperada_mediana": 1,
+     "dias_ate_entrega_mediana": 85,
+     "apos_prazo": 0.1306532663316583
+    },
+    "nao": {
+     "n": 424,
+     "postergou": 0.5542452830188679,
+     "dias_vs_esperada_media": -2.2358490566037736,
+     "dias_vs_esperada_media_w": -3.1682075471698106,
+     "dias_vs_esperada_mediana": 1.0,
+     "dias_ate_entrega_mediana": 77.0,
+     "apos_prazo": 0.025943396226415096
+    }
+   }
+  },
+  "2025": {
+   "n": 596,
+   "noticia": {
+    "sim": {
+     "n": 312,
+     "postergou": 0.4807692307692308,
+     "dias_vs_esperada_media": -1.6923076923076923,
+     "dias_vs_esperada_media_w": -1.8803205128205123,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 76.0,
+     "apos_prazo": 0.060897435897435896
+    },
+    "nao": {
+     "n": 284,
+     "postergou": 0.5,
+     "dias_vs_esperada_media": 2.7288732394366195,
+     "dias_vs_esperada_media_w": 2.266478873239438,
+     "dias_vs_esperada_mediana": 0.5,
+     "dias_ate_entrega_mediana": 78.0,
+     "apos_prazo": 0.09507042253521127
+    }
+   },
+   "resultado": {
+    "sim": {
+     "n": 180,
+     "postergou": 0.6111111111111112,
+     "dias_vs_esperada_media": 3.511111111111111,
+     "dias_vs_esperada_media_w": 2.455666666666669,
+     "dias_vs_esperada_mediana": 1.0,
+     "dias_ate_entrega_mediana": 85.0,
+     "apos_prazo": 0.16111111111111112
+    },
+    "nao": {
+     "n": 416,
+     "postergou": 0.4375,
+     "dias_vs_esperada_media": -0.9254807692307693,
+     "dias_vs_esperada_media_w": -0.9254807692307693,
+     "dias_vs_esperada_mediana": 0.0,
+     "dias_ate_entrega_mediana": 75.0,
+     "apos_prazo": 0.040865384615384616
+    }
+   }
+  }
+ },
+ "anos_ma_posterga_mais": 6,
+ "anos_prejuizo_atrasa_mais": 10,
+ "anos_ma_dias_mais": 8,
+ "sem_2019_2020": {
+  "n": 4465,
+  "noticia": {
+   "sim": {
+    "n": 2506,
+    "postergou": 0.47605746209098165,
+    "dias_vs_esperada_media": -5.51755786113328,
+    "dias_vs_esperada_media_w": -5.8321308858739025,
+    "dias_vs_esperada_mediana": 0.0,
+    "dias_ate_entrega_mediana": 77.0,
+    "apos_prazo": 0.055865921787709494
+   },
+   "nao": {
+    "n": 1959,
+    "postergou": 0.5068912710566615,
+    "dias_vs_esperada_media": -1.910158244002042,
+    "dias_vs_esperada_media_w": -3.2366207248596206,
+    "dias_vs_esperada_mediana": 1,
+    "dias_ate_entrega_mediana": 81,
+    "apos_prazo": 0.07350689127105667
+   }
+  },
+  "resultado": {
+   "sim": {
+    "n": 1512,
+    "postergou": 0.5244708994708994,
+    "dias_vs_esperada_media": -2.0224867724867726,
+    "dias_vs_esperada_media_w": -4.094894179894177,
+    "dias_vs_esperada_mediana": 1.0,
+    "dias_ate_entrega_mediana": 86.0,
+    "apos_prazo": 0.12169312169312169
+   },
+   "nao": {
+    "n": 2953,
+    "postergou": 0.4717236708432103,
+    "dias_vs_esperada_media": -4.913985777175753,
+    "dias_vs_esperada_media_w": -4.999790044023028,
+    "dias_vs_esperada_mediana": 0,
+    "dias_ate_entrega_mediana": 75,
+    "apos_prazo": 0.033863867253640365
+   }
+  }
+ },
+ "prazo": {
+  "2016": "2017-03-31",
+  "2017": "2018-03-31",
+  "2018": "2019-03-31",
+  "2019": "2020-05-31",
+  "2020": "2021-03-31",
+  "2021": "2022-03-31",
+  "2022": "2023-03-31",
+  "2023": "2024-03-31",
+  "2024": "2025-03-31",
+  "2025": "2026-03-31"
+ }
+}
