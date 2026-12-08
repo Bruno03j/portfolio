@@ -93,7 +93,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Dotação (previsto), empenhado (comprometido) e liquidado (realizado), acumulados no ano. Projeção: liquidado até o último mês / fatia média desse mês nos anos anteriores.",
+                    "value": "Dotação (previsto), empenhado (comprometido) e liquidado (realizado), acumulados no ano, e a projeção do fim do ano.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12pt",

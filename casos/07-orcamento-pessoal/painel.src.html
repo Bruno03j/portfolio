@@ -51,6 +51,9 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 .intro{max-width:52em}
 .legenda,.fonte{font-size:15px;margin:12px 0 0}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 22px}
+.prints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.prints img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#eef2ff}
+@media(max-width:760px){.prints{grid-template-columns:minmax(0,1fr)}}
 .fonte{border-top:1px solid var(--line);padding-top:8px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5em,1fr));gap:12px;margin-bottom:22px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px 10px}
@@ -252,9 +255,16 @@ body.em-tour footer{padding-bottom:260px}
       <div class="mostrando" id="m-como"></div>
       <div class="cards" id="g-como"></div>
       <details id="g-dax"></details>
-      <h3 style="margin-top:22px">Python e Excel chegam aos mesmos números</h3>
+      <h3 style="margin-top:22px">O relatório aberto no Power BI Desktop</h3>
+      <div class="prints">
+        <a href="prints/orcamento.jpg"><img src="prints/orcamento.jpg" width="1920" height="1080" loading="lazy" alt="Página Orçamento no Power BI: UFMT em 2026, dotação de R$ 983,4 milhões, 95,1% empenhado, 36,2% liquidado, projeção de R$ 945,8 milhões e sobra de R$ 37,6 milhões"></a>
+        <a href="prints/quadro.jpg"><img src="prints/quadro.jpg" width="1920" height="1080" loading="lazy" alt="Página Quadro no Power BI: UFMT com 2.882 servidores, 389 aposentadorias previstas até 2030 e o ranking de custo por servidor das 66 federais"></a>
+      </div>
+      <p class="legenda"><span>Universidade UFMT e ano 2026</span><span>Os cartões mostram os números da tabela abaixo</span><span>Clique num print para ver em tamanho real</span></p>
+      <p class="fonte">Fonte: Power BI Desktop, arquivo <code>OrcamentoPessoal.pbip</code> atualizado com os CSVs públicos do GitHub.</p>
+      <h3 style="margin-top:22px">Python, Excel e Power BI chegam aos mesmos números</h3>
       <div class="scroll"><table id="t-esp"></table></div>
-      <p class="legenda"><span>Valores da página (Python) · ✔ = conferencia.xlsx, recalculada no Excel só com fórmulas, dá o mesmo valor · o Power BI tem de mostrar os mesmos (numeros_esperados.md)</span></p>
+      <p class="legenda"><span>Valores da página (Python) · ✔ = conferencia.xlsx, recalculada no Excel só com fórmulas, dá o mesmo valor · o Power BI mostra os mesmos (numeros_esperados.md e prints acima)</span></p>
       <p class="fonte">Fonte: arquivos da pasta do caso no GitHub, <a id="l-github" href="#">casos/07-orcamento-pessoal</a>.</p>
     </div>
   </section>
@@ -263,7 +273,7 @@ body.em-tour footer{padding-bottom:260px}
       <h2>O caso</h2>
       <p><b>Problema.</b> Vaga de analista de orçamento de pessoas (P&amp;O) pede controle de previsto, comprometido, realizado e projetado, indicadores de quadro e uma reunião mensal com os números conferidos. Os casos anteriores usam uma rede fictícia; faltava mostrar o mesmo trabalho com dado real, que tem buraco, mudança de formato e mudança de fonte.</p>
       <p><b>O que construí.</b> A execução do orçamento de pessoal de três universidades federais do Centro-Oeste, mês a mês, de 2020 a 2026; a projeção do fim do ano, testada nos anos que já fecharam; o quadro, as aposentadorias previstas e o custo por servidor nas 66 federais. Como o dado público não tem admissão nem desligamento por pessoa, o bloco da Arvoredo mostra a mesma conta numa empresa com CLT, com turnover e encargos.</p>
-      <p><b>Como validei.</b> A projeção, o teste do método e o custo das 66 universidades foram refeitos só com fórmulas no Excel e batem ao centavo; meses de amostra foram relidos dos arquivos originais com código separado; cada queda grande do quadro foi explicada no próprio dado; na Arvoredo, a DRE bate com a folha em cada loja e mês. O Power BI segue os esquemas oficiais da Microsoft e tem a lista dos números que precisa mostrar.</p>
+      <p><b>Como validei.</b> A projeção, o teste do método e o custo das 66 universidades foram refeitos só com fórmulas no Excel e batem ao centavo; meses de amostra foram relidos dos arquivos originais com código separado; cada queda grande do quadro foi explicada no próprio dado; na Arvoredo, a DRE bate com a folha em cada loja e mês. Aberto no Power BI Desktop, o relatório mostra os mesmos números da lista de conferência.</p>
       <p class="fonte">Fonte: conferências do <code>build.py</code> e <code>conferir_amostra.py</code>, na pasta do caso.</p>
     </div>
   </section>
@@ -575,7 +585,7 @@ function como() {
   $('m-como').textContent = `Mostrando: as ferramentas do caso inteiro · números da tabela para as 3 universidades, ${S.u} em destaque`;
   $('g-como').innerHTML = [
     ['Python', 'Extração e conferência', [`<code>extrair.py</code> lê os ${D.meses.length} retratos mensais do Raio-X (dois formatos de arquivo)`, '<code>analise.py</code> calcula série, projeção, teste do método e comparação', '<code>arvoredo.py</code> monta o orçamento CLT e confere a DRE com a folha']],
-    ['Power BI', `Projeto PBIP: ${P.tabelas} tabelas, ${P.medidas} medidas DAX`, ['Power Query lê os CSVs públicos do GitHub, sem gateway', `${P.paginas} páginas e ${P.visuais} visuais, com segmentação de universidade e ano`, 'Medidas de saldo acumulado (último mês do período), liquidado do mês, projeção e ranking', 'Ainda não aberto no Power BI Desktop: os arquivos passam nos esquemas oficiais da Microsoft, e numeros_esperados.md diz o que ele tem de mostrar']],
+    ['Power BI', `Projeto PBIP: ${P.tabelas} tabelas, ${P.medidas} medidas DAX`, ['Power Query lê os CSVs públicos do GitHub, sem gateway', `${P.paginas} páginas e ${P.visuais} visuais, com segmentação de universidade e ano`, 'Medidas de saldo acumulado (último mês do período), liquidado do mês, projeção e ranking', 'Aberto no Power BI Desktop: os cartões batem com numeros_esperados.md (prints abaixo)']],
     ['Excel', 'conferencia.xlsx, só com fórmulas', ['Liquidado mês a mês como dado; projeção, sobra e teste em fórmulas (células amarelas)', 'Custo por servidor e posição com RANK nas 66 universidades', 'Recalculada no Excel e comparada com o Python a cada build']],
   ].map(([t, s, li]) => `<div class="card"><h3>${t}</h3><p><b>${s}</b></p><ul>${li.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('');
   $('g-dax').innerHTML = `<summary>Ver as ${P.medidas} medidas DAX</summary>${P.lista_medidas.map(m => `<p style="margin:10px 0 4px"><b>${esc(m.nome)}</b> · ${esc(m.pasta)}</p><pre><code>${esc(m.expr)}</code></pre>`).join('')}`;

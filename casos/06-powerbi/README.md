@@ -35,3 +35,6 @@ python -I gerar_pbip.py
 Copia as 4 tabelas da base para `dados/`, grava o projeto, `medidas.dax`,
 `numeros_esperados.md` e a página `index.html` do portfólio. Os arquivos do
 relatório seguem os esquemas oficiais da Microsoft (`microsoft/json-schemas`).
+
+Conferido no Power BI Desktop em 08/12/2026: com o ano em 2026, os cartões e a
+DRE batem com `numeros_esperados.md` (prints de cada página em `prints/`).

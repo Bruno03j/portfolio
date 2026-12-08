@@ -117,9 +117,9 @@ CASOS = [
     {"n": "06", "pasta": "06-powerbi", "titulo": "DRE em Power BI", "area": "fin",
      "problema": "Vaga de analista financeiro e de controladoria pede Power BI pelo nome. Faltava o mesmo trabalho da DRE na ferramenta do dia a dia.",
      "construi": "Projeto Power BI em formato PBIP: Power Query lendo os CSVs, modelo estrela, 27 medidas DAX (DRE, ano anterior, EBITDA ajustado, vendas mesmas lojas) e relatório em 3 páginas.",
-     "conferencia": "Os arquivos do relatório passam nos esquemas oficiais da Microsoft, e os números esperados saem de SQL e batem com o release do caso 05.",
+     "conferencia": "O relatório aberto no Power BI Desktop mostra os números calculados em SQL, que batem com o release do caso 05.",
      "resumo": "A DRE em Power BI: Power Query, modelo estrela e 27 medidas DAX, em projeto PBIP.",
-     "conf_curta": "Os números do relatório saem de SQL e batem com o release do caso 05.",
+     "conf_curta": "O Power BI mostra os mesmos números da consulta SQL e do release do caso 05.",
      "ferramentas": ["Power BI", "DAX", "Power Query", "SQL", "Python"]},
     {"n": "07", "pasta": "07-orcamento-pessoal", "titulo": "Orçamento de pessoal", "area": "fin",
      "problema": "Vaga de orçamento de P&O pede previsto, comprometido, realizado e projetado, com quadro de pessoal. Aqui com dado público e real: o orçamento de pessoal da UFMT, da UFMS e da UFG de 2020 a 2026.",
@@ -200,6 +200,9 @@ def main():
         destino.parent.mkdir(parents=True)
         destino.write_text(html, encoding="utf-8")
         shutil.copy(mini, DIST / "img" / mini.name)
+        prints = RAIZ / "casos" / c["pasta"] / "prints"  # prints reais do Power BI Desktop (casos 06 e 07)
+        if prints.is_dir():
+            shutil.copytree(prints, destino.parent / "prints")
 
     eps = serie.montar(DIST, og, REPO)
     ult = max(eps, key=lambda e: int(e["n"]))

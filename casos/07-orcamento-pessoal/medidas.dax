@@ -117,6 +117,10 @@ RETURN CALCULATE ( [Servidores], REMOVEFILTERS ( dim_calendario ), dim_calendari
 SUM ( aposentadorias[aposentadorias] )
 
 -- 4 Comparação
+[Servidores ativos (comparação)] =
+SUM ( universidades[servidores] )
+
+-- 4 Comparação
 [Custo por servidor ativo] =
 -- liquidado do pessoal ativo (elementos 4, 11, 13 e 16) em 2025 / servidores em dez/2025
 DIVIDE ( SUM ( universidades[liquidado_pessoal_ativos] ), SUM ( universidades[servidores] ) )

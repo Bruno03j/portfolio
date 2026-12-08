@@ -43,6 +43,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 .legenda,.fonte{font-size:15px;margin:14px 0 0}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 20px}
 .fonte{border-top:1px solid var(--line);padding-top:8px}
+.print{margin:0 0 6px}
+.print img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#eef2ff}
 .planta-rola{overflow-x:auto;border-radius:10px}
 .planta{position:relative;width:100%;min-width:900px;aspect-ratio:16/9;background:#eef2ff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .vis{position:absolute;border:1.5px solid #9fb0e8;background:#fff;border-radius:6px;color:#0b0f1a;font-size:clamp(12px,1.05vw,14px);line-height:1.25;padding:.35em .5em;overflow:hidden}
@@ -98,10 +100,15 @@ footer{font-size:15px}
     <div class="wrap">
       <h2 id="planta-tit"></h2>
       <div class="mostrando" id="m-planta"></div>
-      <div class="planta-rola"><div class="planta" id="planta" role="img"></div></div>
+      <figure class="print"><a id="print-link" href="#"><img id="print" alt="" width="1920" height="1080"></a></figure>
       <div class="descr" id="descr"></div>
-      <p class="legenda"><span>Caixa azul: cartão</span><span>Caixa clara: segmentação (filtro da página)</span><span>Tracejado: texto</span><span>Em azul, o campo ou a medida de cada visual</span><span>No celular, arraste a planta para os lados</span></p>
-      <p class="fonte">Fonte: posições e campos lidos dos arquivos <code>visual.json</code> do relatório (formato PBIR), na escala 1280 × 720 do Power BI.</p>
+      <p class="legenda"><span>Print da página aberta no Power BI Desktop, segmentação de ano em 2026</span><span>Clique no print para ver em tamanho real</span></p>
+      <p class="fonte">Fonte: Power BI Desktop, arquivo <code>ArvoredoDRE.pbip</code> atualizado com os CSVs públicos do GitHub (dados fictícios).</p>
+      <details>
+        <summary>Planta da página: posição e campo de cada visual</summary>
+        <div class="planta-rola" style="padding:12px"><div class="planta" id="planta" role="img"></div></div>
+        <p class="legenda" style="padding:0 14px 12px"><span>Caixa azul: cartão</span><span>Caixa clara: segmentação (filtro da página)</span><span>Tracejado: texto</span><span>Em azul, o campo ou a medida de cada visual</span><span>Fonte: arquivos <code>visual.json</code> do relatório (PBIR), escala 1280 × 720</span></p>
+      </details>
     </div>
   </section>
 
@@ -152,8 +159,8 @@ footer{font-size:15px}
         <div class="mostrando">Mostrando: problema, solução e validação</div>
         <p><b>Problema.</b> Vaga de analista financeiro e de controladoria pede Power BI pelo nome. Os outros casos são páginas web; faltava o mesmo trabalho na ferramenta do dia a dia.</p>
         <p><b>O que construí.</b> O projeto inteiro em texto: Power Query, modelo, 27 medidas e 3 páginas, gerado por um script e versionado no Git.</p>
-        <p><b>Como validei.</b> Os 37 arquivos do relatório passam nos esquemas oficiais da Microsoft, e os números esperados saem de SQL independente.</p>
-        <p class="fonte">Fonte: <code>gerar_pbip.py</code> e o validador de esquemas.</p>
+        <p><b>Como validei.</b> Os números esperados saem de SQL independente, e o relatório aberto no Power BI Desktop mostra os mesmos: receita líquida de R$ 21,5 milhões, margem bruta de 52,5% e EBITDA ajustado de 18,1% em 2026.</p>
+        <p class="fonte">Fonte: <code>gerar_pbip.py</code>, <code>numeros_esperados.md</code> e os prints do Power BI Desktop.</p>
       </div>
     </div>
   </section>
@@ -184,6 +191,8 @@ function desenhar() {
   $('m-modelo').textContent = 'Mostrando: o modelo inteiro (vale para as 3 páginas)';
   $('m-medidas').textContent = `Mostrando: as ${D.n_medidas} medidas, por pasta do modelo`;
   $('m-conf').textContent = 'Mostrando: rede inteira, ano de 2026 e cada trimestre, contra 2025';
+  $('print').src = $('print-link').href = 'prints/' + pg.nome + '.jpg';
+  $('print').alt = `Print da página ${pg.titulo} no Power BI Desktop: ${pg.visuais.length} visuais`;
   $('planta').setAttribute('aria-label', `Planta da página ${pg.titulo} com ${pg.visuais.length} visuais`);
   $('planta').innerHTML = pg.visuais.map(v => `<div class="vis ${v.tipo}" style="left:${100 * v.x / 1280}%;top:${100 * v.y / 720}%;width:${100 * v.w / 1280}%;height:${100 * v.h / 720}%"><b>${esc(v.titulo || TIPO[v.tipo] || v.tipo)}</b>${v.campos.length ? `<i>${esc(v.campos.join(' · '))}</i>` : ''}${v.linhas ? `<ul>${v.linhas.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</div>`).join('');
   $('descr').innerHTML = pg.textos.map(t => `<p>${esc(t)}</p>`).join('');

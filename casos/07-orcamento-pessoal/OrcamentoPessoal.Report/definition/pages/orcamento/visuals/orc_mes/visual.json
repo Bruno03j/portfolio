@@ -5,7 +5,7 @@
     "x": 646,
     "y": 168,
     "z": 0,
-    "height": 300,
+    "height": 250,
     "width": 610,
     "tabOrder": 0
   },
@@ -26,7 +26,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Liquidado em cada mês (R$): picos em junho e novembro, as duas parcelas do 13º'"
+                  "Value": "'Liquidado em cada mês (R$)'"
                 }
               }
             },

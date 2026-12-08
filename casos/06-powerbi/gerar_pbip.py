@@ -65,15 +65,19 @@ M_LOJA = m_csv("dim_loja", [("id_loja", "type text"), ("nome", "type text"), ("c
                '    Resultado = Table.AddColumn(Tipos, "Loja", each [id_loja] & " · " & [nome], type text)')
 M_CONTA = m_csv("dim_conta", [("codigo_conta", "type text"), ("conta", "type text"), ("grupo", "type text"),
                               ("ordem_grupo", "Int64.Type"), ("ordem_conta", "Int64.Type")],
-                '    Resultado = Table.AddColumn(Tipos, "Conta", each [codigo_conta] & " " & [conta], type text)')
+                "\n".join([
+                    "    // o Power BI não diferencia maiúscula: conta e Conta seriam a mesma coluna",
+                    '    Nome = Table.RenameColumns(Tipos, {{"conta", "nome_conta"}}),',
+                    '    Resultado = Table.AddColumn(Nome, "Conta", each [codigo_conta] & " " & [nome_conta], type text)']))
 M_CAL = m_csv("dim_calendario", [("data", "type date"), ("ano", "Int64.Type"), ("mes", "Int64.Type"), ("nome_mes", "type text"),
                                  ("competencia", "type text"), ("trimestre", "Int64.Type"), ("dia", "Int64.Type"),
                                  ("dia_semana", "type text"), ("semana_inicio", "type date"), ("semana_fim", "type date"),
                                  ("feriado", "type text"), ("evento", "type text")],
               "\n".join([
-                  '    Mes = Table.AddColumn(Tipos, "Mês", each [nome_mes] & "/" & Text.End(Text.From([ano]), 2), type text),',
+                  '    Num = Table.RenameColumns(Tipos, {{"trimestre", "num_trimestre"}}),',
+                  '    Mes = Table.AddColumn(Num, "Mês", each [nome_mes] & "/" & Text.End(Text.From([ano]), 2), type text),',
                   '    MesNum = Table.AddColumn(Mes, "MesNum", each [ano] * 100 + [mes], Int64.Type),',
-                  '    Resultado = Table.AddColumn(MesNum, "Trimestre", each Text.From([trimestre]) & "º tri", type text)']))
+                  '    Resultado = Table.AddColumn(MesNum, "Trimestre", each Text.From([num_trimestre]) & "º tri", type text)']))
 M_LANC = m_csv("fato_lancamento", [("id_lancamento", "Int64.Type"), ("data", "type date"), ("competencia", "type text"),
                                    ("id_loja", "type text"), ("codigo_conta", "type text"), ("historico", "type text"),
                                    ("documento", "type text"), ("valor", "Currency.Type")],
@@ -168,12 +172,12 @@ def modelo():
         tabela("dim_loja", [coluna("id_loja", "string", chave=True), coluna("nome", "string"), coluna("cidade", "string"),
                             coluna("uf", "string"), coluna("tipo", "string"), coluna("area_m2", "int64", resumo="sum"),
                             coluna("data_abertura", "dateTime", formato="dd/mm/yyyy"), coluna("Loja", "string")], M_LOJA),
-        tabela("dim_conta", [coluna("codigo_conta", "string", chave=True), coluna("conta", "string"),
+        tabela("dim_conta", [coluna("codigo_conta", "string", chave=True), coluna("nome_conta", "string"),
                              coluna("grupo", "string", ordenar="ordem_grupo"), coluna("ordem_grupo", "int64", oculta=True),
                              coluna("ordem_conta", "int64", oculta=True), coluna("Conta", "string", ordenar="ordem_conta")], M_CONTA),
         tabela("dim_calendario", [coluna("data", "dateTime", chave=True, formato="dd/mm/yyyy"), coluna("ano", "int64"),
                                   coluna("mes", "int64"), coluna("nome_mes", "string"), coluna("competencia", "string"),
-                                  coluna("trimestre", "int64"), coluna("dia", "int64"), coluna("dia_semana", "string"),
+                                  coluna("num_trimestre", "int64"), coluna("dia", "int64"), coluna("dia_semana", "string"),
                                   coluna("semana_inicio", "dateTime", formato="dd/mm/yyyy"), coluna("semana_fim", "dateTime", formato="dd/mm/yyyy"),
                                   coluna("feriado", "string"), coluna("evento", "string"),
                                   coluna("Mês", "string", ordenar="MesNum"), coluna("MesNum", "int64", oculta=True),
@@ -240,16 +244,16 @@ def M(prop, nome=None):
     return proj("Medidas", prop, True, nome)
 
 
-def moldura(titulo):
+def moldura(titulo, tam=14):
     o = {"title": [{"properties": {"show": lit("true" if titulo else "false"), "text": lit("'%s'" % (titulo or "").replace("'", "''")),
-                                    "fontSize": lit("14D"), "fontFamily": lit("'%s'" % FONTE), "fontColor": cor(TINTA)}}],
+                                    "fontSize": lit("%dD" % tam), "fontFamily": lit("'%s'" % FONTE), "fontColor": cor(TINTA)}}],
          "background": [{"properties": {"show": lit("true"), "color": cor("#FFFFFF"), "transparency": lit("0D")}}],
          "border": [{"properties": {"show": lit("true"), "color": cor("#C9D3F2"), "radius": lit("8D")}}]}
     return o
 
 
-def visual(nome, tipo, x, y, w, h, papeis=None, objetos=None, titulo=None, ordem=None, filtro=None):
-    v = {"visualType": tipo, "drillFilterOtherVisuals": True, "visualContainerObjects": moldura(titulo)}
+def visual(nome, tipo, x, y, w, h, papeis=None, objetos=None, titulo=None, ordem=None, filtro=None, tam_titulo=14):
+    v = {"visualType": tipo, "drillFilterOtherVisuals": True, "visualContainerObjects": moldura(titulo, tam_titulo)}
     if papeis:
         v["query"] = {"queryState": {k: {"projections": p} for k, p in papeis.items()}}
         if ordem:
@@ -270,13 +274,22 @@ def texto(nome, x, y, w, h, linhas):
     return v
 
 
+# faixa de cima (segmentações e cartões): 80 de altura, testado no Power BI Desktop em 08/12/2026
+FAIXA_Y, FAIXA_H = 86, 80
+
+
 def cartao(nome, x, y, w, h, medida, titulo):
+    """Valor em cima e o nome embaixo (rótulo do próprio cartão): título + valor não cabiam na faixa."""
+    if y == 92:
+        y, h = FAIXA_Y, FAIXA_H
     return visual(nome, "card", x, y, w, h, {"Values": [M(medida, titulo)]},
-                  {"labels": [{"properties": {"fontSize": lit("26D"), "color": cor(COBALTO), "labelDisplayUnits": lit("0D")}}],
-                   "categoryLabels": [{"properties": {"show": lit("false")}}]}, titulo)
+                  {"labels": [{"properties": {"fontSize": lit("15D"), "color": cor(COBALTO), "labelDisplayUnits": lit("0D"), "labelPrecision": lit("1L")}}],
+                   "categoryLabels": [{"properties": {"show": lit("true"), "fontSize": lit("9D"), "color": cor(TINTA)}}]})
 
 
 def segmentacao(nome, x, y, w, h, entidade, prop, titulo, unico=False, padrao=None):
+    if y == 92:
+        y, h = FAIXA_Y, FAIXA_H
     obj = {"data": [{"properties": {"mode": lit("'Dropdown'")}}], "header": [{"properties": {"show": lit("false")}}],
            "selection": [{"properties": {"singleSelect": lit("true" if unico else "false")}}]}
     if padrao is not None:  # seleção inicial gravada na segmentação
@@ -284,7 +297,7 @@ def segmentacao(nome, x, y, w, h, entidade, prop, titulo, unico=False, padrao=No
             "Version": 2, "From": [{"Name": "t", "Entity": entidade, "Type": 0}],
             "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": prop}}],
                                              "Values": [[{"Literal": {"Value": padrao}}]]}}}]}}}}]
-    return visual(nome, "slicer", x, y, w, h, {"Values": [proj(entidade, prop, nome=titulo)]}, obj, titulo)
+    return visual(nome, "slicer", x, y, w, h, {"Values": [proj(entidade, prop, nome=titulo)]}, obj, titulo, tam_titulo=10)
 
 
 def tabela_fmt(tam="11D"):
@@ -326,16 +339,16 @@ def paginas():
         *cab("lojas", "Resultado por loja", "Receita, margem e EBITDA ajustado de cada loja no período escolhido. Mesmas lojas: só lojas abertas há mais de um ano."),
         ano("lojas"), tri("lojas", 186),
         cartao("lojas_eb", 368, 92, 220, 64, "EBITDA ajustado", "EBITDA ajustado (R$)"),
-        cartao("lojas_nr", 596, 92, 220, 64, "Não recorrentes", "Itens não recorrentes (R$)"),
-        visual("lojas_tabela", "pivotTable", 24, 168, 760, 512,
+        cartao("lojas_nr", 596, 92, 220, 64, "Não recorrentes", "Custos não recorrentes (R$)"),
+        visual("lojas_tabela", "pivotTable", 24, 168, 870, 512,
                {"Rows": [proj("dim_loja", "Loja", nome="Loja")],
                 "Values": [M("Receita líquida", "Receita líquida"), M("Receita líquida Var %", "Var. %"), M("Margem bruta %", "Margem bruta"),
                            M("EBITDA ajustado", "EBITDA ajustado"), M("Margem EBITDA ajustada %", "Margem EBITDA aj.")]},
-               {**tabela_fmt("12D"), "subTotals": [{"properties": {"rowSubtotals": lit("true")}}]}, "Lojas (R$)"),
-        visual("lojas_barras", "clusteredBarChart", 796, 168, 460, 512,
+               {**tabela_fmt("11D"), "subTotals": [{"properties": {"rowSubtotals": lit("true")}}]}, "Lojas (R$)"),
+        visual("lojas_barras", "clusteredBarChart", 906, 168, 350, 512,
                {"Category": [proj("dim_loja", "Loja", nome="Loja")], "Y": [M("Margem EBITDA ajustada %", "Margem EBITDA ajustada")]},
-               {"categoryAxis": [{"properties": {"fontSize": lit("11D")}}], "valueAxis": [{"properties": {"fontSize": lit("11D")}}],
-                "labels": [{"properties": {"show": lit("true"), "fontSize": lit("11D")}}],
+               {"categoryAxis": [{"properties": {"fontSize": lit("10D")}}], "valueAxis": [{"properties": {"fontSize": lit("10D")}}],
+                "labels": [{"properties": {"show": lit("true"), "fontSize": lit("10D")}}],
                 "dataPoint": [{"properties": {"fill": cor(COBALTO)}}]},
                "Margem EBITDA ajustada por loja", ordem=(campo("Medidas", "Margem EBITDA ajustada %", True), "Descending")),
         fonte("lojas", "Fonte: lançamentos contábeis da base fictícia, por loja e competência. A L10 abriu em jul/25 e só entra no comparável um ano depois."),
@@ -356,7 +369,23 @@ def paginas():
     return [("dre", "DRE", dre), ("lojas", "Lojas", lojas), ("lancamentos", "Lançamentos", lanc)]
 
 
+def nomes_unicos(modelo):
+    """O Power BI Desktop não diferencia maiúscula de minúscula: 'conta' e 'Conta' na mesma tabela
+    impedem o projeto de abrir ("O item 'Conta' já existe na coleção"). O esquema JSON não pega isso."""
+    for t in modelo["model"]["tables"]:
+        vistos = {}
+        for tipo in ("columns", "measures", "hierarchies"):
+            for x in t.get(tipo, []):
+                chave = x["name"].casefold()
+                assert chave not in vistos, "tabela %s: '%s' e '%s' têm o mesmo nome para o Power BI" % (t["name"], vistos[chave], x["name"])
+                vistos[chave] = x["name"]
+    tabelas = [t["name"].casefold() for t in modelo["model"]["tables"]]
+    assert len(tabelas) == len(set(tabelas)), "tabelas com o mesmo nome"
+
+
 def gravar(caminho, obj):
+    if caminho.name == "model.bim":
+        nomes_unicos(obj)
     caminho.parent.mkdir(parents=True, exist_ok=True)
     caminho.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -375,7 +404,7 @@ def relatorio(destino):
     tema = {"name": "Arvoredo", "dataColors": [COBALTO, "#E0115F", "#08703A", "#B8202A", "#7A5AF8", "#0B8FA8", "#C77700", "#4B5563"],
             "foreground": TINTA, "background": "#FFFFFF", "tableAccent": COBALTO, "textClasses": {
                 "label": {"fontFace": FONTE, "fontSize": 11, "color": TINTA}, "title": {"fontFace": FONTE, "fontSize": 14, "color": TINTA},
-                "callout": {"fontFace": FONTE, "fontSize": 26, "color": COBALTO}}}
+                "callout": {"fontFace": FONTE, "fontSize": 20, "color": COBALTO}}}
     gravar(destino / "StaticResources" / "RegisteredResources" / "Arvoredo.json", tema)
     base = destino / "StaticResources" / "SharedResources" / "BaseThemes" / (TEMA_BASE + ".json")
     base.parent.mkdir(parents=True, exist_ok=True)

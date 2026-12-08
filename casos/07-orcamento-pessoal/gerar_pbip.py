@@ -68,7 +68,7 @@ M_UNIV = m_csv("universidades", [("mes", "type text"), ("universidade", "type te
                ["    // comparação: dezembro de 2025, universidades com mais de 300 servidores",
                 '    Resultado = Table.SelectRows(Tipos, each [mes] = "2025-12" and [servidores] > 300 and [liquidado_pessoal_ativos] > 0)'])
 M_ELEM = ["let",
-          "    Fonte = #table(type table [elemento = text, Elemento = text, Grupo = text, Ordem = Int64.Type], {",
+          "    Fonte = #table(type table [codigo_elemento = text, Elemento = text, Grupo = text, Ordem = Int64.Type], {",
           ",\n".join('        {"%s", "%s", "%s", %d}' % (k, v, analise.GRUPO_ELEM.get(k, "Outros"), i)
                      for i, (k, v) in enumerate(analise.ELEM.items(), 1)),
           "    }),",
@@ -144,6 +144,7 @@ MEDIDAS = [
      "RETURN CALCULATE ( [Servidores], REMOVEFILTERS ( dim_calendario ), dim_calendario[ano] = a )", INT),
     ("3 Quadro", "Variação do quadro", "[Servidores] - [Servidores no fim do ano anterior]", '+#,0;−#,0;0'),
     ("3 Quadro", "Aposentadorias previstas", "SUM ( aposentadorias[aposentadorias] )", INT),
+    ("4 Comparação", "Servidores ativos (comparação)", "SUM ( universidades[servidores] )", INT),
     ("4 Comparação", "Custo por servidor ativo",
      "-- liquidado do pessoal ativo (elementos 4, 11, 13 e 16) em 2025 / servidores em dez/2025\n"
      "DIVIDE ( SUM ( universidades[liquidado_pessoal_ativos] ), SUM ( universidades[servidores] ) )", REAL),
@@ -189,7 +190,7 @@ def modelo():
         tabela("universidades", [("mes", "string"), ("universidade", "string"), ("servidores", "int64", {"resumo": "sum"}),
                                  ("liquidado_pessoal", "decimal", {"formato": REAL, "resumo": "sum"}),
                                  ("liquidado_pessoal_ativos", "decimal", {"formato": REAL, "resumo": "sum"})], M_UNIV),
-        tabela("dim_elemento", [("elemento", "string", {"chave": True}), ("Elemento", "string", {"ordenar": "Ordem"}), ("Grupo", "string"),
+        tabela("dim_elemento", [("codigo_elemento", "string", {"chave": True}), ("Elemento", "string", {"ordenar": "Ordem"}), ("Grupo", "string"),
                                 ("Ordem", "int64", {"oculta": True})], M_ELEM),
         tabela("dim_universidade", [("sigla", "string", {"chave": True}), ("Universidade", "string")], M_UNI),
         tabela("dim_calendario", [("data", "dateTime", {"chave": True, **dmy}), ("ano", "int64"), ("mes", "int64"),
@@ -202,7 +203,7 @@ def modelo():
                       for pasta, n, e, f in MEDIDAS]},
     ]
     rel = [("orcamento_pessoal", "data_mes", "dim_calendario", "data"), ("orcamento_pessoal", "universidade", "dim_universidade", "sigla"),
-           ("orcamento_pessoal", "elemento", "dim_elemento", "elemento"), ("quadro", "data_mes", "dim_calendario", "data"),
+           ("orcamento_pessoal", "elemento", "dim_elemento", "codigo_elemento"), ("quadro", "data_mes", "dim_calendario", "data"),
            ("quadro", "universidade", "dim_universidade", "sigla"), ("aposentadorias", "universidade", "dim_universidade", "sigla")]
     # a fonte das tabelas na ordem das consultas
     ordem = ["CaminhoDados"] + CSVS + ["dim_elemento", "dim_universidade", "dim_calendario"]
@@ -234,21 +235,21 @@ def paginas():
     eixos = {"legend": [{"properties": {"show": lit("true"), "position": lit("'Top'"), "fontSize": lit("11D")}}],
              "categoryAxis": [{"properties": {"fontSize": lit("11D")}}], "valueAxis": [{"properties": {"fontSize": lit("11D")}}]}
     orc = [
-        *cab("orc", "Previsto, comprometido, realizado e projetado", "Dotação (previsto), empenhado (comprometido) e liquidado (realizado), acumulados no ano. Projeção: liquidado até o último mês / fatia média desse mês nos anos anteriores."),
-        uni("orc"), ano("orc", 366),
-        cartao("orc_dot", 528, 92, 176, 64, "Dotação atualizada", "Dotação (R$)"),
-        cartao("orc_emp", 712, 92, 130, 64, "% empenhado", "Empenhado"),
-        cartao("orc_liq", 850, 92, 130, 64, "% liquidado", "Liquidado"),
-        cartao("orc_proj", 988, 92, 140, 64, "Projeção do ano", "Projeção 2026 (R$)"),
-        cartao("orc_sobra", 1136, 92, 120, 64, "Sobra projetada", "Sobra (R$)"),
-        visual("orc_linhas", "lineChart", 24, 168, 610, 300,
+        *cab("orc", "Previsto, comprometido, realizado e projetado", "Dotação (previsto), empenhado (comprometido) e liquidado (realizado), acumulados no ano, e a projeção do fim do ano."),
+        uni("orc", padrao="'UFMT · Universidade Federal de Mato Grosso'"), ano("orc", 366),
+        cartao("orc_dot", 528, 92, 150, 64, "Dotação atualizada", "Dotação (R$)"),
+        cartao("orc_emp", 686, 92, 116, 64, "% empenhado", "Empenhado"),
+        cartao("orc_liq", 810, 92, 116, 64, "% liquidado", "Liquidado"),
+        cartao("orc_proj", 934, 92, 157, 64, "Projeção do ano", "Projeção 2026 (R$)"),
+        cartao("orc_sobra", 1099, 92, 157, 64, "Sobra projetada", "Sobra (R$)"),
+        visual("orc_linhas", "lineChart", 24, 168, 610, 250,
                {"Category": [proj("dim_calendario", "Mês", nome="Mês")],
                 "Y": [M("Dotação atualizada", "Dotação"), M("Empenhado", "Empenhado"), M("Liquidado acumulado", "Liquidado")]},
                eixos, "Acumulado no ano (R$)", ordem=mes_ordem),
-        visual("orc_mes", "clusteredColumnChart", 646, 168, 610, 300,
+        visual("orc_mes", "clusteredColumnChart", 646, 168, 610, 250,
                {"Category": [proj("dim_calendario", "Mês", nome="Mês")], "Y": [M("Liquidado no mês", "Liquidado no mês")]},
-               {**eixos, "dataPoint": [{"properties": {"fill": cor(COBALTO)}}]}, "Liquidado em cada mês (R$): picos em junho e novembro, as duas parcelas do 13º", ordem=mes_ordem),
-        visual("orc_elem", "clusteredBarChart", 24, 480, 1232, 200,
+               {**eixos, "dataPoint": [{"properties": {"fill": cor(COBALTO)}}]}, "Liquidado em cada mês (R$)", ordem=mes_ordem),
+        visual("orc_elem", "clusteredBarChart", 24, 428, 1232, 252,
                {"Category": [proj("dim_elemento", "Elemento", nome="Elemento da despesa")], "Y": [M("Liquidado acumulado", "Liquidado")]},
                {**eixos, "labels": [{"properties": {"show": lit("true"), "fontSize": lit("11D")}}], "dataPoint": [{"properties": {"fill": cor(COBALTO)}}]},
                "Para onde vai o dinheiro: liquidado por elemento da despesa (R$)",
@@ -257,21 +258,22 @@ def paginas():
     ]
     quadro = [
         *cab("quadro", "Quadro de pessoal e custo por servidor", "Servidores do quadro (ativo permanente), aposentadorias previstas e o custo do pessoal ativo por servidor nas universidades federais."),
-        uni("quadro"), ano("quadro", 366),
+        uni("quadro", padrao="'UFMT · Universidade Federal de Mato Grosso'"), ano("quadro", 366),
         cartao("quadro_serv", 528, 92, 230, 64, "Servidores", "Servidores no fim do período"),
         cartao("quadro_var", 766, 92, 230, 64, "Variação do quadro", "Variação no ano"),
         cartao("quadro_apos", 1004, 92, 252, 64, "Aposentadorias previstas", "Aposentadorias previstas 2026–2030"),
-        visual("quadro_linha", "lineChart", 24, 168, 610, 300,
+        visual("quadro_linha", "lineChart", 24, 168, 610, 230,
                {"Category": [proj("dim_calendario", "Mês", nome="Mês")], "Y": [M("Servidores", "Servidores")]},
                eixos, "Servidores no quadro, mês a mês", ordem=mes_ordem),
-        visual("quadro_apos_ano", "clusteredColumnChart", 646, 168, 610, 300,
+        visual("quadro_apos_ano", "clusteredColumnChart", 646, 168, 610, 230,
                {"Category": [proj("aposentadorias", "ano_previsto", nome="Ano previsto")], "Y": [M("Aposentadorias previstas", "Aposentadorias previstas")]},
                {**eixos, "labels": [{"properties": {"show": lit("true"), "fontSize": lit("11D")}}], "dataPoint": [{"properties": {"fill": cor(COBALTO)}}]},
                "Aposentadorias previstas por ano"),
-        visual("quadro_custo", "tableEx", 24, 480, 1232, 200,
-               {"Values": [proj("universidades", "universidade", nome="Universidade"), proj("universidades", "servidores", nome="Servidores"),
+        visual("quadro_custo", "pivotTable", 24, 408, 1232, 272,
+               {"Rows": [proj("universidades", "universidade", nome="Universidade")],
+                "Values": [M("Servidores ativos (comparação)", "Servidores"),
                            M("Custo por servidor ativo", "Custo por servidor ativo (R$/ano)"), M("Posição no custo", "Posição (1 = maior)")]},
-               tabela_fmt("11D"), "Custo do pessoal ativo por servidor em 2025: 66 universidades federais",
+               {**tabela_fmt("11D"), "subTotals": [{"properties": {"rowSubtotals": lit("false")}}]}, "Custo do pessoal ativo por servidor em 2025: 66 universidades federais",
                ordem=(campo("Medidas", "Custo por servidor ativo", True), "Descending")),
         fonte("quadro", "Fonte: Raio-X (SEGES/MGI): alocacao-servidores.csv até fev/2026 e pessoal-forca-trabalho.csv (ativo permanente) depois; previsão de aposentadorias do retrato de mai/2026."),
     ]
@@ -292,7 +294,7 @@ def relatorio(destino):
     tema = {"name": "Orcamento", "dataColors": [COBALTO, "#C77700", "#08703A", "#B8202A", "#7A5AF8", "#0B8FA8"],
             "foreground": TINTA, "background": "#FFFFFF", "tableAccent": COBALTO, "textClasses": {
                 "label": {"fontFace": FONTE, "fontSize": 11, "color": TINTA}, "title": {"fontFace": FONTE, "fontSize": 14, "color": TINTA},
-                "callout": {"fontFace": FONTE, "fontSize": 26, "color": COBALTO}}}
+                "callout": {"fontFace": FONTE, "fontSize": 20, "color": COBALTO}}}
     gravar(destino / "StaticResources" / "RegisteredResources" / "Orcamento.json", tema)
     base = destino / "StaticResources" / "SharedResources" / "BaseThemes" / (TEMA_BASE + ".json")
     base.parent.mkdir(parents=True, exist_ok=True)

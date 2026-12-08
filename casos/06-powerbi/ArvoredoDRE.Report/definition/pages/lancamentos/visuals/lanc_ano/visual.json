@@ -3,9 +3,9 @@
   "name": "lanc_ano",
   "position": {
     "x": 24,
-    "y": 92,
+    "y": 86,
     "z": 0,
-    "height": 64,
+    "height": 80,
     "width": 150,
     "tabOrder": 0
   },
@@ -33,7 +33,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "10D"
                 }
               }
             },

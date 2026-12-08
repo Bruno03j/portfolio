@@ -3,9 +3,9 @@
   "name": "lanc_tipo",
   "position": {
     "x": 498,
-    "y": 92,
+    "y": 86,
     "z": 0,
-    "height": 64,
+    "height": 80,
     "width": 420,
     "tabOrder": 0
   },
@@ -33,7 +33,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "14D"
+                  "Value": "10D"
                 }
               }
             },

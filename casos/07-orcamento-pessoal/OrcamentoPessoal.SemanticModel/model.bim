@@ -333,10 +333,10 @@
         "lineageTag": "0c836699-359b-5d50-ab80-7373d9bd03c1",
         "columns": [
           {
-            "name": "elemento",
+            "name": "codigo_elemento",
             "dataType": "string",
-            "lineageTag": "593fafb7-f76c-5f29-8ada-ced3e83835b2",
-            "sourceColumn": "elemento",
+            "lineageTag": "2a3ed7b4-ff0c-58e7-a7e1-c367486dff96",
+            "sourceColumn": "codigo_elemento",
             "summarizeBy": "none",
             "isKey": true
           },
@@ -372,7 +372,7 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Fonte = #table(type table [elemento = text, Elemento = text, Grupo = text, Ordem = Int64.Type], {",
+                "    Fonte = #table(type table [codigo_elemento = text, Elemento = text, Grupo = text, Ordem = Int64.Type], {",
                 "        {\"0\", \"A detalhar (só dotação)\", \"Outros\", 1},\n        {\"1\", \"Aposentadorias\", \"Inativos e pensionistas\", 2},\n        {\"3\", \"Pensões\", \"Inativos e pensionistas\", 3},\n        {\"4\", \"Contratação temporária\", \"Ativos\", 4},\n        {\"7\", \"Previdência complementar\", \"Outros\", 5},\n        {\"11\", \"Salários e vantagens\", \"Ativos\", 6},\n        {\"13\", \"Encargos patronais\", \"Ativos\", 7},\n        {\"16\", \"Horas extras e adicionais\", \"Ativos\", 8},\n        {\"91\", \"Sentenças judiciais\", \"Outros\", 9},\n        {\"92\", \"Despesas de anos anteriores\", \"Outros\", 10},\n        {\"94\", \"Indenizações trabalhistas\", \"Outros\", 11},\n        {\"96\", \"Ressarcimentos\", \"Outros\", 12}",
                 "    }),",
                 "    Resultado = Fonte",
@@ -652,6 +652,13 @@
             "lineageTag": "68410374-4ac8-5a5e-9b40-4004deac2c1b"
           },
           {
+            "name": "Servidores ativos (comparação)",
+            "expression": "SUM ( universidades[servidores] )",
+            "formatString": "#,0",
+            "displayFolder": "4 Comparação",
+            "lineageTag": "a05cf3f5-cc81-5025-a03c-25bc4139ce41"
+          },
+          {
             "name": "Custo por servidor ativo",
             "expression": "-- liquidado do pessoal ativo (elementos 4, 11, 13 e 16) em 2025 / servidores em dez/2025\nDIVIDE ( SUM ( universidades[liquidado_pessoal_ativos] ), SUM ( universidades[servidores] ) )",
             "formatString": "\"R$\" #,0",
@@ -688,7 +695,7 @@
         "fromTable": "orcamento_pessoal",
         "fromColumn": "elemento",
         "toTable": "dim_elemento",
-        "toColumn": "elemento"
+        "toColumn": "codigo_elemento"
       },
       {
         "name": "666685b2-7422-50f7-973e-5e243e239898",

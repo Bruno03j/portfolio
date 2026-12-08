@@ -112,10 +112,10 @@
             "isKey": true
           },
           {
-            "name": "conta",
+            "name": "nome_conta",
             "dataType": "string",
-            "lineageTag": "f7c1a6b1-2233-53c7-ac6b-da1b0548d0d6",
-            "sourceColumn": "conta",
+            "lineageTag": "c366de18-6165-5e7c-903c-51d339720b4e",
+            "sourceColumn": "nome_conta",
             "summarizeBy": "none"
           },
           {
@@ -164,7 +164,7 @@
                 "    // o arquivo tem BOM: garante o nome da primeira coluna",
                 "    Primeira = Table.RenameColumns(Cabecalho, {{Table.ColumnNames(Cabecalho){0}, \"codigo_conta\"}}),",
                 "    Tipos = Table.TransformColumnTypes(Primeira, {{\"codigo_conta\", type text}, {\"conta\", type text}, {\"grupo\", type text}, {\"ordem_grupo\", Int64.Type}, {\"ordem_conta\", Int64.Type}}, \"pt-BR\"),",
-                "    Resultado = Table.AddColumn(Tipos, \"Conta\", each [codigo_conta] & \" \" & [conta], type text)",
+                "    // o Power BI não diferencia maiúscula: conta e Conta seriam a mesma coluna\n    Nome = Table.RenameColumns(Tipos, {{\"conta\", \"nome_conta\"}}),\n    Resultado = Table.AddColumn(Nome, \"Conta\", each [codigo_conta] & \" \" & [nome_conta], type text)",
                 "in",
                 "    Resultado"
               ]
@@ -220,10 +220,10 @@
             "summarizeBy": "none"
           },
           {
-            "name": "trimestre",
+            "name": "num_trimestre",
             "dataType": "int64",
-            "lineageTag": "507d4cd5-e729-5760-bba4-17e46271fbaf",
-            "sourceColumn": "trimestre",
+            "lineageTag": "4b609f27-596f-5591-9ab1-63e82adbe74b",
+            "sourceColumn": "num_trimestre",
             "summarizeBy": "none"
           },
           {
@@ -307,7 +307,7 @@
                 "    // o arquivo tem BOM: garante o nome da primeira coluna",
                 "    Primeira = Table.RenameColumns(Cabecalho, {{Table.ColumnNames(Cabecalho){0}, \"data\"}}),",
                 "    Tipos = Table.TransformColumnTypes(Primeira, {{\"data\", type date}, {\"ano\", Int64.Type}, {\"mes\", Int64.Type}, {\"nome_mes\", type text}, {\"competencia\", type text}, {\"trimestre\", Int64.Type}, {\"dia\", Int64.Type}, {\"dia_semana\", type text}, {\"semana_inicio\", type date}, {\"semana_fim\", type date}, {\"feriado\", type text}, {\"evento\", type text}}, \"pt-BR\"),",
-                "    Mes = Table.AddColumn(Tipos, \"Mês\", each [nome_mes] & \"/\" & Text.End(Text.From([ano]), 2), type text),\n    MesNum = Table.AddColumn(Mes, \"MesNum\", each [ano] * 100 + [mes], Int64.Type),\n    Resultado = Table.AddColumn(MesNum, \"Trimestre\", each Text.From([trimestre]) & \"º tri\", type text)",
+                "    Num = Table.RenameColumns(Tipos, {{\"trimestre\", \"num_trimestre\"}}),\n    Mes = Table.AddColumn(Num, \"Mês\", each [nome_mes] & \"/\" & Text.End(Text.From([ano]), 2), type text),\n    MesNum = Table.AddColumn(Mes, \"MesNum\", each [ano] * 100 + [mes], Int64.Type),\n    Resultado = Table.AddColumn(MesNum, \"Trimestre\", each Text.From([num_trimestre]) & \"º tri\", type text)",
                 "in",
                 "    Resultado"
               ]

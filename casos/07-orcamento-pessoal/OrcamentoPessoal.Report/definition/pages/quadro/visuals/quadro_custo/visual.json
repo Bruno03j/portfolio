@@ -3,14 +3,14 @@
   "name": "quadro_custo",
   "position": {
     "x": 24,
-    "y": 480,
+    "y": 408,
     "z": 0,
-    "height": 200,
+    "height": 272,
     "width": 1232,
     "tabOrder": 0
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "pivotTable",
     "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
@@ -123,7 +123,7 @@
     },
     "query": {
       "queryState": {
-        "Values": {
+        "Rows": {
           "projections": [
             {
               "field": {
@@ -140,21 +140,24 @@
               "nativeQueryRef": "universidade",
               "active": true,
               "displayName": "Universidade"
-            },
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "universidades"
+                      "Entity": "Medidas"
                     }
                   },
-                  "Property": "servidores"
+                  "Property": "Servidores ativos (comparação)"
                 }
               },
-              "queryRef": "universidades.servidores",
-              "nativeQueryRef": "servidores",
-              "active": true,
+              "queryRef": "Medidas.Servidores ativos (comparação)",
+              "nativeQueryRef": "Servidores ativos (comparação)",
               "displayName": "Servidores"
             },
             {
@@ -267,6 +270,19 @@
               "expr": {
                 "Literal": {
                   "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTotals": [
+        {
+          "properties": {
+            "rowSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

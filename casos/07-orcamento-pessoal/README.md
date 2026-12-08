@@ -41,8 +41,8 @@ algum número da planilha não bater com o Python ao centavo.
 
 Abra `OrcamentoPessoal.pbip` no Power BI Desktop. Na primeira atualização,
 escolha acesso **Anônimo** para `raw.githubusercontent.com`. Os cartões têm de
-mostrar os números de `numeros_esperados.md`. O relatório ainda não foi aberto no
-Power BI Desktop; os arquivos passam nos esquemas oficiais da Microsoft.
+mostrar os números de `numeros_esperados.md`. Conferido no Power BI Desktop em
+08/12/2026: os cartões batem (prints em `prints/`).
 
 ## Método da projeção
 
