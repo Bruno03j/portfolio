@@ -843,6 +843,31 @@
             "lineageTag": "63703f65-dfd7-5f64-8de0-a99aad9cb877"
           },
           {
+            "name": "Participação na receita %",
+            "expression": "DIVIDE ( [Receita líquida], CALCULATE ( [Receita líquida], ALL ( dim_loja ) ) )",
+            "formatString": "0.0%",
+            "displayFolder": "7 Dica",
+            "lineageTag": "4206e139-66c9-5dfc-95fd-6f562fee71e9"
+          },
+          {
+            "name": "Participação comparação",
+            "expression": "\"da receita da rede\"",
+            "displayFolder": "7 Dica",
+            "lineageTag": "587d75a1-6333-52c3-889c-585dc11f29cb"
+          },
+          {
+            "name": "Dica loja",
+            "expression": "COALESCE ( SELECTEDVALUE ( dim_loja[Loja] ), \"Rede toda\" ) & \" · \" & [Período] & \" x \" & [Período AA]",
+            "displayFolder": "7 Dica",
+            "lineageTag": "48146d3e-c213-5f13-971f-188453f34c0a"
+          },
+          {
+            "name": "Dica mês",
+            "expression": "VAR m = SELECTEDVALUE ( dim_calendario[Mês] )\nVAR a = MAX ( dim_calendario[ano] )\nRETURN IF ( ISBLANK ( m ), [Período] & \" x \" & [Período AA], m & \"/\" & a & \" x \" & m & \"/\" & ( a - 1 ) )",
+            "displayFolder": "7 Dica",
+            "lineageTag": "e2ae4eff-2367-57ea-b72b-9123d35446c2"
+          },
+          {
             "name": "Título DRE",
             "expression": "\"DRE de \" & [Período] & \" contra \" & [Período AA] & \" (R$)\"",
             "displayFolder": "6 Apresentação",

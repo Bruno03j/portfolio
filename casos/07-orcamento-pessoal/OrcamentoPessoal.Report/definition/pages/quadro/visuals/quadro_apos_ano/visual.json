@@ -249,6 +249,26 @@
               "active": true
             }
           ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Aposentadorias % do quadro"
+                }
+              },
+              "queryRef": "Medidas.Aposentadorias % do quadro",
+              "nativeQueryRef": "Aposentadorias % do quadro",
+              "displayName": "% do quadro atual",
+              "active": true
+            }
+          ]
         }
       }
     },

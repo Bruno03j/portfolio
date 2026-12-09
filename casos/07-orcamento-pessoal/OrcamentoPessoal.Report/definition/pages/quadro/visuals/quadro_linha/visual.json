@@ -249,6 +249,26 @@
               "active": true
             }
           ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Variação do quadro"
+                }
+              },
+              "queryRef": "Medidas.Variação do quadro",
+              "nativeQueryRef": "Variação do quadro",
+              "displayName": "Variação sobre dezembro do ano anterior",
+              "active": true
+            }
+          ]
         }
       },
       "sortDefinition": {

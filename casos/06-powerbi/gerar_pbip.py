@@ -177,6 +177,13 @@ MEDIDAS = [
     ("6 Apresentação", "Lançamentos qtd comparação", "\"linhas na tabela abaixo\"", None),
     ("6 Apresentação", "DRE Var cor", "IF ( [DRE Var %] < 0, \"" + RUIM + "\", \"" + BOM + "\" )", None),
     ("6 Apresentação", "Valor cor", "IF ( [Valor] < 0, \"" + RUIM + "\", \"" + BOM + "\" )", None),
+    ("7 Dica", "Participação na receita %", "DIVIDE ( [Receita líquida], CALCULATE ( [Receita líquida], ALL ( dim_loja ) ) )", PCT),
+    ("7 Dica", "Participação comparação", "\"da receita da rede\"", None),
+    ("7 Dica", "Dica loja",
+     "COALESCE ( SELECTEDVALUE ( dim_loja[Loja] ), \"Rede toda\" ) & \" · \" & [Período] & \" x \" & [Período AA]", None),
+    ("7 Dica", "Dica mês",
+     "VAR m = SELECTEDVALUE ( dim_calendario[Mês] )\nVAR a = MAX ( dim_calendario[ano] )\n"
+     "RETURN IF ( ISBLANK ( m ), [Período] & \" x \" & [Período AA], m & \"/\" & a & \" x \" & m & \"/\" & ( a - 1 ) )", None),
     ("6 Apresentação", "Título DRE", "\"DRE de \" & [Período] & \" contra \" & [Período AA] & \" (R$)\"", None),
     ("6 Apresentação", "Título EBITDA mês",
      "VAR v = [EBITDA ajustado Var %]\nRETURN \"EBITDA ajustado por mês\" & IF ( NOT ISBLANK ( v ), \": \" & FORMAT ( v, \"▲ 0.0%;▼ 0.0%\" ) & \" sobre \" & [Período AA] )", None),
@@ -387,16 +394,73 @@ def rodape(p, s):
     return texto(p + "_fonte", X0, RODAPE_Y, LARG, RODAPE_H, [(s, 10, False, NAVY)])
 
 
+def bloco_branco(v):
+    """caixa de texto com fundo branco e borda: o fundo de um cartão"""
+    vco = v["visual"]["visualContainerObjects"]
+    vco["background"] = [{"properties": {"show": lit("true"), "color": cor("#FFFFFF"), "transparency": lit("0D")}}]
+    vco["border"] = [{"properties": {"show": lit("true"), "color": cor(BORDA), "radius": lit("8D"), "width": lit("1D")}}]
+    vco["padding"] = [{"properties": {"top": lit("8D"), "left": lit("8D"), "right": lit("8D"), "bottom": lit("0D")}}]
+    return v
+
+
+# ---------------------------------------------------------------- dica ao passar o mouse (tooltip)
+DICA_W, DICA_H = 320, 240
+
+
+def com_dica(v, pagina):
+    """ao passar o mouse, o visual mostra a página de dica `pagina` filtrada pelo ponto"""
+    v["visual"]["visualContainerObjects"]["visualTooltip"] = [{"properties": {
+        "show": lit("true"), "type": lit("'ReportPage'"), "section": lit("'%s'" % pagina)}}]
+    return v
+
+
+def com_campos(v, *pares):
+    """números a mais na dica padrão: pares (medida, nome mostrado)"""
+    v["visual"]["query"]["queryState"]["Tooltips"] = {"projections": [M(m, n) for m, n in pares]}
+    return v
+
+
+def dica(p, medida_titulo, itens):
+    """página de dica 320x240: faixa azul-marinho com o ponto (medida_titulo) e 4 números em grade 2x2.
+    itens: [(medida, rótulo, medida_de_contexto, medida_de_cor ou None)]"""
+    tit = sem_moldura(visual(p + "_tit", "card", 0, 0, DICA_W, 48, {"Values": [M(medida_titulo, "Ponto")]},
+                             {"labels": [{"properties": {"fontSize": lit("13D"), "color": cor("#FFFFFF"), "fontFamily": lit("'Segoe UI Semibold'")}}],
+                              "categoryLabels": [{"properties": {"show": lit("false")}}]}))
+    tit["visual"]["visualContainerObjects"]["background"] = [{"properties": {"show": lit("true"), "color": cor(NAVY), "transparency": lit("0D")}}]
+    vs = [tit]
+    for i, (m, rot, ctx, cc) in enumerate(itens):
+        x, y, w = 8 + (i % 2) * 160, 56 + (i // 2) * 88, 144  # grade de 8 px
+        vs.append(bloco_branco(texto("%s_b%d" % (p, i), x, y, w, 80, [(rot, 10, True, NAVY)], alinhar="center", z=10 + i)))
+        vs.append(sem_moldura(visual("%s_v%d" % (p, i), "card", x, y + 24, w, 32, {"Values": [M(m, rot)]},
+                                     {"labels": [{"properties": {"fontSize": lit("16D"), "color": cor(NAVY), "labelDisplayUnits": lit("0D"),
+                                                                 "labelPrecision": lit("1L"), "fontFamily": lit("'Segoe UI Semibold'")}}],
+                                      "categoryLabels": [{"properties": {"show": lit("false")}}]}, z=100 + i)))
+        vs.append(sem_moldura(visual("%s_c%d" % (p, i), "card", x, y + 56, w, 24, {"Values": [M(ctx, rot + ": contexto")]},
+                                     {"labels": [{"properties": {"fontSize": lit("10D"), "fontFamily": lit("'%s'" % FONTE),
+                                                                 "color": cor_m(cc) if cc else cor(NAVY)}}],
+                                      "categoryLabels": [{"properties": {"show": lit("false")}}]}, z=200 + i)))
+    return vs
+
+
+def gravar_dicas(d, dicas):
+    """páginas de dica: escondidas, tamanho real, tipo Tooltip"""
+    for p, nome, visuais in dicas:
+        gravar(d / "pages" / p / "page.json", {"$schema": V_PAGINA, "name": p, "displayName": nome, "displayOption": "ActualSize",
+                                                "height": DICA_H, "width": DICA_W, "type": "Tooltip", "visibility": "HiddenInViewMode",
+                                                "objects": {"background": [{"properties": {"color": cor(FUNDO), "transparency": lit("0D")}}]}})
+        for v in visuais:
+            gravar(d / "pages" / p / "visuals" / v["name"] / "visual.json", v)
+
+
+# estilo da dica padrão no tema: letra maior, tinta azul-marinho, fundo branco
+DICA_TEMA = {"visualTooltip": [{"fontSize": 12, "fontFamily": FONTE, "titleFontColor": {"solid": {"color": "#0B1B4D"}},
+                                "valueFontColor": {"solid": {"color": "#0B1B4D"}}, "background": {"solid": {"color": "#FFFFFF"}}}]}
+
+
 def kpi(nome, x, w, medida, rotulo, contexto, cor_contexto=None):
     """cartão em três linhas: nome, valor grande e a comparação ("comparado com o quê?").
     Fundo branco num texto (o bloco), valor e comparação em dois cartões transparentes por cima."""
-    bloco = texto(nome + "_bloco", x, LINHA_Y, w, LINHA_H, [(rotulo, 11, True, NAVY)], alinhar="center", z=0)
-    bloco["visual"]["visualContainerObjects"]["background"] = [{"properties": {"show": lit("true"), "color": cor("#FFFFFF"),
-                                                                               "transparency": lit("0D")}}]
-    bloco["visual"]["visualContainerObjects"]["border"] = [{"properties": {"show": lit("true"), "color": cor(BORDA),
-                                                                           "radius": lit("8D"), "width": lit("1D")}}]
-    bloco["visual"]["visualContainerObjects"]["padding"] = [{"properties": {"top": lit("8D"), "left": lit("8D"),
-                                                                            "right": lit("8D"), "bottom": lit("0D")}}]
+    bloco = bloco_branco(texto(nome + "_bloco", x, LINHA_Y, w, LINHA_H, [(rotulo, 11, True, NAVY)], alinhar="center", z=0))
     valor = sem_moldura(visual(nome, "card", x + 8, LINHA_Y + 24, w - 16, 40, {"Values": [M(medida, rotulo)]},
                                {"labels": [{"properties": {"fontSize": lit("20D"), "color": cor(NAVY), "labelDisplayUnits": lit("0D"),
                                                            "labelPrecision": lit("1L"), "fontFamily": lit("'Segoe UI Semibold'")}}],
@@ -485,11 +549,11 @@ def paginas():
                {**tabela_fmt("13D"), "subTotals": [{"properties": {"rowSubtotals": lit("false"), "columnSubtotals": lit("false")}}],
                 "values": tabela_fmt("13D")["values"] + [cor_coluna("DRE Var %", "DRE Var cor")]},
                ("M", "Título DRE")),
-        visual("dre_mensal", "lineChart", 752, CORPO_Y, 512, CORPO_H,
+        com_dica(visual("dre_mensal", "lineChart", 752, CORPO_Y, 512, CORPO_H,
                {"Category": [proj("dim_calendario", "Mês", nome="Mês")],
                 "Y": [M("EBITDA ajustado", "Período escolhido"), M("EBITDA ajustado AA", "Ano anterior")]},
                {**eixos(), **series(("EBITDA ajustado", AC, False), ("EBITDA ajustado AA", AA, True))},
-               ("M", "Título EBITDA mês"), ordem=mes_ordem),
+               ("M", "Título EBITDA mês"), ordem=mes_ordem), "dica_mes"),
         rodape("dre", "Fonte: lançamentos contábeis da base fictícia (fato_lancamento), por competência · Ajustado = sem reforma de loja e sem documento lançado em dobro · Mesmas lojas: abertas há mais de um ano."),
     ]
     lojas = [
@@ -500,18 +564,18 @@ def paginas():
         *kpi("lojas_eb", 576, 224, "EBITDA ajustado", "EBITDA ajustado", "EBITDA ajustado comparação", "EBITDA ajustado cor"),
         *kpi("lojas_meb", 808, 224, "Margem EBITDA ajustada %", "Margem EBITDA ajustada", "Margem EBITDA comparação", "Margem EBITDA cor"),
         *kpi("lojas_nr", 1040, 224, "Não recorrentes somados", "Não recorrentes", "Não recorrentes comparação"),
-        visual("lojas_tabela", "pivotTable", 16, CORPO_Y, 808, CORPO_H,
+        com_dica(visual("lojas_tabela", "pivotTable", 16, CORPO_Y, 808, CORPO_H,
                {"Rows": [proj("dim_loja", "Loja", nome="Loja")],
                 "Values": [M("Receita líquida", "Receita líquida"), M("Receita líquida Var %", "Var. %"),
                            M("EBITDA ajustado", "EBITDA ajustado"), M("Margem EBITDA ajustada %", "Margem EBITDA aj.")]},
                {**tabela_fmt("12D"), "subTotals": [{"properties": {"rowSubtotals": lit("true")}}],
                 "values": tabela_fmt("12D")["values"] + [cor_coluna("Receita líquida Var %", "Receita líquida cor")]},
-               ("M", "Título lojas")),
-        visual("lojas_barras", "clusteredBarChart", 840, CORPO_Y, 424, CORPO_H,
+               ("M", "Título lojas")), "dica_loja"),
+        com_dica(visual("lojas_barras", "clusteredBarChart", 840, CORPO_Y, 424, CORPO_H,
                {"Category": [proj("dim_loja", "Loja", nome="Loja")], "Y": [M("Margem EBITDA ajustada %", "Margem EBITDA ajustada")]},
                {**eixos(legenda=False), "labels": [{"properties": {"show": lit("true"), "fontSize": lit("11D"), "color": cor(NAVY), "labelPosition": lit("'OutsideEnd'")}}],
                 "dataPoint": [{"properties": {"fill": cor(AC)}}]},
-               ("M", "Título margem lojas"), ordem=(campo("Medidas", "Margem EBITDA ajustada %", True), "Descending")),
+               ("M", "Título margem lojas"), ordem=(campo("Medidas", "Margem EBITDA ajustada %", True), "Descending")), "dica_loja"),
         rodape("lojas", "Fonte: lançamentos contábeis da base fictícia, por loja e competência · A L10 abriu em jul/25 e só entra no comparável um ano depois · Var. %: contra o mesmo período do ano anterior."),
     ]
     lanc = [
@@ -532,6 +596,21 @@ def paginas():
         rodape("lanc", "Fonte: fato_lancamento da base fictícia · Não recorrente: histórico começa com Reforma, ou o mesmo documento aparece pela 2ª vez · Valor negativo = custo ou dedução."),
     ]
     return [("dre", "DRE", dre), ("lojas", "Lojas", lojas), ("lancamentos", "Lançamentos", lanc)]
+
+
+def paginas_dica():
+    """dicas ao passar o mouse: a loja (barras e tabela de lojas) e o mês (linha do EBITDA)"""
+    loja = dica("dica_loja", "Dica loja", [
+        ("Receita líquida", "Receita líquida", "Receita líquida comparação", "Receita líquida cor"),
+        ("Participação na receita %", "Peso na rede", "Participação comparação", None),
+        ("EBITDA ajustado", "EBITDA ajustado", "EBITDA ajustado comparação", "EBITDA ajustado cor"),
+        ("Margem EBITDA ajustada %", "Margem EBITDA aj.", "Margem EBITDA comparação", "Margem EBITDA cor")])
+    mes = dica("dica_mes", "Dica mês", [
+        ("Receita líquida", "Receita líquida", "Receita líquida comparação", "Receita líquida cor"),
+        ("Margem bruta %", "Margem bruta", "Margem bruta comparação", "Margem bruta cor"),
+        ("EBITDA ajustado", "EBITDA ajustado", "EBITDA ajustado comparação", "EBITDA ajustado cor"),
+        ("Margem EBITDA ajustada %", "Margem EBITDA aj.", "Margem EBITDA comparação", "Margem EBITDA cor")])
+    return [("dica_loja", "Dica: loja", loja), ("dica_mes", "Dica: mês", mes)]
 
 
 def nomes_unicos(modelo):
@@ -570,7 +649,7 @@ def relatorio(destino):
             "foreground": NAVY, "background": "#FFFFFF", "tableAccent": AC, "good": BOM, "bad": RUIM, "textClasses": {
                 "label": {"fontFace": FONTE, "fontSize": 11, "color": NAVY}, "title": {"fontFace": FONTE, "fontSize": 13, "color": NAVY},
                 "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 20, "color": NAVY}},
-            "visualStyles": {"*": {"*": {"dropShadow": [{"show": False}], "visualHeader": [{"show": False}]}}}}
+            "visualStyles": {"*": {"*": {"dropShadow": [{"show": False}], "visualHeader": [{"show": False}], **DICA_TEMA}}}}
     gravar(destino / "StaticResources" / "RegisteredResources" / "Arvoredo.json", tema)
     base = destino / "StaticResources" / "SharedResources" / "BaseThemes" / (TEMA_BASE + ".json")
     base.parent.mkdir(parents=True, exist_ok=True)
@@ -587,9 +666,10 @@ def relatorio(destino):
              "items": [{"name": "Arvoredo.json", "path": "Arvoredo.json", "type": "CustomTheme"}]}],
         "settings": {"useStylableVisualContainerHeader": True, "exportDataMode": "AllowSummarized",
                      "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True}})
-    pags = paginas()
+    pags, dicas = paginas(), paginas_dica()
     gravar(d / "pages" / "pages.json", {"$schema": SCHEMA + "item/report/definition/pagesMetadata/1.1.0/schema.json",
-                                         "pageOrder": [p for p, _, _ in pags], "activePageName": pags[0][0]})
+                                         "pageOrder": [p for p, _, _ in pags + dicas], "activePageName": pags[0][0]})
+    gravar_dicas(d, dicas)
     for p, nome, visuais in pags:
         gravar(d / "pages" / p / "page.json", {"$schema": V_PAGINA, "name": p, "displayName": nome, "displayOption": "FitToPage",
                                                 "height": 720, "width": 1280,

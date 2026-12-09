@@ -3,7 +3,9 @@
   "pageOrder": [
     "dre",
     "lojas",
-    "lancamentos"
+    "lancamentos",
+    "dica_loja",
+    "dica_mes"
   ],
   "activePageName": "dre"
 }

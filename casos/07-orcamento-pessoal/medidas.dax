@@ -192,6 +192,83 @@ VAR s = SELECTEDVALUE ( dim_universidade[sigla] )
 VAR p = [Posição da universidade]
 RETURN "Custo do pessoal ativo por servidor em 2025" & IF ( NOT ISBLANK ( p ), ": " & s & " em " & p & "º de " & COUNTROWS ( ALL ( universidades[universidade] ) ) )
 
+-- 6 Dica
+[Participação no liquidado %] =
+DIVIDE ( [Liquidado acumulado], CALCULATE ( [Liquidado acumulado], ALL ( dim_elemento ) ) )
+
+-- 6 Dica
+[Participação comparação] =
+"do liquidado total"
+
+-- 6 Dica
+[Empenhado dica] =
+"R$ " & FORMAT ( [Empenhado] / 1000000, "#,0" ) & " mi"
+
+-- 6 Dica
+[Liquidado dica] =
+"R$ " & FORMAT ( [Liquidado acumulado] / 1000000, "#,0" ) & " mi até " & FORMAT ( MAX ( orcamento_pessoal[data_mes] ), "mmm/yy" )
+
+-- 6 Dica
+[Liquidado no mês dica] =
+VAR m = [Liquidado no mês]
+RETURN IF ( ISBLANK ( m ), "—", "R$ " & FORMAT ( m / 1000000, "#,0.0" ) & " mi" )
+
+-- 6 Dica
+[Média dica] =
+"média: R$ " & FORMAT ( CALCULATE ( [Custo por servidor ativo], ALL ( universidades ) ), "#,0" )
+
+-- 6 Dica
+[Empenhado elemento comparação] =
+FORMAT ( DIVIDE ( [Liquidado acumulado], [Empenhado] ), "0.0%" ) & " já liquidado"
+
+-- 6 Dica
+[Pago comparação] =
+FORMAT ( DIVIDE ( [Pago], [Liquidado acumulado] ), "0.0%" ) & " do liquidado"
+
+-- 6 Dica
+[Liquidado no mês comparação] =
+VAR m = [Liquidado no mês]
+VAR mm = CALCULATE ( [Liquidado no mês], DATEADD ( dim_calendario[data], -1, MONTH ) )
+RETURN IF ( ISBLANK ( m ), "mês sem retrato", IF ( ISBLANK ( mm ) || mm = 0, "sem mês anterior", FORMAT ( DIVIDE ( m, mm ) - 1, "▲ 0.0%;▼ 0.0%" ) & " sobre o mês anterior" ) )
+
+-- 6 Dica
+[Dica mês] =
+VAR s = SELECTEDVALUE ( dim_universidade[sigla], "Universidades escolhidas" )
+VAR m = SELECTEDVALUE ( dim_calendario[Mês] )
+RETURN s & " · " & IF ( ISBLANK ( m ), "" & MAX ( dim_calendario[ano] ), m & "/" & MAX ( dim_calendario[ano] ) )
+
+-- 6 Dica
+[Dica elemento] =
+COALESCE ( SELECTEDVALUE ( dim_elemento[Elemento] ), "Todos os elementos" ) & " · " & MAX ( dim_calendario[ano] )
+
+-- 6 Dica
+[Dica universidade] =
+COALESCE ( SELECTEDVALUE ( universidades[universidade] ), "66 universidades" ) & " · 2025"
+
+-- 6 Dica
+[Custo contra a média %] =
+DIVIDE ( [Custo por servidor ativo], CALCULATE ( [Custo por servidor ativo], ALL ( universidades ) ) ) - 1
+
+-- 6 Dica
+[Custo contra a média comparação] =
+"contra a média das 66"
+
+-- 6 Dica
+[Servidores dica comparação] =
+"ativos em dez/25"
+
+-- 6 Dica
+[Liquidado ativo comparação] =
+"pessoal ativo em 2025"
+
+-- 6 Dica
+[Liquidado pessoal ativo] =
+SUM ( universidades[liquidado_pessoal_ativos] )
+
+-- 6 Dica
+[Aposentadorias % do quadro] =
+DIVIDE ( [Aposentadorias previstas], [Servidores] )
+
 -- 4 Comparação
 [Posição no custo] =
 IF ( HASONEVALUE ( universidades[universidade] ), RANKX ( ALL ( universidades[universidade] ), [Custo por servidor ativo] ) )

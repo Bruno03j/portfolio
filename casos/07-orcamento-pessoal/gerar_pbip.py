@@ -32,6 +32,7 @@ lit, cor, campo, proj, M, visual, texto, cartao, segmentacao, tabela_fmt, gravar
 SCHEMA, V_PAGINA, TEMA_BASE, FONTE, COBALTO, TINTA = P6.SCHEMA, P6.V_PAGINA, P6.TEMA_BASE, P6.FONTE, P6.COBALTO, P6.TINTA
 # design compartilhado com o caso 06 (redesenho de 08/12/2026)
 faixa, rodape, kpi, filtro, eixos, series, cor_coluna, cor_m = P6.faixa, P6.rodape, P6.kpi, P6.filtro, P6.eixos, P6.series, P6.cor_coluna, P6.cor_m
+dica, com_dica, com_campos, gravar_dicas, DICA_TEMA = P6.dica, P6.com_dica, P6.com_campos, P6.gravar_dicas, P6.DICA_TEMA
 NAVY, FUNDO, AC, AA, BOM, RUIM, CORPO_Y = P6.NAVY, P6.FUNDO, P6.AC, P6.AA, P6.BOM, P6.RUIM, P6.CORPO_Y
 
 NOME = "OrcamentoPessoal"
@@ -181,6 +182,33 @@ MEDIDAS = [
     ("5 Apresentação", "Título comparação",
      "VAR s = SELECTEDVALUE ( dim_universidade[sigla] )\nVAR p = [Posição da universidade]\n"
      "RETURN \"Custo do pessoal ativo por servidor em 2025\" & IF ( NOT ISBLANK ( p ), \": \" & s & \" em \" & p & \"º de \" & COUNTROWS ( ALL ( universidades[universidade] ) ) )", None),
+    ("6 Dica", "Participação no liquidado %",
+     "DIVIDE ( [Liquidado acumulado], CALCULATE ( [Liquidado acumulado], ALL ( dim_elemento ) ) )", PCT),
+    ("6 Dica", "Participação comparação", "\"do liquidado total\"", None),
+    ("6 Dica", "Empenhado dica", "\"R$ \" & FORMAT ( [Empenhado] / 1000000, \"#,0\" ) & \" mi\"", None),
+    ("6 Dica", "Liquidado dica",
+     "\"R$ \" & FORMAT ( [Liquidado acumulado] / 1000000, \"#,0\" ) & \" mi até \" & FORMAT ( MAX ( orcamento_pessoal[data_mes] ), \"mmm/yy\" )", None),
+    ("6 Dica", "Liquidado no mês dica",
+     "VAR m = [Liquidado no mês]\nRETURN IF ( ISBLANK ( m ), \"—\", \"R$ \" & FORMAT ( m / 1000000, \"#,0.0\" ) & \" mi\" )", None),
+    ("6 Dica", "Média dica", "\"média: R$ \" & FORMAT ( CALCULATE ( [Custo por servidor ativo], ALL ( universidades ) ), \"#,0\" )", None),
+    ("6 Dica", "Empenhado elemento comparação", "FORMAT ( DIVIDE ( [Liquidado acumulado], [Empenhado] ), \"0.0%\" ) & \" já liquidado\"", None),
+    ("6 Dica", "Pago comparação", "FORMAT ( DIVIDE ( [Pago], [Liquidado acumulado] ), \"0.0%\" ) & \" do liquidado\"", None),
+    ("6 Dica", "Liquidado no mês comparação",
+     "VAR m = [Liquidado no mês]\nVAR mm = CALCULATE ( [Liquidado no mês], DATEADD ( dim_calendario[data], -1, MONTH ) )\n"
+     "RETURN IF ( ISBLANK ( m ), \"mês sem retrato\", IF ( ISBLANK ( mm ) || mm = 0, \"sem mês anterior\", FORMAT ( DIVIDE ( m, mm ) - 1, \"▲ 0.0%;▼ 0.0%\" ) & \" sobre o mês anterior\" ) )", None),
+    ("6 Dica", "Dica mês",
+     "VAR s = SELECTEDVALUE ( dim_universidade[sigla], \"Universidades escolhidas\" )\nVAR m = SELECTEDVALUE ( dim_calendario[Mês] )\n"
+     "RETURN s & \" · \" & IF ( ISBLANK ( m ), \"\" & MAX ( dim_calendario[ano] ), m & \"/\" & MAX ( dim_calendario[ano] ) )", None),
+    ("6 Dica", "Dica elemento",
+     "COALESCE ( SELECTEDVALUE ( dim_elemento[Elemento] ), \"Todos os elementos\" ) & \" · \" & MAX ( dim_calendario[ano] )", None),
+    ("6 Dica", "Dica universidade", "COALESCE ( SELECTEDVALUE ( universidades[universidade] ), \"66 universidades\" ) & \" · 2025\"", None),
+    ("6 Dica", "Custo contra a média %",
+     "DIVIDE ( [Custo por servidor ativo], CALCULATE ( [Custo por servidor ativo], ALL ( universidades ) ) ) - 1", VAR),
+    ("6 Dica", "Custo contra a média comparação", "\"contra a média das 66\"", None),
+    ("6 Dica", "Servidores dica comparação", "\"ativos em dez/25\"", None),
+    ("6 Dica", "Liquidado ativo comparação", "\"pessoal ativo em 2025\"", None),
+    ("6 Dica", "Liquidado pessoal ativo", "SUM ( universidades[liquidado_pessoal_ativos] )", REAL),
+    ("6 Dica", "Aposentadorias % do quadro", "DIVIDE ( [Aposentadorias previstas], [Servidores] )", PCT),
     ("4 Comparação", "Posição no custo",
      "IF ( HASONEVALUE ( universidades[universidade] ), RANKX ( ALL ( universidades[universidade] ), [Custo por servidor ativo] ) )", INT),
 ]
@@ -279,18 +307,18 @@ def paginas():
         *kpi("orc_liq", 744, 168, "% liquidado", "Liquidado", "Liquidado comparação"),
         *kpi("orc_proj", 920, 168, "Projeção do ano", "Projeção do ano", "Projeção comparação"),
         *kpi("orc_sobra", 1096, 168, "Sobra projetada", "Sobra projetada", "Sobra comparação", "Sobra cor"),
-        visual("orc_linhas", "lineChart", 16, CORPO_Y, 624, 240,
+        com_dica(visual("orc_linhas", "lineChart", 16, CORPO_Y, 624, 240,
                {"Category": [proj("dim_calendario", "Mês", nome="Mês")],
                 "Y": [M("Dotação atualizada", "Dotação (previsto)"), M("Empenhado", "Empenhado"), M("Liquidado acumulado", "Liquidado")]},
                {**eixos(), **series(("Dotação atualizada", NAVY, True), ("Empenhado", AA, False), ("Liquidado acumulado", AC, False))},
-               ("M", "Título acumulado"), ordem=mes_ordem),
-        visual("orc_mes", "clusteredColumnChart", 16, 432, 624, 240,
+               ("M", "Título acumulado"), ordem=mes_ordem), "dica_mes"),
+        com_dica(visual("orc_mes", "clusteredColumnChart", 16, 432, 624, 240,
                {"Category": [proj("dim_calendario", "Mês", nome="Mês")], "Y": [M("Liquidado no mês", "Liquidado no mês")]},
-               barras(), "Liquidado em cada mês (R$)", ordem=mes_ordem),
-        visual("orc_elem", "clusteredBarChart", 656, CORPO_Y, 608, 488,
+               barras(), "Liquidado em cada mês (R$)", ordem=mes_ordem), "dica_mes"),
+        com_dica(visual("orc_elem", "clusteredBarChart", 656, CORPO_Y, 608, 488,
                {"Category": [proj("dim_elemento", "Elemento", nome="Elemento da despesa")], "Y": [M("Liquidado acumulado", "Liquidado")]},
                barras(True), "Para onde vai o dinheiro: liquidado por elemento da despesa (R$)",
-               ordem=(campo("Medidas", "Liquidado acumulado", True), "Descending")),
+               ordem=(campo("Medidas", "Liquidado acumulado", True), "Descending")), "dica_elem"),
         rodape("orc", "Fonte: Raio-X da Administração Pública Federal (SEGES/MGI), retratos mensais jan/2020 a mai/2026 · só despesa primária de Pessoal e encargos sociais · jun/2024 a jun/2025 não publicados."),
     ]
     destaque = lambda m: {"properties": {"backColor": cor_m("Cor linha universidade")},
@@ -303,22 +331,43 @@ def paginas():
         *kpi("quadro_apos", 600, 216, "Aposentadorias previstas", "Aposentadorias até 2030", "Aposentadorias comparação"),
         *kpi("quadro_custo_u", 824, 216, "Custo por servidor da universidade", "Custo por servidor ativo", "Custo comparação"),
         *kpi("quadro_pos", 1048, 216, "Posição da universidade", "Posição no custo", "Posição comparação"),
-        visual("quadro_linha", "lineChart", 16, CORPO_Y, 624, 240,
+        com_campos(visual("quadro_linha", "lineChart", 16, CORPO_Y, 624, 240,
                {"Category": [proj("dim_calendario", "Mês", nome="Mês")], "Y": [M("Servidores", "Servidores")]},
                {**eixos(legenda=False), **series(("Servidores", AC, False))}, "Servidores no quadro, mês a mês", ordem=mes_ordem),
-        visual("quadro_apos_ano", "clusteredColumnChart", 16, 432, 624, 240,
+                   ("Variação do quadro", "Variação sobre dezembro do ano anterior")),
+        com_campos(visual("quadro_apos_ano", "clusteredColumnChart", 16, 432, 624, 240,
                {"Category": [proj("aposentadorias", "ano_previsto", nome="Ano previsto")], "Y": [M("Aposentadorias previstas", "Aposentadorias previstas")]},
-               barras(), "Aposentadorias previstas por ano"),
-        visual("quadro_custo", "pivotTable", 656, CORPO_Y, 608, 488,
+               barras(), "Aposentadorias previstas por ano"), ("Aposentadorias % do quadro", "% do quadro atual")),
+        com_dica(visual("quadro_custo", "pivotTable", 656, CORPO_Y, 608, 488,
                {"Rows": [proj("universidades", "universidade", nome="Universidade")],
                 "Values": [M("Servidores ativos (comparação)", "Servidores"),
                            M("Custo por servidor ativo", "Custo por servidor (R$/ano)"), M("Posição no custo", "Posição")]},
                {**tabela_fmt("12D"), "subTotals": [{"properties": {"rowSubtotals": lit("false")}}],
                 "values": tabela_fmt("12D")["values"] + [destaque(m) for m in ("Servidores ativos (comparação)", "Custo por servidor ativo", "Posição no custo")]},
-               ("M", "Título comparação"), ordem=(campo("Medidas", "Custo por servidor ativo", True), "Descending")),
+               ("M", "Título comparação"), ordem=(campo("Medidas", "Custo por servidor ativo", True), "Descending")), "dica_uni"),
         rodape("quadro", "Fonte: Raio-X (SEGES/MGI) · quadro: ativo permanente · aposentadorias do retrato de mai/2026 · custo: liquidado de 2025 com pessoal ativo / servidores em dez/2025."),
     ]
     return [("orcamento", "Orçamento", orc), ("quadro", "Quadro e comparação", quadro)]
+
+
+def paginas_dica():
+    """dicas ao passar o mouse: o mês (linha e colunas), o elemento da despesa e a universidade da comparação"""
+    mes = dica("dica_mes", "Dica mês", [
+        ("Dotação atualizada", "Dotação", "Dotação comparação", None),
+        ("% empenhado", "Empenhado", "Empenhado dica", None),
+        ("% liquidado", "Liquidado", "Liquidado dica", None),
+        ("Liquidado no mês dica", "Liquidado no mês", "Liquidado no mês comparação", None)])
+    elem = dica("dica_elem", "Dica elemento", [
+        ("Liquidado acumulado", "Liquidado", "Liquidado dica", None),
+        ("Participação no liquidado %", "Peso no total", "Participação comparação", None),
+        ("Empenhado", "Empenhado", "Empenhado elemento comparação", None),
+        ("Pago", "Pago", "Pago comparação", None)])
+    uni = dica("dica_uni", "Dica universidade", [
+        ("Custo por servidor ativo", "Custo por servidor", "Média dica", None),
+        ("Custo contra a média %", "Contra a média", "Custo contra a média comparação", None),
+        ("Servidores ativos (comparação)", "Servidores", "Servidores dica comparação", None),
+        ("Liquidado pessoal ativo", "Liquidado ativo", "Liquidado ativo comparação", None)])
+    return [("dica_mes", "Dica: mês", mes), ("dica_elem", "Dica: elemento", elem), ("dica_uni", "Dica: universidade", uni)]
 
 
 def plataforma(tipo):
@@ -336,7 +385,7 @@ def relatorio(destino):
             "foreground": NAVY, "background": "#FFFFFF", "tableAccent": AC, "good": BOM, "bad": RUIM, "textClasses": {
                 "label": {"fontFace": FONTE, "fontSize": 11, "color": NAVY}, "title": {"fontFace": FONTE, "fontSize": 13, "color": NAVY},
                 "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 20, "color": NAVY}},
-            "visualStyles": {"*": {"*": {"dropShadow": [{"show": False}], "visualHeader": [{"show": False}]}}}}
+            "visualStyles": {"*": {"*": {"dropShadow": [{"show": False}], "visualHeader": [{"show": False}], **DICA_TEMA}}}}
     gravar(destino / "StaticResources" / "RegisteredResources" / "Orcamento.json", tema)
     base = destino / "StaticResources" / "SharedResources" / "BaseThemes" / (TEMA_BASE + ".json")
     base.parent.mkdir(parents=True, exist_ok=True)
@@ -353,9 +402,10 @@ def relatorio(destino):
              "items": [{"name": "Orcamento.json", "path": "Orcamento.json", "type": "CustomTheme"}]}],
         "settings": {"useStylableVisualContainerHeader": True, "exportDataMode": "AllowSummarized",
                      "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True}})
-    pags = paginas()
+    pags, dicas = paginas(), paginas_dica()
     gravar(d / "pages" / "pages.json", {"$schema": SCHEMA + "item/report/definition/pagesMetadata/1.1.0/schema.json",
-                                         "pageOrder": [p for p, _, _ in pags], "activePageName": pags[0][0]})
+                                         "pageOrder": [p for p, _, _ in pags + dicas], "activePageName": pags[0][0]})
+    gravar_dicas(d, dicas)
     for p, nome, visuais in pags:
         gravar(d / "pages" / p / "page.json", {"$schema": V_PAGINA, "name": p, "displayName": nome, "displayOption": "FitToPage",
                                                 "height": 720, "width": 1280,

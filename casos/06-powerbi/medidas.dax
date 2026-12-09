@@ -242,6 +242,24 @@ IF ( [DRE Var %] < 0, "#C42B1C", "#127A3A" )
 [Valor cor] =
 IF ( [Valor] < 0, "#C42B1C", "#127A3A" )
 
+-- 7 Dica
+[Participação na receita %] =
+DIVIDE ( [Receita líquida], CALCULATE ( [Receita líquida], ALL ( dim_loja ) ) )
+
+-- 7 Dica
+[Participação comparação] =
+"da receita da rede"
+
+-- 7 Dica
+[Dica loja] =
+COALESCE ( SELECTEDVALUE ( dim_loja[Loja] ), "Rede toda" ) & " · " & [Período] & " x " & [Período AA]
+
+-- 7 Dica
+[Dica mês] =
+VAR m = SELECTEDVALUE ( dim_calendario[Mês] )
+VAR a = MAX ( dim_calendario[ano] )
+RETURN IF ( ISBLANK ( m ), [Período] & " x " & [Período AA], m & "/" & a & " x " & m & "/" & ( a - 1 ) )
+
 -- 6 Apresentação
 [Título DRE] =
 "DRE de " & [Período] & " contra " & [Período AA] & " (R$)"

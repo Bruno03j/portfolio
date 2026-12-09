@@ -44,6 +44,11 @@ escolha acesso **Anônimo** para `raw.githubusercontent.com`. Os cartões têm d
 mostrar os números de `numeros_esperados.md`. Conferido no Power BI Desktop em
 08/12/2026: os cartões batem (prints em `prints/`).
 
+Ao passar o mouse: na linha e nas colunas, o mês (dotação, % empenhado,
+% liquidado e liquidado no mês contra o mês anterior); nas barras, o elemento da
+despesa (peso no total, empenhado e pago); na tabela das 66, a universidade
+(custo por servidor contra a média, servidores e liquidado do pessoal ativo).
+
 ## Método da projeção
 
 Projeção do ano = liquidado acumulado até o último mês publicado ÷ média da

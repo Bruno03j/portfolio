@@ -127,9 +127,9 @@ CASOS = [
      "ferramentas": ["SQL", "Python", "JavaScript", "HTML e CSS"]},
     {"n": "06", "pasta": "06-powerbi", "titulo": "DRE em Power BI", "area": "fin", "vitrine": "prints/dre.jpg",
      "problema": "Vaga de analista financeiro e de controladoria pede Power BI pelo nome. Faltava o mesmo trabalho da DRE na ferramenta do dia a dia.",
-     "construi": "Projeto Power BI em formato PBIP: Power Query lendo os CSVs, modelo estrela, 27 medidas DAX (DRE, ano anterior, EBITDA ajustado, vendas mesmas lojas) e relatório em 3 páginas.",
+     "construi": "Projeto Power BI em formato PBIP: Power Query lendo os CSVs, modelo estrela, 31 medidas DAX de cálculo (DRE, ano anterior, EBITDA ajustado, vendas mesmas lojas) e relatório em 3 páginas.",
      "conferencia": "O relatório aberto no Power BI Desktop mostra os números calculados em SQL, que batem com o release do caso 05.",
-     "resumo": "A DRE em Power BI: Power Query, modelo estrela e 27 medidas DAX, em projeto PBIP.",
+     "resumo": "A DRE em Power BI: Power Query, modelo estrela e 31 medidas DAX, em projeto PBIP.",
      "conf_curta": "O Power BI mostra os mesmos números da consulta SQL e do release do caso 05.",
      "ferramentas": ["Power BI", "DAX", "Power Query", "SQL", "Python"]},
     {"n": "07", "pasta": "07-orcamento-pessoal", "titulo": "Orçamento de pessoal", "area": "fin", "vitrine": "prints/orcamento.jpg",
@@ -206,8 +206,12 @@ def main():
         assert origem.exists(), origem
         assert mini.exists(), (mini, "rode node capturar_miniaturas.js")
         html = origem.read_text(encoding="utf-8")
+        if c.get("vitrine"):  # na página inicial e na prévia do link, o caso aparece pelo print do Power BI
+            vitrines[c["n"]] = vitrine(RAIZ / "casos" / c["pasta"] / c["vitrine"])
+            (DIST / "img" / ("pbi-%s.jpg" % c["n"])).write_bytes(vitrines[c["n"]])
+        previa = ("img/pbi-%s.jpg" % c["n"], (1280, 720)) if c["n"] in vitrines else ("img/caso-%s.jpg" % c["n"], (1280, 800))
         html = documento(og("Caso %s · %s · Portfólio de Bruno Joaquim" %(c["n"], c["titulo"]), c["problema"],
-                            "img/caso-%s.jpg" % c["n"], (1280, 800), "casos/%s/" % c["pasta"]), html, VOLTA)
+                            previa[0], previa[1], "casos/%s/" % c["pasta"]), html, VOLTA)
         destino = DIST / "casos" / c["pasta"] / "index.html"
         destino.parent.mkdir(parents=True)
         destino.write_text(html, encoding="utf-8")
@@ -215,9 +219,6 @@ def main():
         prints = RAIZ / "casos" / c["pasta"] / "prints"  # prints reais do Power BI Desktop (casos 06 e 07)
         if prints.is_dir():
             shutil.copytree(prints, destino.parent / "prints")
-        if c.get("vitrine"):  # na página inicial, o caso aparece pelo print do Power BI
-            vitrines[c["n"]] = vitrine(RAIZ / "casos" / c["pasta"] / c["vitrine"])
-            (DIST / "img" / ("pbi-%s.jpg" % c["n"])).write_bytes(vitrines[c["n"]])
 
     eps = serie.montar(DIST, og, REPO)
     ult = max(eps, key=lambda e: int(e["n"]))

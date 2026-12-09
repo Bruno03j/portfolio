@@ -44,6 +44,27 @@
           {
             "show": false
           }
+        ],
+        "visualTooltip": [
+          {
+            "fontSize": 12,
+            "fontFamily": "Segoe UI",
+            "titleFontColor": {
+              "solid": {
+                "color": "#0B1B4D"
+              }
+            },
+            "valueFontColor": {
+              "solid": {
+                "color": "#0B1B4D"
+              }
+            },
+            "background": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
         ]
       }
     }

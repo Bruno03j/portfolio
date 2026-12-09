@@ -21,10 +21,14 @@ pasta.
   recorrentes (histórico de reforma, ou documento que aparece pela 2ª vez).
 - **Modelo estrela:** `fato_lancamento` ligada a `dim_calendario` (pela data da
   competência), `dim_loja` e `dim_conta`; `Linhas DRE` monta a DRE na matriz.
-- **27 medidas DAX** (`medidas.dax`): DRE, ano anterior, variação, % da receita
-  líquida, EBITDA ajustado e vendas mesmas lojas.
+- **57 medidas DAX** (`medidas.dax`): 31 de cálculo (DRE, ano anterior, variação,
+  % da receita líquida, EBITDA ajustado e vendas mesmas lojas) e 26 de apresentação
+  (títulos, comparações e cores que mudam com o filtro).
 - **3 páginas:** DRE, Lojas e Lançamentos, com segmentação de ano, trimestre e
   loja.
+- **Dica ao passar o mouse:** nas barras e na tabela de lojas, a loja com receita,
+  peso na rede, EBITDA e margem contra o ano anterior; na linha do EBITDA, o mês
+  contra o mesmo mês do ano anterior.
 
 ## Gerar de novo
 

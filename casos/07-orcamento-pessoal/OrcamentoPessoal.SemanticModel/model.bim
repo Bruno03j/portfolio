@@ -758,6 +758,118 @@
             "lineageTag": "eec0b6b3-ef76-57c1-b517-7f813d1cc624"
           },
           {
+            "name": "Participação no liquidado %",
+            "expression": "DIVIDE ( [Liquidado acumulado], CALCULATE ( [Liquidado acumulado], ALL ( dim_elemento ) ) )",
+            "formatString": "0.0%",
+            "displayFolder": "6 Dica",
+            "lineageTag": "87c66b98-59f7-5c45-89c8-8a7d9ee39683"
+          },
+          {
+            "name": "Participação comparação",
+            "expression": "\"do liquidado total\"",
+            "displayFolder": "6 Dica",
+            "lineageTag": "ad760745-6188-524a-b1d6-45ff3dde29c6"
+          },
+          {
+            "name": "Empenhado dica",
+            "expression": "\"R$ \" & FORMAT ( [Empenhado] / 1000000, \"#,0\" ) & \" mi\"",
+            "displayFolder": "6 Dica",
+            "lineageTag": "0c6d4db4-fa73-572b-9536-8107f67a16b9"
+          },
+          {
+            "name": "Liquidado dica",
+            "expression": "\"R$ \" & FORMAT ( [Liquidado acumulado] / 1000000, \"#,0\" ) & \" mi até \" & FORMAT ( MAX ( orcamento_pessoal[data_mes] ), \"mmm/yy\" )",
+            "displayFolder": "6 Dica",
+            "lineageTag": "5abaea6f-89bb-5376-9712-42f483de9994"
+          },
+          {
+            "name": "Liquidado no mês dica",
+            "expression": "VAR m = [Liquidado no mês]\nRETURN IF ( ISBLANK ( m ), \"—\", \"R$ \" & FORMAT ( m / 1000000, \"#,0.0\" ) & \" mi\" )",
+            "displayFolder": "6 Dica",
+            "lineageTag": "c045d6f5-10d0-5215-941c-31859d48bb38"
+          },
+          {
+            "name": "Média dica",
+            "expression": "\"média: R$ \" & FORMAT ( CALCULATE ( [Custo por servidor ativo], ALL ( universidades ) ), \"#,0\" )",
+            "displayFolder": "6 Dica",
+            "lineageTag": "9d986dd7-aeec-5609-bd3d-2cb7650032d8"
+          },
+          {
+            "name": "Empenhado elemento comparação",
+            "expression": "FORMAT ( DIVIDE ( [Liquidado acumulado], [Empenhado] ), \"0.0%\" ) & \" já liquidado\"",
+            "displayFolder": "6 Dica",
+            "lineageTag": "ce102766-cf85-540f-81d6-092d41ddbcb8"
+          },
+          {
+            "name": "Pago comparação",
+            "expression": "FORMAT ( DIVIDE ( [Pago], [Liquidado acumulado] ), \"0.0%\" ) & \" do liquidado\"",
+            "displayFolder": "6 Dica",
+            "lineageTag": "33270b1b-207f-5028-b381-40662cdb6262"
+          },
+          {
+            "name": "Liquidado no mês comparação",
+            "expression": "VAR m = [Liquidado no mês]\nVAR mm = CALCULATE ( [Liquidado no mês], DATEADD ( dim_calendario[data], -1, MONTH ) )\nRETURN IF ( ISBLANK ( m ), \"mês sem retrato\", IF ( ISBLANK ( mm ) || mm = 0, \"sem mês anterior\", FORMAT ( DIVIDE ( m, mm ) - 1, \"▲ 0.0%;▼ 0.0%\" ) & \" sobre o mês anterior\" ) )",
+            "displayFolder": "6 Dica",
+            "lineageTag": "51c20306-1f5e-575d-8e03-636f71804fb6"
+          },
+          {
+            "name": "Dica mês",
+            "expression": "VAR s = SELECTEDVALUE ( dim_universidade[sigla], \"Universidades escolhidas\" )\nVAR m = SELECTEDVALUE ( dim_calendario[Mês] )\nRETURN s & \" · \" & IF ( ISBLANK ( m ), \"\" & MAX ( dim_calendario[ano] ), m & \"/\" & MAX ( dim_calendario[ano] ) )",
+            "displayFolder": "6 Dica",
+            "lineageTag": "2d5a1540-8e2e-56f9-9497-17ee59c5b941"
+          },
+          {
+            "name": "Dica elemento",
+            "expression": "COALESCE ( SELECTEDVALUE ( dim_elemento[Elemento] ), \"Todos os elementos\" ) & \" · \" & MAX ( dim_calendario[ano] )",
+            "displayFolder": "6 Dica",
+            "lineageTag": "a207d412-90bb-50b8-9f83-176befb06026"
+          },
+          {
+            "name": "Dica universidade",
+            "expression": "COALESCE ( SELECTEDVALUE ( universidades[universidade] ), \"66 universidades\" ) & \" · 2025\"",
+            "displayFolder": "6 Dica",
+            "lineageTag": "b78c8172-fab3-5338-a6ad-7fedd35ee904"
+          },
+          {
+            "name": "Custo contra a média %",
+            "expression": "DIVIDE ( [Custo por servidor ativo], CALCULATE ( [Custo por servidor ativo], ALL ( universidades ) ) ) - 1",
+            "formatString": "\"+\"0.0%;\"−\"0.0%;0.0%",
+            "displayFolder": "6 Dica",
+            "lineageTag": "0afbf81c-2b85-5415-9e50-bacada9663ff"
+          },
+          {
+            "name": "Custo contra a média comparação",
+            "expression": "\"contra a média das 66\"",
+            "displayFolder": "6 Dica",
+            "lineageTag": "ceb2a4f5-aed5-5b98-ba4f-c35d75cc3149"
+          },
+          {
+            "name": "Servidores dica comparação",
+            "expression": "\"ativos em dez/25\"",
+            "displayFolder": "6 Dica",
+            "lineageTag": "2eda93e2-3cad-5e21-ac61-26e705bf9461"
+          },
+          {
+            "name": "Liquidado ativo comparação",
+            "expression": "\"pessoal ativo em 2025\"",
+            "displayFolder": "6 Dica",
+            "lineageTag": "7f9554f6-9bed-5bc6-b491-3fd8f0e3c6c4"
+          },
+          {
+            "name": "Liquidado pessoal ativo",
+            "expression": "SUM ( universidades[liquidado_pessoal_ativos] )",
+            "formatString": "\"R$\" #,0",
+            "displayFolder": "6 Dica",
+            "lineageTag": "ad001f01-f4e4-53d8-9739-a97ac25edffc"
+          },
+          {
+            "name": "Aposentadorias % do quadro",
+            "expression": "DIVIDE ( [Aposentadorias previstas], [Servidores] )",
+            "formatString": "0.0%",
+            "displayFolder": "6 Dica",
+            "lineageTag": "cc682f8f-419b-5e68-98e7-9779b1c0604f"
+          },
+          {
             "name": "Posição no custo",
             "expression": "IF ( HASONEVALUE ( universidades[universidade] ), RANKX ( ALL ( universidades[universidade] ), [Custo por servidor ativo] ) )",
             "formatString": "#,0",
