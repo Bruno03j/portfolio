@@ -15,6 +15,7 @@
 <meta property="og:image:alt" content="Bruno Joaquim · Portfólio de finanças, controladoria e BI">
 <meta property="og:url" content="https://bruno03j.github.io/portfolio/">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a66'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3EBJ%3C/text%3E%3C/svg%3E">
 <title>Bruno Joaquim · Portfólio de finanças, controladoria e BI</title>
 <meta name="theme-color" content="#0b1a66">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -386,8 +387,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const fmt0 = new Intl.NumberFormat('pt-BR');
 const AREAS = [['todos', 'Todos os casos', () => true], ['fin', 'Financeiro', c => c.area === 'fin'], ['com', 'Comercial', c => c.area === 'com'], ['est', 'Estoque e compras', c => c.area === 'est'], ['sql', 'Com SQL', c => c.ferramentas.includes('SQL')], ['pbi', 'Com Power BI', c => c.ferramentas.includes('Power BI')]];
 const NOME_AREA = {fin: 'Financeiro', com: 'Comercial', est: 'Estoque e compras'};
-const ORDEM = ['07', '01', '06', '05', '02', '03', '04'];  // financeiro primeiro, o mais recente no topo
-const DESTAQUE = ['06', '01'];  // + o episódio mais recente da série
+const ORDEM = ['01', '02', '03', '04', '05', '06', '07'];  // casos sempre em sequência
+const DESTAQUE = ['01', '06'];  // em sequência, + o episódio mais recente da série
 const CURTO = {'01': 'DRE', '02': 'Vendas', '03': 'Estoque', '04': 'Compras', '05': 'Release', '06': 'Power BI', '07': 'Pessoal'};
 const ARTIF = D.links === 'artifact';
 // no site, os casos ficam ao lado da página; no artifact, cada caso é um artifact próprio

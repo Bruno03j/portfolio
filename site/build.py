@@ -65,7 +65,16 @@ def og(titulo, descricao, imagem, tamanho, caminho):
             '<meta property="og:image:alt" content="%s">\n'
             '<meta property="og:url" content="%s">\n'
             '<meta name="twitter:card" content="summary_large_image">\n'
-            % (e(descricao), e(titulo), e(descricao), SITE + imagem, tamanho[0], tamanho[1], e(titulo), SITE + caminho))
+            % (e(descricao), e(titulo), e(descricao), SITE + imagem, tamanho[0], tamanho[1], e(titulo), SITE + caminho)
+            + ICONE + '\n')
+
+
+# ícone da aba: "BJ" nas cores do site, dentro da própria página (sem arquivo e sem 404)
+ICONE = ('<link rel="icon" href="data:image/svg+xml,'
+         "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
+         "%3Crect width='64' height='64' rx='14' fill='%230b1a66'/%3E"
+         "%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='700' "
+         "fill='%23fff' text-anchor='middle'%3EBJ%3C/text%3E%3C/svg%3E\">")
 
 
 def vitrine(origem):

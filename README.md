@@ -1,4 +1,37 @@
-# Portfólio — base de dados de varejo
+# Portfólio · Bruno Joaquim · finanças, controladoria e BI
+
+**Site: [bruno03j.github.io/portfolio](https://bruno03j.github.io/portfolio/)**
+
+DRE, orçamento e metas, com cada número conferido ao centavo. São 7 casos, cada um
+com o problema, o que foi construído e a conferência que prova o número. Os dados
+são fictícios (casos 01 a 06, base da Arvoredo Moda descrita abaixo) ou públicos
+(caso 07). Nada vem de empresa real.
+
+## Casos
+
+| Caso | O que mostra | Ferramentas | Página | Código |
+|---|---|---|---|---|
+| 01 · DRE comparativo | DRE 2026 x 2025 só com lojas comparáveis, com alerta de lançamento repetido ou fora do padrão. | Python, JavaScript, HTML e CSS | [abrir](https://bruno03j.github.io/portfolio/casos/01-dre/) | [casos/01-dre](casos/01-dre) |
+| 02 · Vendas e metas | Meta por vendedor e por dia, ranking da equipe e alerta de desconto fora da política. | Python, JavaScript, HTML e CSS | [abrir](https://bruno03j.github.io/portfolio/casos/02-vendas-metas/) | [casos/02-vendas-metas](casos/02-vendas-metas) |
+| 03 · Estoque e transferências | Saldo diário por loja e produto, ruptura, venda perdida e sugestão de transferência. | Python, JavaScript, HTML e CSS | [abrir](https://bruno03j.github.io/portfolio/casos/03-estoque/) | [casos/03-estoque](casos/03-estoque) |
+| 04 · Plano de compras por categoria e grade | Plano de compras (OTB) pela demanda real, com a curva de tamanhos de cada categoria. | SQL, Python, JavaScript, HTML e CSS | [abrir](https://bruno03j.github.io/portfolio/casos/04-compras/) | [casos/04-compras](casos/04-compras) |
+| 05 · Release de resultados | Release trimestral no formato das varejistas listadas, com ponte de margem e EBITDA ajustado. | SQL, Python, JavaScript, HTML e CSS | [abrir](https://bruno03j.github.io/portfolio/casos/05-release/) | [casos/05-release](casos/05-release) |
+| 06 · DRE em Power BI | A DRE em Power BI: Power Query, modelo estrela e 31 medidas DAX, em projeto PBIP. | Power BI, DAX, Power Query, SQL, Python | [abrir](https://bruno03j.github.io/portfolio/casos/06-powerbi/) | [casos/06-powerbi](casos/06-powerbi) |
+| 07 · Orçamento de pessoal | Previsto, comprometido, realizado e projetado da folha da UFMT, da UFMS e da UFG, com projeção testada nos anos já fechados. | Power BI, DAX, Power Query, Excel, Python | [abrir](https://bruno03j.github.io/portfolio/casos/07-orcamento-pessoal/) | [casos/07-orcamento-pessoal](casos/07-orcamento-pessoal) |
+
+## Série Do artigo à planilha
+
+Um estudo acadêmico por semana, testado em dados públicos, com planilha para conferir.
+Página da série: [bruno03j.github.io/portfolio/serie](https://bruno03j.github.io/portfolio/serie/).
+
+| Episódio | Página | Código |
+|---|---|---|
+| 01 · Lei de Benford no cartão do governo federal | [abrir](https://bruno03j.github.io/portfolio/serie/01-benford/) | [linkedin/serie/01-benford](linkedin/serie/01-benford) |
+| 02 · Prejuízo e o prazo do balanço | [abrir](https://bruno03j.github.io/portfolio/serie/02-balanco-atrasado/) | [linkedin/serie/02-balanco-atrasado](linkedin/serie/02-balanco-atrasado) |
+
+---
+
+# Base de dados de varejo (casos 01 a 06)
 
 Base fictícia de uma rede de moda, a **Arvoredo Moda**, criada para os casos
 do portfólio (painéis de vendas, metas, estoque e DRE). Nenhum dado vem de
