@@ -1,0 +1,107 @@
+{
+ "Investimentos|2020": {
+  "empenhado_ano_bi": 43.79,
+  "empenhado_dez_bi": 15.62,
+  "parte_dez": 0.3567,
+  "vezes_mes_medio_jan_nov": 6.1,
+  "nao_liquidado_no_ano": 0.5361
+ },
+ "Investimentos|2021": {
+  "empenhado_ano_bi": 40.24,
+  "empenhado_dez_bi": 12.75,
+  "parte_dez": 0.3168,
+  "vezes_mes_medio_jan_nov": 5.1,
+  "nao_liquidado_no_ano": 0.5957
+ },
+ "Investimentos|2022": {
+  "empenhado_ano_bi": 45.64,
+  "empenhado_dez_bi": 16.61,
+  "parte_dez": 0.3639,
+  "vezes_mes_medio_jan_nov": 6.29,
+  "nao_liquidado_no_ano": 0.6036
+ },
+ "Investimentos|2023": {
+  "empenhado_ano_bi": 60.87,
+  "empenhado_dez_bi": 12.59,
+  "parte_dez": 0.2067,
+  "vezes_mes_medio_jan_nov": 2.87,
+  "nao_liquidado_no_ano": 0.5326
+ },
+ "Investimentos|2025": {
+  "empenhado_ano_bi": 68.28,
+  "empenhado_dez_bi": 15.91,
+  "parte_dez": 0.2329,
+  "vezes_mes_medio_jan_nov": 3.34,
+  "nao_liquidado_no_ano": 0.4481
+ },
+ "Outras despesas correntes|2020": {
+  "empenhado_ano_bi": 1799.68,
+  "empenhado_dez_bi": 2.03,
+  "parte_dez": 0.0011,
+  "vezes_mes_medio_jan_nov": 0.01,
+  "nao_liquidado_no_ano": 0.0448
+ },
+ "Outras despesas correntes|2021": {
+  "empenhado_ano_bi": 1590.9,
+  "empenhado_dez_bi": 103.55,
+  "parte_dez": 0.0651,
+  "vezes_mes_medio_jan_nov": 0.77,
+  "nao_liquidado_no_ano": 0.0467
+ },
+ "Outras despesas correntes|2022": {
+  "empenhado_ano_bi": 1864.24,
+  "empenhado_dez_bi": 62.01,
+  "parte_dez": 0.0333,
+  "vezes_mes_medio_jan_nov": 0.38,
+  "nao_liquidado_no_ano": 0.0405
+ },
+ "Outras despesas correntes|2023": {
+  "empenhado_ano_bi": 2106.94,
+  "empenhado_dez_bi": 138.87,
+  "parte_dez": 0.0659,
+  "vezes_mes_medio_jan_nov": 0.78,
+  "nao_liquidado_no_ano": 0.038
+ },
+ "Outras despesas correntes|2025": {
+  "empenhado_ano_bi": 2434.19,
+  "empenhado_dez_bi": 100.57,
+  "parte_dez": 0.0413,
+  "vezes_mes_medio_jan_nov": 0.47,
+  "nao_liquidado_no_ano": 0.0362
+ },
+ "Pessoal e encargos|2020": {
+  "empenhado_ano_bi": 254.95,
+  "empenhado_dez_bi": 6.7,
+  "parte_dez": 0.0263,
+  "vezes_mes_medio_jan_nov": 0.3,
+  "nao_liquidado_no_ano": 0.0028
+ },
+ "Pessoal e encargos|2021": {
+  "empenhado_ano_bi": 261.79,
+  "empenhado_dez_bi": 5.55,
+  "parte_dez": 0.0212,
+  "vezes_mes_medio_jan_nov": 0.24,
+  "nao_liquidado_no_ano": 0.0018
+ },
+ "Pessoal e encargos|2022": {
+  "empenhado_ano_bi": 267.58,
+  "empenhado_dez_bi": 3.0,
+  "parte_dez": 0.0112,
+  "vezes_mes_medio_jan_nov": 0.12,
+  "nao_liquidado_no_ano": 0.0015
+ },
+ "Pessoal e encargos|2023": {
+  "empenhado_ano_bi": 275.25,
+  "empenhado_dez_bi": 17.48,
+  "parte_dez": 0.0635,
+  "vezes_mes_medio_jan_nov": 0.75,
+  "nao_liquidado_no_ano": 0.0026
+ },
+ "Pessoal e encargos|2025": {
+  "empenhado_ano_bi": 289.43,
+  "empenhado_dez_bi": -3.32,
+  "parte_dez": -0.0115,
+  "vezes_mes_medio_jan_nov": -0.12,
+  "nao_liquidado_no_ano": 0.0021
+ }
+}
