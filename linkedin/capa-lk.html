@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Capa LinkedIn</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Capa do LinkedIn: 1584 x 396. A foto do perfil cobre o canto inferior esquerdo (até ~x 420). */
+  :root{--cobalto:#1240e0;--grade:#2a56ec;--claro:#d6e0ff;--branco:#ffffff;--ambar:#ffc93c}
+  *{box-sizing:border-box;margin:0}
+  html,body{width:1584px;height:396px;overflow:hidden;background:var(--cobalto)}
+  .capa{position:relative;width:1584px;height:396px;color:var(--branco);font-family:"Space Grotesk",sans-serif}
+  svg.fundo{position:absolute;inset:0}
+  .texto{position:absolute;left:440px;top:72px;width:660px;white-space:nowrap}
+  .olho{font-family:"IBM Plex Mono",monospace;font-size:19px;letter-spacing:.12em;color:var(--claro);text-transform:uppercase}
+  h1{font-size:88px;font-weight:700;letter-spacing:-.035em;line-height:1;margin-top:12px}
+  .frase{font-size:27px;font-weight:500;margin-top:18px;letter-spacing:-.01em}
+  .frase b{color:var(--ambar);font-weight:700}
+  .url{font-family:"IBM Plex Mono",monospace;font-size:20px;color:var(--claro);margin-top:20px}
+  .url span{color:var(--branco);font-weight:500}
+</style>
+</head>
+<body>
+<div class="capa">
+  <svg class="fundo" width="1584" height="396" viewBox="0 0 1584 396" aria-hidden="true">
+    <!-- grade de planilha: colunas A, B, C... e linhas a cada 33 px -->
+    <g stroke="var(--grade)" stroke-width="1">
+      <line x1="0" y1="33" x2="1584" y2="33"/>
+      <line x1="0" y1="66" x2="1584" y2="66"/><line x1="0" y1="99" x2="1584" y2="99"/>
+      <line x1="0" y1="132" x2="1584" y2="132"/><line x1="0" y1="165" x2="1584" y2="165"/>
+      <line x1="0" y1="198" x2="1584" y2="198"/><line x1="0" y1="231" x2="1584" y2="231"/>
+      <line x1="0" y1="264" x2="1584" y2="264"/><line x1="0" y1="297" x2="1584" y2="297"/>
+      <line x1="0" y1="330" x2="1584" y2="330"/><line x1="0" y1="363" x2="1584" y2="363"/>
+    </g>
+    <g id="colunas" stroke="var(--grade)" stroke-width="1"></g>
+    <g id="letras" font-family="IBM Plex Mono, monospace" font-size="15" fill="var(--claro)" opacity=".75"></g>
+
+    <!-- cascata da DRE: receita 100, CMV -47,5, despesas -34,4, EBITDA 18,1 (base em y 330, 240 px = 100) -->
+    <g font-family="IBM Plex Mono, monospace" font-size="17" text-anchor="middle">
+      <rect x="1130" y="90" width="78" height="240" fill="var(--branco)"/>
+      <line x1="1208" y1="90" x2="1232" y2="90" stroke="var(--branco)" stroke-dasharray="4 4"/>
+      <rect x="1232" y="90" width="78" height="114" fill="none" stroke="var(--branco)" stroke-width="3"/>
+      <line x1="1310" y1="204" x2="1334" y2="204" stroke="var(--branco)" stroke-dasharray="4 4"/>
+      <rect x="1334" y="204" width="78" height="83" fill="none" stroke="var(--branco)" stroke-width="3"/>
+      <line x1="1412" y1="287" x2="1436" y2="287" stroke="var(--branco)" stroke-dasharray="4 4"/>
+      <rect x="1436" y="287" width="78" height="43" fill="var(--ambar)"/>
+      <line x1="1110" y1="330" x2="1534" y2="330" stroke="var(--branco)" stroke-width="2"/>
+      <text x="1169" y="356" fill="var(--branco)">receita</text>
+      <text x="1271" y="356" fill="var(--branco)">CMV</text>
+      <text x="1373" y="356" fill="var(--branco)">despesas</text>
+      <text x="1475" y="356" fill="var(--ambar)" font-weight="500">EBITDA</text>
+      <text x="1475" y="276" fill="var(--ambar)" font-family="Space Grotesk, sans-serif" font-size="26" font-weight="700">18%</text>
+    </g>
+  </svg>
+
+  <div class="texto">
+    <div class="olho">Analista administrativo · Cuiabá</div>
+    <h1>Bruno Joaquim</h1>
+    <div class="frase">Finanças, controladoria e BI: <b>do lançamento à DRE.</b></div>
+    <div class="url">portfólio → <span>bruno03j.github.io/portfolio</span></div>
+  </div>
+</div>
+<script>
+  // colunas da planilha a cada 96 px, com as letras no topo
+  const ns = 'http://www.w3.org/2000/svg', col = document.getElementById('colunas'), let_ = document.getElementById('letras');
+  for (let i = 0, x = 48; x < 1584; i++, x += 96) {
+    const l = document.createElementNS(ns, 'line');
+    Object.entries({x1: x, y1: 0, x2: x, y2: 396}).forEach(([k, v]) => l.setAttribute(k, v));
+    col.appendChild(l);
+    const t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', x + 48); t.setAttribute('y', 22); t.setAttribute('text-anchor', 'middle');
+    t.textContent = String.fromCharCode(65 + i);
+    let_.appendChild(t);
+  }
+</script>
+</body>
+</html>
