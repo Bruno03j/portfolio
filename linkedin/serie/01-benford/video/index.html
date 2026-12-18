@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1350" />
+    <title>Do artigo à planilha #1 · Lei de Benford (vídeo)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* Fontes locais (OFL): o HyperFrames exige @font-face para cada família nomeada. */
+      @font-face { font-family: "Space Grotesk"; src: url("fonts/SpaceGrotesk-Variable.ttf") format("truetype"); font-weight: 300 700; }
+      @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Regular.ttf") format("truetype"); font-weight: 400; }
+      @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Medium.ttf") format("truetype"); font-weight: 500; }
+      @font-face { font-family: "Inter"; src: url("fonts/Inter-Variable.ttf") format("truetype"); font-weight: 100 900; }
+
+      :root {
+        --azul: #1240e0;
+        --amarelo: #ffc93c;
+        --branco: #ffffff;
+        --margem: 70px;
+        --chart-h: 420px;
+        --chart-top: 590px;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { background: var(--azul); color: var(--branco); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Inter", sans-serif; }
+
+      /* Fundo: azul com quadriculado, igual ao carrossel */
+      #fundo {
+        position: absolute; inset: 0; background-color: var(--azul);
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.10) 1px, transparent 1px);
+        background-size: 108px 108px;
+      }
+
+      .mono { font-family: "IBM Plex Mono", monospace; letter-spacing: 0.04em; }
+      .topo {
+        position: absolute; left: var(--margem); right: var(--margem); top: 64px;
+        display: flex; justify-content: space-between; font-size: 26px; font-weight: 500;
+      }
+      .topo .ep { color: var(--amarelo); }
+
+      .rodape {
+        position: absolute; left: var(--margem); right: var(--margem); bottom: 48px;
+        border-top: 2px solid rgba(255, 255, 255, 0.55); padding-top: 22px;
+        display: flex; justify-content: space-between; gap: 30px; font-size: 24px; line-height: 1.35;
+      }
+      .rodape .fonte { max-width: 760px; }
+      .rodape .autor { font-weight: 500; white-space: nowrap; }
+
+      .cena { position: absolute; inset: 0; }
+      .bloco { position: absolute; left: var(--margem); right: var(--margem); top: 170px; }
+      .kicker { display: block; color: var(--amarelo); font-size: 30px; font-weight: 500; letter-spacing: 0.12em; margin-bottom: 26px; }
+      .titulo { display: block; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 92px; line-height: 1.04; letter-spacing: -0.02em; }
+      .titulo.medio { font-size: 80px; }
+      .amarelo { color: var(--amarelo); }
+      .texto { display: block; font-size: 40px; line-height: 1.32; margin-top: 30px; max-width: 940px; }
+      .texto b { font-weight: 700; color: var(--amarelo); }
+
+      /* Abertura e fecho: texto mais ao centro */
+      #c1 .bloco { top: 250px; }
+      #c4 .bloco { top: 260px; }
+      .selo {
+        display: inline-block; margin-top: 56px; padding: 18px 26px; border: 3px solid var(--amarelo);
+        border-radius: 14px; font-size: 30px; font-weight: 500; color: var(--amarelo);
+      }
+
+      /* Gráfico: um conjunto de barras que muda de compras para saques */
+      #grafico .area { position: absolute; left: var(--margem); right: var(--margem); top: var(--chart-top); height: var(--chart-h); }
+      .col { position: absolute; bottom: 0; width: 88px; height: var(--chart-h); }
+      .barra {
+        position: absolute; left: 0; right: 0; bottom: 0; height: var(--chart-h);
+        background: var(--branco); border-radius: 8px 8px 0 0; transform-origin: 50% 100%;
+      }
+      .marca { position: absolute; left: -8px; right: -8px; height: 10px; border-radius: 5px; background: var(--amarelo); }
+      .digito {
+        position: absolute; top: calc(var(--chart-top) + var(--chart-h) + 14px); width: 88px; text-align: center;
+        font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 40px;
+      }
+      .rotulo {
+        position: absolute; left: var(--margem); width: 260px;
+        font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 30px; color: var(--amarelo);
+      }
+      .legenda {
+        position: absolute; left: var(--margem); right: var(--margem); top: calc(var(--chart-top) + var(--chart-h) + 80px);
+        display: flex; gap: 44px; font-size: 24px; font-weight: 500; align-items: center;
+      }
+      .legenda span { display: inline-flex; align-items: center; gap: 14px; }
+      .chip-obs { display: inline-block; width: 26px; height: 26px; background: var(--branco); border-radius: 4px; }
+      .chip-esp { display: inline-block; width: 40px; height: 10px; background: var(--amarelo); border-radius: 5px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="19" data-width="1080" data-height="1350">
+      <div id="fundo"></div>
+
+      <!-- Fixos: topo e rodapé com fonte (regra: fonte em tudo) -->
+      <section id="fixos" class="clip" data-start="0" data-duration="19" data-track-index="0">
+        <div class="topo mono"><span>DO ARTIGO À PLANILHA · #1</span><span class="ep">LEI DE BENFORD</span></div>
+        <div class="rodape mono">
+          <span class="fonte">Fonte: Portal da Transparência (CPGF), jan/2025 a out/2026. Cálculo meu.</span>
+          <span class="autor">Bruno Joaquim</span>
+        </div>
+      </section>
+
+      <!-- Cena 1 (0–4 s): gancho -->
+      <section id="c1" class="clip cena" data-start="0" data-duration="4" data-track-index="1">
+        <div class="bloco">
+          <span id="c1-k" class="kicker mono">LEI DE BENFORD COM DADO PÚBLICO</span>
+          <span id="c1-t1" class="titulo">R$ 227 milhões no cartão do governo.</span>
+          <span id="c1-t2" class="titulo amarelo">Testei com uma lei de 1881.</span>
+          <span id="c1-x" class="texto">297.517 transações, de jan/2025 a out/2026.</span>
+        </div>
+      </section>
+
+      <!-- Cena 2 (4–9,5 s): compras passam -->
+      <section id="c2" class="clip cena" data-start="4" data-duration="5.5" data-track-index="1">
+        <div class="bloco">
+          <span id="c2-k" class="kicker mono">194.807 COMPRAS</span>
+          <span id="c2-t" class="titulo">Compras: passou.</span>
+          <span id="c2-x" class="texto">O 1º dígito segue a lei. Desvio médio de <b>0,0075</b>: aceitável no critério de Nigrini.</span>
+        </div>
+      </section>
+
+      <!-- Cena 3 (9,5–14,5 s): saques reprovam -->
+      <section id="c3" class="clip cena" data-start="9.5" data-duration="5" data-track-index="1">
+        <div class="bloco">
+          <span id="c3-k" class="kicker mono">25.645 SAQUES</span>
+          <span id="c3-t1" class="titulo medio">Saques: reprovou.</span>
+          <span id="c3-t2" class="titulo medio amarelo">E estava certo.</span>
+          <span id="c3-x" class="texto"><b>94,5%</b> são valores redondos: o caixa só entrega nota inteira.</span>
+        </div>
+      </section>
+
+      <!-- Gráfico (4–14,5 s): barras observadas (branco) x previsto pela lei (amarelo) -->
+      <section id="grafico" class="clip cena" data-start="4" data-duration="10.5" data-track-index="2">
+        <div id="g-tudo" class="cena">
+          <div class="area" id="g-area"></div>
+          <div id="g-digitos"></div>
+          <div id="g-rot-compra" class="rotulo">30,7%</div>
+          <div id="g-rot-saque" class="rotulo">50,3%</div>
+          <div class="legenda mono" id="g-leg">
+            <span><i class="chip-obs"></i>observado</span>
+            <span><i class="chip-esp"></i>previsto pela Lei de Benford</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cena 4 (14,5–19 s): conclusão + chamada -->
+      <section id="c4" class="clip cena" data-start="14.5" data-duration="4.5" data-track-index="1">
+        <div class="bloco">
+          <span id="c4-t1" class="titulo">A lei não prova irregularidade.</span>
+          <span id="c4-t2" class="titulo amarelo">Ela diz onde olhar primeiro.</span>
+          <span id="c4-x" class="texto">Refiz a conta numa planilha só com fórmulas do Excel. Deu o mesmo resultado.</span>
+          <span id="c4-s" class="selo mono">Planilha e código no perfil, em Destaque</span>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      // Dados de cpgf_resultados.json (1º dígito, em %). Previsto: log10(1 + 1/d).
+      const PREVISTO = [30.1, 17.6, 12.5, 9.7, 7.9, 6.7, 5.8, 5.1, 4.6];
+      const COMPRAS  = [30.72, 19.44, 13.42, 8.95, 7.2, 5.88, 5.41, 4.74, 4.24];
+      const SAQUES   = [50.29, 8.48, 7.85, 7.04, 8.03, 6.08, 4.64, 4.3, 3.29];
+      const TETO = 55;      // % que ocupa a altura toda do gráfico
+      const CHART_H = 420;  // igual a --chart-h
+      const TOPO = 590;     // igual a --chart-top
+      const LARGURA = 940, COL = 88;
+      const passo = (LARGURA - COL) / 8;
+
+      const area = document.getElementById("g-area");
+      const digitos = document.getElementById("g-digitos");
+      const barras = [], marcas = [];
+      for (let i = 0; i < 9; i++) {
+        const col = document.createElement("div");
+        col.className = "col";
+        col.style.left = (i * passo) + "px";
+        const barra = document.createElement("div");
+        barra.className = "barra";
+        barra.id = "g-b" + (i + 1);
+        const marca = document.createElement("div");
+        marca.className = "marca";
+        marca.id = "g-m" + (i + 1);
+        marca.style.bottom = (PREVISTO[i] / TETO * CHART_H - 5) + "px";
+        col.appendChild(barra);
+        col.appendChild(marca);
+        area.appendChild(col);
+        const d = document.createElement("div");
+        d.className = "digito";
+        d.style.left = (70 + i * passo) + "px";
+        d.textContent = String(i + 1);
+        digitos.appendChild(d);
+        barras.push(barra);
+        marcas.push(marca);
+      }
+      // Rótulo do dígito 1 logo acima da barra
+      const topoBarra = (pct) => TOPO + CHART_H - pct / TETO * CHART_H - 46;
+      document.getElementById("g-rot-compra").style.top = topoBarra(COMPRAS[0]) + "px";
+      document.getElementById("g-rot-saque").style.top = topoBarra(SAQUES[0]) + "px";
+
+      document.fonts.ready.then(() => {
+        const tl = gsap.timeline({ paused: true });
+        const entra = (sel, t, extra = {}) =>
+          tl.fromTo(sel, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", immediateRender: false, ...extra }, t);
+        const sai = (sel, t) => tl.to(sel, { opacity: 0, y: -24, duration: 0.4, ease: "power2.in" }, t);
+
+        // Estado inicial de tudo que entra depois
+        tl.set(["#c1-k", "#c1-t1", "#c1-t2", "#c1-x"], { opacity: 0 }, 0);
+
+        // Cena 1
+        entra("#c1-k", 0.2);
+        entra("#c1-t1", 0.45);
+        entra("#c1-t2", 1.1);
+        entra("#c1-x", 1.7);
+        sai(["#c1-k", "#c1-t1", "#c1-t2", "#c1-x"], 3.55);
+
+        // Gráfico: marcas do previsto, depois barras das compras
+        tl.set(barras, { scaleY: 0 }, 0);
+        tl.set(marcas, { opacity: 0 }, 0);
+        tl.set(["#g-rot-compra", "#g-rot-saque", "#g-leg", "#g-digitos"], { opacity: 0 }, 0);
+        entra("#g-digitos", 4.1);
+        entra("#g-leg", 4.3);
+        tl.to(marcas, { opacity: 1, duration: 0.3, stagger: 0.05 }, 4.4);
+        barras.forEach((b, i) => {
+          tl.to(b, { scaleY: COMPRAS[i] / TETO, duration: 0.9, ease: "power3.out" }, 5.0 + i * 0.07);
+        });
+        entra("#g-rot-compra", 6.0);
+
+        // Cena 2
+        tl.set(["#c2-k", "#c2-t", "#c2-x"], { opacity: 0 }, 0);
+        entra("#c2-k", 4.1);
+        entra("#c2-t", 4.3);
+        entra("#c2-x", 4.9);
+        sai(["#c2-k", "#c2-t", "#c2-x"], 9.05);
+
+        // Barras viram saques; o 1 fica amarelo
+        tl.to("#g-rot-compra", { opacity: 0, duration: 0.3 }, 9.3);
+        barras.forEach((b, i) => {
+          tl.to(b, { scaleY: SAQUES[i] / TETO, duration: 1.0, ease: "power3.inOut" }, 9.6 + i * 0.05);
+        });
+        entra("#g-rot-saque", 10.7);
+
+        // Cena 3
+        tl.set(["#c3-k", "#c3-t1", "#c3-t2", "#c3-x"], { opacity: 0 }, 0);
+        entra("#c3-k", 9.6);
+        entra("#c3-t1", 9.8);
+        entra("#c3-t2", 10.5);
+        entra("#c3-x", 11.2);
+        sai(["#c3-k", "#c3-t1", "#c3-t2", "#c3-x"], 14.05);
+        tl.to("#g-tudo", { opacity: 0, duration: 0.45, ease: "power2.in" }, 14.0);
+
+        // Cena 4 (segura os 2 últimos segundos)
+        tl.set(["#c4-t1", "#c4-t2", "#c4-x", "#c4-s"], { opacity: 0 }, 0);
+        entra("#c4-t1", 14.6);
+        entra("#c4-t2", 15.3);
+        entra("#c4-x", 15.9);
+        entra("#c4-s", 16.4, { ease: "back.out(1.6)" });
+
+        window.__timelines["main"] = tl;
+      });
+    </script>
+  </body>
+</html>

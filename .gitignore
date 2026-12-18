@@ -10,3 +10,6 @@ casos/*/index.html
 # Power BI Desktop: configurações locais e cache
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
+
+# HyperFrames: estado local do editor
+.hyperframes/
