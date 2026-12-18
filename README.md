@@ -90,6 +90,8 @@ Modelo estrela. As dimensões começam com `dim_` e os fatos com `fato_`.
 | `fato_saida_outlet` | sobra de coleção encerrada que saiu da loja para o outlet | loja, SKU, data |
 | `fato_estoque_mensal` | saldo de fim de mês por loja e SKU | loja, SKU |
 | `fato_lancamento` | lançamento contábil | loja, conta, data |
+| `dim_fornecedor` | fornecedor (categoria e data de cadastro) | |
+| `fato_conta_pagar` | título a pagar, nota a nota (emissão, vencimento, pagamento, aprovador) | fornecedor, loja ou sede, conta, lançamento |
 
 Detalhes que mudam o resultado:
 
@@ -110,10 +112,21 @@ Detalhes que mudam o resultado:
   trânsito no fim do período.
 - Comissão: vendedor 3%, sênior 3,5% sobre a própria venda líquida de
   devoluções. Gerente 1% sobre a venda da loja.
+- Contas a pagar fecha com a DRE: as notas de aluguel, condomínio, energia,
+  marketing e manutenção somam o lançamento de mesmo `documento_lancamento`;
+  as notas da sede somam o rateio do mês (conta 6.1); as notas de mercadoria
+  (centro de custo CD) somam as entradas no CD a preço de custo. Usa um gerador
+  separado: as outras tabelas não mudaram com a inclusão.
+- Alçada: até R$ 5 mil aprova um analista (FIN-01 ou FIN-02), até R$ 50 mil o
+  gerente financeiro (GER-FIN), acima disso a diretoria (DIR).
+- As notas da sede seguem a Lei de Benford no primeiro dígito (desvio médio
+  aceitável pelo critério de Nigrini). As das lojas não seguem: aluguel,
+  condomínio e energia se repetem todo mês. `data_pagamento` vazia é título
+  que vence depois de dez/2026.
 
 ## Eventos plantados
 
-Oito acontecimentos foram colocados de propósito para os painéis
+Doze acontecimentos foram colocados de propósito para os painéis
 encontrarem. O arquivo `dados/eventos_plantados.json` diz onde está cada
 um e com quais números (é o gabarito):
 
@@ -127,6 +140,10 @@ um e com quais números (é o gabarito):
 | E6 | SKU mais procurado da OI26 comprado de menos: ruptura na rede toda |
 | E7 | SKU de pouca saída da PV25 comprado demais: pior sell-through e sobra para o outlet |
 | E8 | Jeans vende G e GG muito acima da grade padrão de compra (P 20, M 35, G 30, GG 15) |
+| E9 | Serviço da sede partido em notas logo abaixo da alçada de R$ 5 mil (jul–nov/2026, FIN-02) |
+| E10 | Fornecedor de fachada: cadastrado em mar/2026, valores redondos, notas 1, 2, 3... (FIN-02) |
+| E11 | Nota de mercadoria da PV26 paga duas vezes |
+| E12 | Nota de R$ 189,73 digitada como R$ 18.973,00 (fev/2026) |
 
 ## Banco SQL
 

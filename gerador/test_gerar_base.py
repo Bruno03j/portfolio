@@ -8,6 +8,7 @@ A base completa é gerada uma vez (uns 15 s) e todos os testes leem dela.
 
 import csv
 import json
+import math
 import tempfile
 import unittest
 from collections import defaultdict
@@ -222,7 +223,7 @@ class TestBaseCompleta(unittest.TestCase):
 
     # ------------------------------------------------------------- eventos
     def test_todos_os_eventos_presentes(self):
-        self.assertEqual(sorted(self.eventos), ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"])
+        self.assertEqual(set(self.eventos), {"E%d" % i for i in range(1, 13)})
 
     def test_tamanho_valido_e_grade_do_jeans(self):
         cat = {p[0]: p[2] for p in self.t["dim_produto"]}
@@ -250,6 +251,99 @@ class TestBaseCompleta(unittest.TestCase):
         variacao = {l: rec[(l, 2026)] / rec[(l, 2025)] - 1 for l in comparaveis}
         self.assertEqual(min(variacao, key=variacao.get), g.SAIDA_GERENTE["loja"])
 
+    # ------------------------------------------------------ contas a pagar
+    def _cp(self):
+        return self.t["fato_conta_pagar"]
+
+    def test_notas_de_loja_somam_o_lancamento(self):
+        lanc, cp = defaultdict(int), defaultdict(int)
+        for l in self.t["fato_lancamento"]:
+            if l[4] in g.CONTAS_FORNECEDOR:
+                lanc[l[6]] -= l[7]
+        for t in self._cp():
+            if t[13]:
+                cp[t[13]] += t[11]
+        self.assertEqual(dict(lanc), dict(cp))
+
+    def test_notas_da_sede_somam_o_rateio(self):
+        rateio, sede = defaultdict(int), defaultdict(int)
+        for l in self.t["fato_lancamento"]:
+            if l[4] == "6.1":
+                rateio[l[2]] -= l[7]
+        for t in self._cp():
+            if t[4] == "SEDE":
+                sede[t[3]] += t[11]
+        self.assertEqual(dict(rateio), dict(sede))
+
+    def test_mercadoria_bate_com_as_entradas_no_cd(self):
+        custo = {p[0]: p[7] for p in self.t["dim_produto"]}
+        entradas, cp = defaultdict(int), defaultdict(int)
+        for e in self.t["fato_entrada_estoque"]:
+            if e[5] == "entrada_cd":
+                entradas[e[3]] += e[4] * custo[e[3]]
+        e11 = self.eventos["E11"]["onde"]
+        for t in self._cp():
+            if t[4] == "CD":
+                cp[t[7]] += t[11]
+        cp[e11["sku"]] -= round(self.eventos["E11"]["numeros"]["valor_pago_a_mais"] * 100)
+        self.assertEqual(dict(entradas), dict(cp))
+
+    def test_alcada_e_datas(self):
+        for t in self._cp():
+            valor, aprov = t[11], t[12]
+            esperado = g.ANALISTAS if valor <= g.ALCADA[0] else (("GER-FIN",) if valor <= g.ALCADA[1] else ("DIR",))
+            self.assertIn(aprov, esperado, t)
+            self.assertLessEqual(t[8], t[9])
+            if t[10] is None:
+                self.assertGreater(t[9], g.FIM)
+            else:
+                self.assertGreaterEqual(t[10], t[8])
+
+    def test_titulos_repetidos_sao_so_o_aluguel_e_o_e11(self):
+        por_nf = defaultdict(list)
+        for t in self._cp():
+            por_nf[(t[1], t[2])].append(t)
+        repetidos = {k: ts for k, ts in por_nf.items() if len(ts) > 1}
+        e11 = self.eventos["E11"]["onde"]
+        aluguel = [k for k, ts in repetidos.items() if ts[0][4] == g.ALUGUEL_DUPLICADO["loja"] and ts[0][5] == "4.1"]
+        self.assertEqual(len(aluguel), 1)
+        self.assertEqual(set(repetidos), {aluguel[0], (e11["fornecedor"], e11["numero_nf"])})
+
+    def test_fornecedor_de_fachada(self):
+        e10 = self.eventos["E10"]
+        ts = [t for t in self._cp() if t[1] == e10["onde"]["fornecedor"]]
+        self.assertEqual(len(ts), len(g.FANTASMA["valores"]))
+        self.assertEqual(sorted(t[2] for t in ts), ["%06d" % i for i in range(1, len(ts) + 1)])
+        self.assertEqual({t[12] for t in ts}, {g.FANTASMA["aprovador"]})
+        self.assertTrue(all(t[11] % 100_00 == 0 for t in ts))
+
+    def test_notas_partidas_e_erro_de_digitacao(self):
+        e9 = self.eventos["E9"]["numeros"]
+        self.assertEqual(e9["notas"], sum(g.NOTAS_PARTIDAS["notas_por_servico"]))
+        self.assertLess(e9["maior_nota"], e9["limite_da_alcada"])
+        self.assertGreater(self.eventos["E12"]["numeros"]["razao_maior_segundo"], 20)
+
+    def test_benford_sede_segue_e_pico_47_so_no_fin02(self):
+        b1 = {d: math.log10(1 + 1 / d) for d in range(1, 10)}
+
+        def digitos(v):
+            s = str(v)  # centavos: os dois primeiros dígitos não mudam
+            return int(s[0]), int(s[:2])
+
+        sede = [digitos(t[11]) for t in self._cp() if t[4] == "SEDE" and t[11] >= 10_00]
+        n = len(sede)
+        mad = sum(abs(sum(1 for d, _ in sede if d == k) / n - p) for k, p in b1.items()) / 9
+        self.assertLess(mad, 0.012)  # conformidade aceitável (Nigrini)
+
+        def z47(aprov):
+            ds = [digitos(t[11])[1] for t in self._cp() if t[12] == aprov and t[11] >= 10_00]
+            n, p = len(ds), math.log10(1 + 1 / 47)
+            o = ds.count(47) / n
+            return (o - p - 1 / (2 * n)) / math.sqrt(p * (1 - p) / n)
+
+        self.assertGreater(z47("FIN-02"), 1.96)
+        self.assertLess(z47("FIN-01"), 1.96)
+
     # ------------------------------------------------------------- arquivos
     def test_csv_abre_com_cabecalho_e_linhas(self):
         with tempfile.TemporaryDirectory() as pasta:
@@ -260,7 +354,7 @@ class TestBaseCompleta(unittest.TestCase):
                 self.assertEqual(lidas[0], [c for c, _ in g.TABELAS[nome]])
                 self.assertEqual(len(lidas) - 1, len(linhas), nome)
             with open(Path(pasta) / "eventos_plantados.json", encoding="utf-8") as f:
-                self.assertEqual(len(json.load(f)["eventos"]), 8)
+                self.assertEqual(len(json.load(f)["eventos"]), 12)
 
     def test_formato_brasileiro(self):
         self.assertEqual(g._formatar("m", 123456), "1234,56")

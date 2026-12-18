@@ -2,7 +2,8 @@
 """
 Gerador da base fictícia do portfólio: uma rede de varejo de moda com dez
 lojas, dois anos de vendas (jan/2025 a dez/2026), estoque, transferências,
-metas, folha de vendedores e lançamentos contábeis para a DRE.
+metas, folha de vendedores, lançamentos contábeis para a DRE e contas a
+pagar nota a nota, ligado à DRE.
 
 Nenhum dado vem de empresa real. Nomes, lojas, produtos e valores são
 sorteados a partir de um seed; o mesmo seed reproduz a mesma base, centavo
@@ -10,7 +11,7 @@ por centavo.
 
 Alguns acontecimentos são plantados de propósito (loja nova, reforma, saída
 de gerente, desconto fora da política, lançamento duplicado, compra mal
-dimensionada). Eles dão a história que os painéis do portfólio contam, e o
+dimensionada, notas partidas abaixo da alçada, fornecedor de fachada). Eles dão a história que os painéis do portfólio contam, e o
 arquivo eventos_plantados.json funciona como gabarito: diz onde cada um está
 e com quais números, para provar que o painel encontra o que deveria.
 
@@ -246,7 +247,94 @@ TABELAS = {
     "fato_lancamento": [("id_lancamento", "i"), ("data", "d"), ("competencia", "t"),
                         ("id_loja", "t"), ("codigo_conta", "t"), ("historico", "t"),
                         ("documento", "t"), ("valor", "m")],
+    "dim_fornecedor": [("id_fornecedor", "t"), ("razao_social", "t"), ("categoria", "t"),
+                       ("cidade", "t"), ("uf", "t"), ("data_cadastro", "d")],
+    "fato_conta_pagar": [("id_titulo", "i"), ("id_fornecedor", "t"), ("numero_nf", "t"),
+                         ("competencia", "t"), ("centro_custo", "t"), ("codigo_conta", "t"),
+                         ("natureza", "t"), ("sku", "t"), ("data_emissao", "d"),
+                         ("data_vencimento", "d"), ("data_pagamento", "d"), ("valor", "m"),
+                         ("aprovador", "t"), ("documento_lancamento", "t")],
 }
+
+# --------------------------------------------------------- contas a pagar
+# Nota a nota, ligada à DRE: o que a loja paga a fornecedor (aluguel, condomínio,
+# energia, marketing, manutenção) soma o lançamento de mesmo documento; as notas
+# da sede somam o rateio do mês (conta 6.1); as notas de mercadoria somam as
+# entradas no CD a preço de custo. Usa um gerador de números próprio, então as
+# tabelas que já existiam continuam iguais centavo por centavo.
+SEMENTE_CP = (104_729, 31)
+ALCADA = (5_000_00, 50_000_00)  # até R$ 5 mil: analista; até R$ 50 mil: gerente financeiro
+ANALISTAS = ("FIN-01", "FIN-02")
+CONTAS_FORNECEDOR = ("4.1", "4.2", "4.3", "5.2", "6.2")
+PRAZO_MERCADORIA = 60
+SEDE_FIXOS = [  # categoria, natureza, valor mensal
+    ("Imobiliária", "Aluguel da sede", 14_000_00),
+    ("Contabilidade", "Honorários contábeis", 9_500_00),
+    ("TI", "Licença do ERP", 6_800_00),
+    ("Segurança", "Vigilância e monitoramento", 4_100_00),
+    ("Jurídico", "Assessoria jurídica", 3_500_00),
+    ("Limpeza", "Limpeza e conservação", 3_200_00),
+]
+SEDE_VARIAVEIS = [  # categoria, natureza, menor e maior valor em reais, peso
+    # o valor é sorteado em escala logarítmica entre o menor e o maior: notas de
+    # muitos fornecedores, de dezenas a milhares de reais, como num contas a pagar real
+    ("Frete", "Frete CD para lojas", 30, 3_000, 30),
+    ("Papelaria", "Material de escritório", 10, 1_000, 10),
+    ("Material", "Embalagens e suprimentos", 50, 5_000, 12),
+    ("Viagens", "Viagens e hospedagem", 80, 8_000, 12),
+    ("TI", "Assinatura de software", 20, 2_000, 12),
+    ("Gráfica", "Impressos e sinalização", 40, 4_000, 9),
+    ("Manutenção", "Manutenção predial da sede", 100, 10_000, 8),
+    ("Telefonia", "Telefonia e internet", 150, 1_500, 4),
+    ("Consultoria", "Consultoria e treinamentos", 500, 50_000, 3),
+]
+REAJUSTE_CONTRATOS_2026 = 1046  # por mil, nos contratos fixos da sede
+NOTAS_SEDE_MES = (90, 120)
+REFORMA_ETAPAS = [("Projeto de arquitetura", 8), ("Demolição e alvenaria", 22),
+                  ("Instalações elétricas", 18), ("Marcenaria e vitrines", 32),
+                  ("Pintura e acabamento", 20)]
+# eventos plantados de contas a pagar
+NOTAS_PARTIDAS = {"aprovador": "FIN-02", "meses": ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11"],
+                  "notas_por_servico": [5, 4, 5, 4, 4], "faixa": (4_700_00, 4_990_00)}
+FANTASMA = {"aprovador": "FIN-02", "cadastro": date(2026, 3, 28),
+            "razao_social": "Nexo Assessoria Empresarial ME",
+            "valores": {"2026-04": 3_500_00, "2026-05": 4_000_00, "2026-06": 4_500_00, "2026-07": 3_800_00,
+                        "2026-08": 4_200_00, "2026-09": 4_800_00, "2026-10": 4_500_00, "2026-11": 4_900_00}}
+PAGAMENTO_DUPLO = {"colecao": "PV26", "dias_depois": 9}
+ERRO_DIGITACAO = {"competencia": "2026-02", "categoria": "Papelaria", "certo": 189_73, "lancado": 18_973_00}
+
+NOMES_FORNECEDOR = {  # categoria: (prefixos, quantos)
+    "Confecção": (("Confecções", "Malharia", "Tecelagem", "Jeanswear", "Têxtil"), 9),
+    "Locação": (("Imobiliária", "Administradora de Imóveis"), 3),
+    "Shopping": (("Condomínio Comercial",), 0),
+    "Energia": (("Distribuidora de Energia",), 2),
+    "Marketing": (("Agência", "Mídia", "Comunicação", "Studio"), 6),
+    "Manutenção": (("Reparos", "Manutenção Predial", "Instalações"), 6),
+    "Construtora": (("Construtora", "Engenharia"), 2),
+    "Imobiliária": (("Patrimonial",), 1),
+    "Contabilidade": (("Contabilidade",), 1),
+    "TI": (("Sistemas", "Software", "Tecnologia"), 4),
+    "Segurança": (("Vigilância",), 1),
+    "Jurídico": (("Advogados Associados",), 1),
+    "Limpeza": (("Serviços de Limpeza",), 1),
+    "Frete": (("Transportes", "Logística", "Expresso"), 4),
+    "Papelaria": (("Papelaria",), 2),
+    "Material": (("Embalagens", "Suprimentos"), 3),
+    "Viagens": (("Turismo", "Hotelaria"), 3),
+    "Gráfica": (("Gráfica", "Comunicação Visual"), 3),
+    "Telefonia": (("Telecom",), 2),
+    "Consultoria": (("Consultoria", "Treinamentos"), 3),
+}
+NUCLEOS_FORNECEDOR = ["Aurora", "Bom Fio", "Linha Nova", "Ipê Amarelo", "Cedro", "Jatobá", "Primavera",
+                      "Vale Verde", "Serra Azul", "Horizonte", "Três Marias", "Boa Vista", "Rio Manso",
+                      "Lagoa Clara", "Pinheiral", "Alvorada", "Terra Roxa", "Bela Aliança", "Monte Sião",
+                      "Santa Clara", "Ouro Fino", "Campo Belo", "Nova Estrela", "Águas Claras", "Maré Alta",
+                      "Sol Nascente", "Pedra Branca", "Brisa", "Girassol", "Mirante", "Paineira",
+                      "Araucária", "Bambu", "Canela", "Figueira", "Ingá", "Jacarandá", "Manacá",
+                      "Oiti", "Quaresmeira", "Sibipiruna", "Tamboril", "Umbu", "Vinhático",
+                      "Aroeira", "Buriti", "Carnaúba", "Embaúba", "Guapuruvu", "Ipê Roxo",
+                      "Jequitibá", "Mogno", "Peroba", "Sucupira", "Taiúva", "Angico", "Babaçu"]
+SUFIXOS_FORNECEDOR = ("Ltda", "Ltda", "S.A.", "ME", "Ltda")
 
 
 def coluna(tabela, nome):
@@ -1044,6 +1132,276 @@ def _montar_eventos(base, sim, agg, alvo_desconto, skus_compra, vendedores, inic
     return eventos
 
 
+# ========================================================= contas a pagar
+
+def _aprovador(rng, valor):
+    """Quem aprova a nota pela alçada: analista, gerente financeiro ou diretoria."""
+    if valor <= ALCADA[0]:
+        return rng.choice(ANALISTAS)
+    return "GER-FIN" if valor <= ALCADA[1] else "DIR"
+
+
+def _repartir(total, pesos):
+    """Divide um valor em centavos na proporção dos pesos, sem perder centavo."""
+    soma = sum(pesos)
+    partes = [int(total * p / soma) for p in pesos]
+    partes[partes.index(max(partes))] += total - sum(partes)
+    return partes
+
+
+def _montar_fornecedores(rng, lojas, inicio, fim):
+    nucleos = NUCLEOS_FORNECEDOR[:]
+    rng.shuffle(nucleos)
+    cidades = sorted({(l["cidade"], l["uf"]) for l in lojas})
+    forn, por_cat, usados = [], defaultdict(list), set()
+    pos = {"i": 0}
+
+    def nome_novo(prefixo):
+        while True:
+            nucleo = nucleos[pos["i"] % len(nucleos)]
+            pos["i"] += 1
+            nome = "%s %s %s" % (prefixo, nucleo, SUFIXOS_FORNECEDOR[pos["i"] % len(SUFIXOS_FORNECEDOR)])
+            if nome not in usados:
+                usados.add(nome)
+                return nome
+
+    def novo(cat, nome, cidade, uf, cadastro):
+        fid = "F%03d" % (len(forn) + 1)
+        forn.append((fid, nome, cat, cidade, uf, cadastro))
+        por_cat[cat].append(fid)
+        return fid
+
+    def cadastro_antigo():
+        return date(2016, 1, 1) + timedelta(days=rng.randint(0, 3287))
+
+    for cat, (prefixos, qtd) in NOMES_FORNECEDOR.items():
+        for i in range(qtd):
+            cid, uf = rng.choice(cidades)
+            novo(cat, nome_novo(prefixos[i % len(prefixos)]), cid, uf, cadastro_antigo())
+    locador = {}
+    for l in lojas:
+        if l["abertura"] > fim:
+            continue
+        if l["tipo"] == "shopping":
+            nome = "Condomínio Shopping %s" % nucleos[pos["i"] % len(nucleos)]
+            pos["i"] += 1
+            locador[l["id"]] = novo("Shopping", nome, l["cidade"], l["uf"],
+                                    min(l["abertura"], inicio) - timedelta(days=45))
+        else:
+            locador[l["id"]] = rng.choice(por_cat["Locação"])
+    energia = {l["id"]: rng.choice(por_cat["Energia"]) for l in lojas}
+    fantasma = None
+    if FANTASMA["cadastro"] <= fim:
+        fantasma = novo("Consultoria", FANTASMA["razao_social"], "São Paulo", "SP", FANTASMA["cadastro"])
+        por_cat["Consultoria"].remove(fantasma)  # só recebe as notas do evento E10
+    return forn, por_cat, locador, energia, fantasma
+
+
+def _montar_contas_pagar(seed, lojas, produtos, base, inicio, fim):
+    """Fornecedores, títulos a pagar e os eventos plantados E9 a E12."""
+    rng = random.Random(seed * SEMENTE_CP[0] + SEMENTE_CP[1])
+    forn, por_cat, locador, energia, fantasma = _montar_fornecedores(rng, lojas, inicio, fim)
+    notas = []
+
+    def nota(fid, comp, cc, conta, natureza, emissao, venc, valor, aprov=None, sku="", doc="", grupo=None):
+        n = {"forn": fid, "comp": comp, "cc": cc, "conta": conta, "natureza": natureza, "sku": sku,
+             "emissao": emissao, "venc": venc, "pag": venc if venc <= fim else None, "valor": valor,
+             "aprov": aprov or _aprovador(rng, valor), "doc": doc, "grupo": grupo, "nf": None, "dup": None}
+        notas.append(n)
+        return n
+
+    def dia(comp, d1, d2):
+        ano, mes = map(int, comp.split("-"))
+        return date(ano, mes, rng.randint(d1, min(d2, _fim_do_mes(date(ano, mes, 1)).day)))
+
+    # --- lojas: cada lançamento de fornecedor vira uma ou mais notas que somam o lançamento
+    por_doc = {}
+    for idl, d, comp, loja, conta, hist, doc, valor in base["fato_lancamento"]:
+        if conta not in CONTAS_FORNECEDOR:
+            continue
+        if doc in por_doc:  # o mesmo boleto lançado de novo (E5) é pago de novo
+            for orig in por_doc[doc]:
+                dup = dict(orig, pag=d, dup=orig)
+                notas.append(dup)
+            continue
+        total, criadas = -valor, []
+        if conta in ("4.1", "4.2"):
+            natureza = "Aluguel" if conta == "4.1" else "Condomínio e fundo de promoção"
+            criadas.append(nota(locador[loja], comp, loja, conta, natureza, d - timedelta(days=8), d, total, doc=doc))
+        elif conta == "4.3":
+            criadas.append(nota(energia[loja], comp, loja, conta, "Energia elétrica", d - timedelta(days=10), d,
+                                total, doc=doc))
+        elif conta == "5.2":
+            partes = _repartir(total, [rng.random() + 0.2 for _ in range(rng.choice((1, 2, 2, 3, 3, 4)))])
+            for p in partes:
+                em = dia(comp, 1, 25)
+                criadas.append(nota(rng.choice(por_cat["Marketing"]), comp, loja, conta, "Marketing local", em,
+                                    em + timedelta(days=rng.choice((15, 20, 30))), p, doc=doc))
+        elif hist == "Reforma da loja":
+            construtora = por_cat["Construtora"][0]
+            for (etapa, peso), p in zip(REFORMA_ETAPAS, _repartir(total, [p for _, p in REFORMA_ETAPAS])):
+                em = d - timedelta(days=rng.randint(0, 12))
+                fid = construtora if etapa != "Instalações elétricas" else rng.choice(por_cat["Manutenção"])
+                criadas.append(nota(fid, comp, loja, conta, "Reforma: " + etapa, em, em + timedelta(days=15), p,
+                                    doc=doc))
+        else:
+            for p in _repartir(total, [rng.random() + 0.3 for _ in range(rng.choice((1, 1, 2)))]):
+                em = dia(comp, 1, 25)
+                criadas.append(nota(rng.choice(por_cat["Manutenção"]), comp, loja, conta, "Manutenção da loja",
+                                    em, em + timedelta(days=rng.choice((10, 15, 20))), p, doc=doc))
+        por_doc[doc] = criadas
+
+    # --- sede: as notas do mês somam o rateio lançado nas lojas (conta 6.1)
+    rateio = defaultdict(int)
+    for l in base["fato_lancamento"]:
+        if l[4] == "6.1":
+            rateio[l[2]] -= l[7]
+    reparos = por_cat["Manutenção"][0]
+    erro = None
+    for comp in sorted(rateio):
+        fixo_e_eventos = 0
+        if comp in NOTAS_PARTIDAS["meses"]:
+            k = NOTAS_PARTIDAS["notas_por_servico"][NOTAS_PARTIDAS["meses"].index(comp)]
+            em = dia(comp, 5, 25)
+            for _ in range(k):
+                v = rng.randint(*NOTAS_PARTIDAS["faixa"])
+                nota(reparos, comp, "SEDE", "6.1", "Manutenção predial da sede", em, em + timedelta(days=10), v,
+                     aprov=NOTAS_PARTIDAS["aprovador"], grupo="E9-" + comp)
+                fixo_e_eventos += v
+        if fantasma and comp in FANTASMA["valores"]:
+            v = FANTASMA["valores"][comp]
+            em = dia(comp, 5, 10)
+            nota(fantasma, comp, "SEDE", "6.1", "Assessoria empresarial", em, em + timedelta(days=5), v,
+                 aprov=FANTASMA["aprovador"])
+            fixo_e_eventos += v
+        if comp == ERRO_DIGITACAO["competencia"]:
+            em = dia(comp, 3, 20)
+            erro = nota(por_cat[ERRO_DIGITACAO["categoria"]][0], comp, "SEDE", "6.1",
+                        "Material de escritório", em, em + timedelta(days=10), ERRO_DIGITACAO["lancado"])
+            fixo_e_eventos += ERRO_DIGITACAO["lancado"]
+        for cat, natureza, v in SEDE_FIXOS:
+            if comp >= "2026-01":
+                v = _proporcional(v, REAJUSTE_CONTRATOS_2026, 1000)
+            em = dia(comp, 1, 5)
+            nota(por_cat[cat][0], comp, "SEDE", "6.1", natureza, em, em + timedelta(days=10), v)
+            fixo_e_eventos += v
+        sorteio = []
+        for _ in range(rng.randint(*NOTAS_SEDE_MES)):
+            cat, natureza, menor, maior, _ = rng.choices(SEDE_VARIAVEIS, weights=[s[4] for s in SEDE_VARIAVEIS])[0]
+            sorteio.append((cat, natureza, math.exp(rng.uniform(math.log(menor), math.log(maior)))))
+        resto = rateio[comp] - fixo_e_eventos
+        if resto < 500_00:
+            raise ValueError("rateio de %s pequeno demais para as notas da sede" % comp)
+        valores = _repartir(resto, [s[2] for s in sorteio])
+        for (cat, natureza, _), v in zip(sorteio, valores):
+            em = dia(comp, 1, 28)
+            nota(rng.choice(por_cat[cat]), comp, "SEDE", "6.1", natureza, em,
+                 em + timedelta(days=rng.choice((7, 10, 15, 20, 28))), v)
+
+    # --- mercadoria: compra de coleção numa nota por SKU; básicos, uma nota por SKU e mês
+    prod = {p["sku"]: p for p in produtos}
+    confeccao = {}
+    for i, cat in enumerate(sorted({p["categoria"] for p in produtos})):
+        confeccao[cat] = por_cat["Confecção"][i % len(por_cat["Confecção"])]
+    pedidos = defaultdict(lambda: [0, None])
+    for _, d, _, sku, qtd, tipo in base["fato_entrada_estoque"]:
+        if tipo != "entrada_cd":
+            continue
+        chave = (sku, _competencia(d)) if prod[sku]["colecao"] == "BAS" else (sku, None)
+        pedidos[chave][0] += qtd
+        pedidos[chave][1] = d if pedidos[chave][1] is None else min(pedidos[chave][1], d)
+    compras_colecao = []
+    for (sku, _), (qtd, primeira) in sorted(pedidos.items(), key=lambda kv: (kv[1][1], kv[0][0])):
+        em = max(inicio, primeira - timedelta(days=rng.randint(10, 20)))
+        n = nota(confeccao[prod[sku]["categoria"]], _competencia(em), "CD", "", "Mercadoria para revenda", em,
+                 em + timedelta(days=PRAZO_MERCADORIA), qtd * prod[sku]["custo"], sku=sku)
+        if prod[sku]["colecao"] == PAGAMENTO_DUPLO["colecao"] and n["pag"]:
+            compras_colecao.append(n)
+    duplicada = None
+    if compras_colecao:
+        compras_colecao.sort(key=lambda n: n["valor"])
+        orig = compras_colecao[len(compras_colecao) // 2]
+        segundo = orig["pag"] + timedelta(days=PAGAMENTO_DUPLO["dias_depois"])
+        if segundo <= fim:
+            duplicada = dict(orig, pag=segundo, dup=orig)
+            notas.append(duplicada)
+
+    # --- número das notas: cada fornecedor numera em sequência (atende outros clientes no meio)
+    originais = sorted((n for n in notas if n["dup"] is None),
+                       key=lambda n: (n["forn"], n["emissao"], n["grupo"] or "", n["valor"]))
+    atual, anterior = {}, {}
+    for n in originais:
+        f = n["forn"]
+        if f not in atual:
+            atual[f] = 0 if f == fantasma else rng.randint(1200, 48000)
+        elif f == fantasma or (n["grupo"] and n["grupo"] == anterior.get(f)):
+            atual[f] += 1
+        else:
+            atual[f] += rng.randint(2, 60)
+        if f == fantasma and atual[f] == 0:
+            atual[f] = 1
+        anterior[f] = n["grupo"]
+        n["nf"] = "%06d" % atual[f]
+    for n in notas:
+        if n["dup"] is not None:
+            n["nf"] = n["dup"]["nf"]
+
+    notas.sort(key=lambda n: (n["emissao"], n["pag"] or date.max, n["forn"], n["nf"]))
+    titulos = [(i, n["forn"], n["nf"], n["comp"], n["cc"], n["conta"], n["natureza"], n["sku"], n["emissao"],
+                n["venc"], n["pag"], n["valor"], n["aprov"], n["doc"]) for i, n in enumerate(notas, 1)]
+    return forn, titulos, _eventos_contas_pagar(notas, fantasma, reparos, erro, duplicada)
+
+
+def _eventos_contas_pagar(notas, fantasma, reparos, erro, duplicada):
+    eventos = []
+    partidas = [n for n in notas if (n["grupo"] or "").startswith("E9-")]
+    if partidas:
+        dig = defaultdict(int)
+        for n in partidas:
+            dig[str(n["valor"] // 100)[:2]] += 1
+        eventos.append({
+            "id": "E9", "titulo": "Serviço partido em notas abaixo da alçada",
+            "onde": {"fornecedor": reparos, "aprovador": NOTAS_PARTIDAS["aprovador"], "centro_custo": "SEDE",
+                     "meses": sorted({n["comp"] for n in partidas})},
+            "o_que_aconteceu": "Todo mês, de jul a nov/2026, um serviço de manutenção da sede foi dividido em 4 ou 5 notas do mesmo dia, cada uma logo abaixo de R$ 5 mil, o limite que o analista aprova sozinho. Assim o serviço não passou pelo gerente financeiro.",
+            "como_aparece": "Nos dois primeiros dígitos das notas, picos em 47, 48 e 49 que a Lei de Benford não prevê. Filtrando, as notas são do mesmo fornecedor, do mesmo dia, com números de nota seguidos, todas aprovadas pelo FIN-02.",
+            "numeros": {"notas": len(partidas), "valor_total": _reais(sum(n["valor"] for n in partidas)),
+                        "maior_nota": _reais(max(n["valor"] for n in partidas)),
+                        "menor_nota": _reais(min(n["valor"] for n in partidas)),
+                        "limite_da_alcada": _reais(ALCADA[0]), "dois_primeiros_digitos": dict(sorted(dig.items()))}})
+    falsas = [n for n in notas if n["forn"] == fantasma]
+    if falsas:
+        eventos.append({
+            "id": "E10", "titulo": "Fornecedor de fachada",
+            "onde": {"fornecedor": fantasma, "cadastro": FANTASMA["cadastro"].isoformat(),
+                     "aprovador": FANTASMA["aprovador"]},
+            "o_que_aconteceu": "Um fornecedor de 'assessoria empresarial' cadastrado em mar/2026 passou a receber todo mês, com valores redondos e sem contrato. As notas são 1, 2, 3...: ele não tem outro cliente.",
+            "como_aparece": "Valores terminados em 00, sempre abaixo de R$ 5 mil, números de nota em sequência sem salto e um único aprovador. Junto com o E9, o FIN-02 concentra as notas fora do padrão.",
+            "numeros": {"notas": len(falsas), "valor_total": _reais(sum(n["valor"] for n in falsas)),
+                        "numeros_nf": [n["nf"] for n in sorted(falsas, key=lambda n: n["emissao"])],
+                        "valores": [_reais(n["valor"]) for n in sorted(falsas, key=lambda n: n["emissao"])]}})
+    if duplicada:
+        o = duplicada["dup"]
+        eventos.append({
+            "id": "E11", "titulo": "Nota de mercadoria paga duas vezes",
+            "onde": {"fornecedor": o["forn"], "numero_nf": o["nf"], "sku": o["sku"]},
+            "o_que_aconteceu": "A nota de compra de um SKU da coleção PV26 foi paga no vencimento e de novo 9 dias depois.",
+            "como_aparece": "No contas a pagar, o mesmo fornecedor, número de nota e valor aparecem em dois títulos com datas de pagamento diferentes. Não mexe na DRE: o valor sai do caixa e fica como crédito a recuperar com o fornecedor.",
+            "numeros": {"valor_pago_a_mais": _reais(o["valor"]),
+                        "pagamentos": [o["pag"].isoformat(), duplicada["pag"].isoformat()]}})
+    if erro:
+        mesmas = sorted((n["valor"] for n in notas if n["forn"] == erro["forn"] and n is not erro), reverse=True)
+        eventos.append({
+            "id": "E12", "titulo": "Vírgula fora do lugar numa nota de material",
+            "onde": {"fornecedor": erro["forn"], "numero_nf": erro["nf"], "competencia": erro["comp"]},
+            "o_que_aconteceu": "Uma nota de R$ 189,73 de material de escritório foi digitada como R$ 18.973,00. Passou pela aprovação do gerente financeiro porque ninguém comparou com as compras anteriores do fornecedor.",
+            "como_aparece": "No teste do maior valor sobre o segundo maior por fornecedor (RSF), esse fornecedor salta muito acima dos outros. As outras notas dele são de dezenas ou centenas de reais.",
+            "numeros": {"valor_certo": _reais(ERRO_DIGITACAO["certo"]), "valor_lancado": _reais(erro["valor"]),
+                        "segundo_maior_do_fornecedor": _reais(mesmas[0]) if mesmas else None,
+                        "razao_maior_segundo": round(erro["valor"] / mesmas[0], 1) if mesmas else None}})
+    return eventos
+
+
 # ================================================================ entrada
 
 def _com_tamanho(seed, vendas, produtos):
@@ -1091,6 +1449,10 @@ def gerar_base(seed=SEED_PADRAO, inicio=INICIO, fim=FIM):
         "fato_lancamento": lancamentos,
     }
     eventos = _montar_eventos(base, sim, agg, alvo_desconto, skus_compra, vendedores, inicio, fim)
+    fornecedores, titulos, eventos_cp = _montar_contas_pagar(seed, lojas, produtos, base, inicio, fim)
+    base["dim_fornecedor"] = fornecedores
+    base["fato_conta_pagar"] = titulos
+    eventos += eventos_cp
     return {"tabelas": base, "eventos": eventos, "seed": seed,
             "periodo": [inicio.isoformat(), fim.isoformat()]}
 
