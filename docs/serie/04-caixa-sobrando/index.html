@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caixa sobrando · Do artigo à planilha · Bruno Joaquim</title>
+<meta name="description" content="2.838 balanços de 466 companhias abertas na CVM, 2015 a 2024: quem tinha caixa sobrando teve ROE igual ou maior no ano seguinte; quem rodava o giro com dívida de curto prazo teve ROE de 5,8% e 37% com prejuízo. Um estudo da RCF testado com o modelo Fleuriet.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Bruno Joaquim · finanças, controladoria e BI">
+<meta property="og:title" content="Caixa sobrando · Do artigo à planilha">
+<meta property="og:description" content="2.838 balanços de 466 companhias abertas na CVM, 2015 a 2024: quem tinha caixa sobrando teve ROE igual ou maior no ano seguinte; quem rodava o giro com dívida de curto prazo teve ROE de 5,8% e 37% com prejuízo. Um estudo da RCF testado com o modelo Fleuriet.">
+<meta property="og:image" content="https://bruno03j.github.io/portfolio/serie/04-caixa-sobrando/img/pagina-01.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1350">
+<meta property="og:image:alt" content="Caixa sobrando · Do artigo à planilha">
+<meta property="og:url" content="https://bruno03j.github.io/portfolio/serie/04-caixa-sobrando/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a66'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3EBJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#f2f4fa);--panel:light-dark(#eef2ff,#141a2e);--line:light-dark(#b9c4e8,#34406a);--acc:light-dark(#1240e0,#8aa6ff);--ok:light-dark(#08703a,#4cc77a);--alerta:light-dark(#b3261e,#ff8a65);--strip:#1240e0;--sans:"Inter",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",var(--sans);letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(32px,4vw,50px);line-height:1.06;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(25px,2.6vw,32px);line-height:1.15;font-weight:600;margin-bottom:12px}
+h3{font-size:clamp(20px,1.8vw,24px);line-height:1.2;font-weight:600}
+p{margin:0 0 12px}
+a{color:inherit}
+.band{padding-block:clamp(26px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.volta{display:block;background:#0b1a66;color:#fff;font:600 16px/1.4 var(--sans);padding:10px max(5vw,16px);text-decoration:none}
+.volta:hover{text-decoration:underline}
+.strip{background:var(--strip);color:#fff}
+.olho{font:600 16px/1.3 var(--sans);color:#ffc93c;margin-bottom:12px;letter-spacing:.02em}
+.sub{font-size:19px;margin:16px 0 22px;max-width:38em}
+.acoes{display:flex;flex-wrap:wrap;gap:10px}
+.bt{display:inline-flex;flex-direction:column;justify-content:center;min-height:50px;padding:8px 18px;border-radius:8px;font-weight:700;font-size:17px;line-height:1.25;text-decoration:none}
+.bt small{font-weight:400;font-size:14px}
+.bt.cheio{background:#fff;color:#0b1a66}
+.bt.cheio:hover{background:#dfe6ff}
+.bt.vazado{border:2px solid #fff;color:#fff}
+.bt.vazado:hover{background:rgba(255,255,255,.12)}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.strip a:focus-visible{outline-color:#fff}
+.sec{border-bottom:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--acc);border-radius:0 0 10px 10px;padding:16px 18px}
+.card.alerta{border-top-color:var(--alerta)}
+.card.ok{border-top-color:var(--ok)}
+.card .rot{font-size:16px;font-weight:700}
+.card .num{font-family:"Space Grotesk",var(--sans);font-size:clamp(34px,3.4vw,44px);font-weight:700;line-height:1.1;margin:6px 0}
+.card p{font-size:16px;margin:0}
+.legenda,.fonte{font-size:15px;margin:14px 0 0}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 20px}
+.legenda i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.fonte{border-top:1px solid var(--line);padding-top:8px}
+.passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.passos li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.passos b.n{display:block;font-family:"Space Grotesk",var(--sans);font-size:32px;line-height:1;color:var(--acc);margin-bottom:6px}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.95em;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.paginas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.paginas a{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.paginas img{display:block;width:100%;height:auto}
+.paginas a:hover{outline:3px solid var(--acc)}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 40px;align-items:start}
+ul.lista{margin:0;padding-left:22px}
+ul.lista li{margin-bottom:8px}
+.ep{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);gap:20px 36px;align-items:start;padding:22px 0;border-top:1px solid var(--line)}
+.ep:first-of-type{border-top:0;padding-top:4px}
+.ep .capa{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ep .capa img{display:block;width:100%;height:auto}
+.ep .rot{font-size:16px;font-weight:700;color:var(--acc);margin-bottom:2px}
+.ep h3{margin-bottom:10px}
+.abrir{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:8px;background:var(--acc);color:var(--bg);font-weight:700;text-decoration:none}
+.abrir:hover{filter:brightness(1.1)}
+footer{font-size:16px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.paginas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.passos,.duas{grid-template-columns:minmax(0,1fr)}.ep{grid-template-columns:minmax(0,1fr)}.ep .capa{max-width:320px}}
+@media(max-width:600px){body{font-size:16px}.sub{font-size:17px}.cards{grid-template-columns:minmax(0,1fr)}.paginas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<a class="volta" href="../index.html">← Série Do artigo à planilha: todos os episódios</a>
+<header class="band strip">
+  <div class="wrap">
+    <div class="olho">SÉRIE DO ARTIGO À PLANILHA · EPISÓDIO 4</div>
+    <h1>Caixa sobrando</h1>
+    <p class="sub">Testei um estudo da Revista Contabilidade &amp; Finanças (2016) em 2.838 balanços anuais de 466 companhias abertas, 2015 a 2024, com o modelo Fleuriet. Sobrar caixa não derrubou a rentabilidade do ano seguinte; faltar, sim.</p>
+    <div class="acoes">
+      <a class="bt cheio" href="caixa_sobrando_2015_2025.xlsx" download>Baixar a planilha<small>Excel, só fórmulas</small></a>
+      <a class="bt vazado" href="carrossel.pdf" download>Baixar o carrossel<small>PDF, 8 páginas</small></a>
+      <a class="bt vazado" href="https://github.com/Bruno03j/portfolio/tree/main/linkedin/serie/04-caixa-sobrando">Ver o código<small>Python, no GitHub</small></a>
+    </div>
+  </div>
+</header>
+<main class="tn-aba">
+  <section class="band sec tn-sec" id="resultados">
+    <div class="wrap">
+      <h2>O que apareceu</h2>
+      <div class="cards">
+        <div class="card ok"><div class="rot">Mais caixa sobrando (5º quinto)</div><div class="num">9,9%</div><p>de ROE mediano no ano seguinte. Saldo de tesouraria típico: 18% do ativo.</p></div>
+        <div class="card"><div class="rot">Tesouraria perto de zero (3º quinto)</div><div class="num">9,2%</div><p>de ROE mediano no ano seguinte. Do 2º ao 5º quinto, o ROE fica entre 9,2% e 9,9%.</p></div>
+        <div class="card alerta"><div class="rot">Giro com dívida de curto prazo (1º quinto)</div><div class="num">5,8%</div><p>de ROE mediano, e 37% com prejuízo no ano seguinte (todos: 25%).</p></div>
+        <div class="card alerta"><div class="rot">Tipo V de Fleuriet, "muito ruim"</div><div class="num">-1,5%</div><p>de ROE mediano e 56% com prejuízo; 4,5% dos balanços.</p></div>
+      </div>
+      <p class="legenda"><span><i style="background:var(--ok)"></i>Caixa sobrando</span><span><i style="background:var(--acc)"></i>Meio da distribuição</span><span><i style="background:var(--alerta)"></i>Falta de caixa</span></p>
+      <p class="fonte">Fonte: CVM, dados abertos, DFP consolidada 2015–2025, sem o setor financeiro e sem PL zero ou negativo. ROE do ano seguinte, mediana. Cálculo meu, conferido no Excel.</p>
+    </div>
+  </section>
+
+  <section class="band sec tn-sec" id="confira">
+    <div class="wrap">
+      <h2>Confira você mesmo, sem programar</h2>
+      <ol class="passos">
+        <li><b class="n">1</b><b>Aba Dados.</b> Uma linha por companhia e ano, com as contas copiadas da DFP (código CVM, sem nome) e as fórmulas de NCG, CCL, saldo de tesouraria, ROE do ano seguinte, tipo de Fleuriet e quinto.</li>
+        <li><b class="n">2</b><b>Aba Conta.</b> Só fórmulas: cortes dos quintos, contagem, mediana do ROE e parte com prejuízo por quinto e por tipo.</li>
+        <li><b class="n">3</b><b>Coluna Confere.</b> Compara o Excel com o resultado do código: 15 de 15 conferências ok.</li>
+      </ol>
+      <p class="fonte">Fonte: <code>caixa_sobrando_2015_2025.xlsx</code>, gerada por <a href="https://github.com/Bruno03j/portfolio/blob/main/linkedin/serie/04-caixa-sobrando/planilha.py"><code>planilha.py</code></a> e recalculada no Excel.</p>
+    </div>
+  </section>
+
+  <section class="band sec tn-sec" id="carrossel">
+    <div class="wrap">
+      <h2>O carrossel publicado no LinkedIn</h2>
+      <div class="paginas"><a href="img/pagina-01.png" aria-label="Abrir a página 1 do carrossel em tamanho cheio"><img src="img/pagina-01.png" alt="Página 1 de 8 do carrossel" loading="lazy" width="1080" height="1350"></a><a href="img/pagina-02.png" aria-label="Abrir a página 2 do carrossel em tamanho cheio"><img src="img/pagina-02.png" alt="Página 2 de 8 do carrossel" loading="lazy" width="1080" height="1350"></a><a href="img/pagina-03.png" aria-label="Abrir a página 3 do carrossel em tamanho cheio"><img src="img/pagina-03.png" alt="Página 3 de 8 do carrossel" loading="lazy" width="1080" height="1350"></a><a href="img/pagina-04.png" aria-label="Abrir a página 4 do carrossel em tamanho cheio"><img src="img/pagina-04.png" alt="Página 4 de 8 do carrossel" loading="lazy" width="1080" height="1350"></a><a href="img/pagina-05.png" aria-label="Abrir a página 5 do carrossel em tamanho cheio"><img src="img/pagina-05.png" alt="Página 5 de 8 do carrossel" loading="lazy" width="1080" height="1350"></a><a href="img/pagina-06.png" aria-label="Abrir a página 6 do carrossel em tamanho cheio"><img src="img/pagina-06.png" alt="Página 6 de 8 do carrossel" loading="lazy" width="1080" height="1350"></a><a href="img/pagina-07.png" aria-label="Abrir a página 7 do carrossel em tamanho cheio"><img src="img/pagina-07.png" alt="Página 7 de 8 do carrossel" loading="lazy" width="1080" height="1350"></a><a href="img/pagina-08.png" aria-label="Abrir a página 8 do carrossel em tamanho cheio"><img src="img/pagina-08.png" alt="Página 8 de 8 do carrossel" loading="lazy" width="1080" height="1350"></a></div>
+      <p class="legenda"><span>Toque numa página para abrir em tamanho cheio</span><span>Ordem: da esquerda para a direita, de cima para baixo</span></p>
+      <p class="fonte">Fonte: <a href="https://github.com/Bruno03j/portfolio/blob/main/linkedin/serie/04-caixa-sobrando/build_carrossel.py"><code>build_carrossel.py</code></a>, que lê os números de <code>resultados.json</code>.</p>
+    </div>
+  </section>
+
+  <section class="band sec tn-sec" id="metodo">
+    <div class="wrap duas">
+      <div>
+        <h2>Dados e método</h2>
+        <ul class="lista">
+          <li>DFP consolidada da CVM, fim de cada ano, última versão entregue. ROE do ano seguinte = lucro líquido (3.11) / PL (2.03).</li>
+          <li>NCG = clientes (1.01.03) + estoques (1.01.04) − fornecedores (2.01.02); CCL = ativo circulante (1.01) − passivo circulante (2.01); saldo de tesouraria = CCL − NCG.</li>
+          <li>Saldo de tesouraria dividido pelo ativo total; quintos com todos os anos juntos.</li>
+          <li>Fora: setor financeiro e holdings sem setor, PL zero ou negativo, quem não entregou a DFP do ano seguinte.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Limites</h2>
+        <ul class="lista">
+          <li>Associação, não causa: o prejuízo pode ser o que esvazia a tesouraria.</li>
+          <li>Não repete o estudo: aqui é anual e com medianas; o estudo usou trimestres de 1994 a 2013, regressão com efeitos fixos e dados de mercado.</li>
+          <li>Não vale para bancos e seguradoras.</li>
+          <li>Código: <a href="https://github.com/Bruno03j/portfolio/blob/main/linkedin/serie/04-caixa-sobrando/analise.py"><code>analise.py</code></a> (análise) e <a href="https://github.com/Bruno03j/portfolio/blob/main/linkedin/serie/04-caixa-sobrando/planilha.py"><code>planilha.py</code></a> (planilha).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap"><p class="fonte">Fonte: <a href="https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/">dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP</a>.</p></div>
+  </section>
+
+  <section class="band sec tn-sec" id="fontes">
+    <div class="wrap">
+      <h2>O que li antes de testar</h2>
+      <ul class="lista">
+        <li>Perobelli, Famá e Sacramento (2016), <i>Relações entre liquidez e retorno nas dimensões contábil e de mercado no Brasil</i>, Revista Contabilidade &amp; Finanças 27(71), DOI 10.1590/1808-057x201601530: 872 ações, 1994 a 2013, dados trimestrais; no texto, concluem que a liquidez contábil em excesso veio com menor retorno contábil.</li>
+        <li>Fleuriet, Kehdy e Blanc (2003), <i>O modelo Fleuriet: a dinâmica financeira das empresas brasileiras</i>: NCG, CCL, saldo de tesouraria e os 6 tipos de estrutura.</li>
+      </ul>
+      <p class="fonte">Fonte: os textos citados acima; o estudo foi lido na íntegra na SciELO.</p>
+    </div>
+  </section>
+</main>
+<footer class="band"><div class="wrap"><b>Bruno Joaquim</b> · Série Do artigo à planilha, episódio 4. Dados públicos da CVM; cálculo meu. <a href="https://github.com/Bruno03j/portfolio/tree/main/linkedin/serie/04-caixa-sobrando">Código no GitHub</a>.</div></footer>
+</body>
+</html>
